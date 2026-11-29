@@ -87,6 +87,7 @@ class ThemeSettingsViewModelTest {
             palette = ColorPalette.ThemeBuilderIosGray,
             barBlur = BarBlurSettings(isEnabled = false, radiusDp = 8, tintPercent = 40, noisePercent = 5),
             region = AppSettings.DEFAULT.region,
+            hasCompletedOnboarding = AppSettings.DEFAULT.hasCompletedOnboarding,
         )
         assertEquals(expected, viewModel.settings.value)
         assertEquals(expected, repository.settings.first())

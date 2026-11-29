@@ -131,6 +131,16 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+    /**
+     * 记下欢迎页已经看过。
+     * Records that the welcome screen has been seen.
+     */
+    suspend fun setHasCompletedOnboarding(hasCompletedOnboarding: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[SettingsKeys.HAS_COMPLETED_ONBOARDING] = hasCompletedOnboarding
+        }
+    }
+
     // MARK: - 读取 / Reading
 
     /**
@@ -164,14 +174,20 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             noisePercent = storedNoise.coerceIn(BarBlurSettings.PERCENT_RANGE),
         )
 
-        // 3. 合起来
-        // 3. Put them together
+        // 3. 欢迎页标记
+        // 3. Welcome screen flag
+        val storedOnboarding = preferences[SettingsKeys.HAS_COMPLETED_ONBOARDING]
+        val hasCompletedOnboarding = storedOnboarding ?: defaults.hasCompletedOnboarding
+
+        // 4. 合起来
+        // 4. Put them together
         return AppSettings(
             theme = theme,
             useDynamicColor = useDynamicColor,
             palette = palette,
             barBlur = barBlur,
             region = region,
+            hasCompletedOnboarding = hasCompletedOnboarding,
         )
     }
 }
@@ -192,4 +208,5 @@ private object SettingsKeys {
     val BAR_BLUR_RADIUS_DP = intPreferencesKey("bar_blur_radius_dp")
     val BAR_BLUR_TINT_PERCENT = intPreferencesKey("bar_blur_tint_percent")
     val BAR_BLUR_NOISE_PERCENT = intPreferencesKey("bar_blur_noise_percent")
+    val HAS_COMPLETED_ONBOARDING = booleanPreferencesKey("has_completed_onboarding")
 }

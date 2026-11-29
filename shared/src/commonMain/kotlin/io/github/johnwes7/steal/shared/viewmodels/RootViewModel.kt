@@ -1,7 +1,9 @@
 package io.github.johnwes7.steal.shared.viewmodels
 
+import androidx.datastore.core.IOException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.johnwes7.steal.shared.config.AppLog
 import io.github.johnwes7.steal.shared.models.settings.AppSettings
 import io.github.johnwes7.steal.shared.services.SettingsRepository
 import kotlinx.coroutines.flow.Flow
@@ -9,17 +11,19 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /**
- * App 最外层的状态：整个 App 都要用的设置（主题、配色、毛玻璃）。
- * The app's outermost state: the settings the whole app uses (theme, colors, frosted bars).
+ * App 最外层的状态：整个 App 都要用的设置（主题、配色、毛玻璃、是否看过欢迎页）。
+ * The app's outermost state: the settings the whole app uses (theme, colors, frosted bars, whether the welcome
+ * screen has been seen).
  *
  * 平台入口持有一份（Android 是 `MainActivity`），设置读到之前一直是 [SettingsLoadState.Loading]，
  * 入口据此决定启动画面什么时候收起。
  * The platform entry point holds one (`MainActivity` on Android); it stays [SettingsLoadState.Loading] until the
  * settings are read, which the entry point uses to decide when the splash screen goes away.
  */
-class RootViewModel(settingsRepository: SettingsRepository) : ViewModel() {
+class RootViewModel(private val settingsRepository: SettingsRepository) : ViewModel() {
 
     // MARK: - 状态类型 / State types
 
@@ -61,4 +65,24 @@ class RootViewModel(settingsRepository: SettingsRepository) : ViewModel() {
         started = SharingStarted.Eagerly,
         initialValue = SettingsLoadState.Loading,
     )
+
+    // MARK: - 界面调用 / Called by the UI
+
+    /**
+     * 记下欢迎页已经看过；存好后 [settingsState] 跟着变，入口据此换成主界面。
+     * Records that the welcome screen has been seen; once saved, [settingsState] follows, and the entry point
+     * switches to the main interface.
+     *
+     * 保存失败只记日志，欢迎页留着，用户可以再点一次。
+     * A failed save is only logged; the welcome screen stays, so people can tap again.
+     */
+    fun completeOnboarding() {
+        viewModelScope.launch {
+            try {
+                settingsRepository.setHasCompletedOnboarding(true)
+            } catch (error: IOException) {
+                AppLog.settings.e(error) { "Failed to save that onboarding was completed" }
+            }
+        }
+    }
 }

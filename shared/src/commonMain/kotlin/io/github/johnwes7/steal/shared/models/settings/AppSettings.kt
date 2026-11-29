@@ -32,12 +32,17 @@ data class AppSettings(
      * The store region: whose prices and currency the requests ask for.
      */
     val region: AppRegion,
+    /**
+     * 是否看过欢迎页；看过以后启动时不再显示。
+     * Whether the welcome screen has been seen; once it has, it no longer appears at launch.
+     */
+    val hasCompletedOnboarding: Boolean,
 ) {
     companion object {
         /**
-         * 默认设置：深色、不用动态配色、Theme Builder 配色、毛玻璃开、地区澳大利亚。
-         * The default settings: dark, no dynamic color, the Theme Builder palette, frosted bars on, and the
-         * Australia region.
+         * 默认设置：深色、不用动态配色、Theme Builder 配色、毛玻璃开、地区澳大利亚、没看过欢迎页。
+         * The default settings: dark, no dynamic color, the Theme Builder palette, frosted bars on, the Australia
+         * region, and the welcome screen not yet seen.
          */
         val DEFAULT: AppSettings = AppSettings(
             theme = AppTheme.Dark,
@@ -45,6 +50,7 @@ data class AppSettings(
             palette = ColorPalette.ThemeBuilder,
             barBlur = BarBlurSettings.DEFAULT,
             region = AppRegion.Australia,
+            hasCompletedOnboarding = false,
         )
     }
 }

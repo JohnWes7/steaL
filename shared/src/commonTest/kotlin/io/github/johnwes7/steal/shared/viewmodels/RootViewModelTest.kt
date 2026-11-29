@@ -7,6 +7,7 @@ import io.github.johnwes7.steal.shared.services.SettingsRepository
 import io.github.johnwes7.steal.shared.viewmodels.RootViewModel.SettingsLoadState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -70,6 +71,41 @@ class RootViewModelTest {
 
         val expectedSettings = AppSettings.DEFAULT.copy(theme = AppTheme.Light)
         assertEquals(SettingsLoadState.Loaded(expectedSettings), viewModel.settingsState.value)
+    }
+
+    /**
+     * 点了 Continue 后标记存进存储，状态跟着变成看过了。
+     * After Continue, the flag is saved and the state follows to seen.
+     */
+    @Test
+    fun completeOnboardingSavesFlag() = runTest {
+        val repository = SettingsRepository(dataStore = InMemoryPreferencesDataStore())
+        val viewModel = RootViewModel(settingsRepository = repository)
+        advanceUntilIdle()
+
+        viewModel.completeOnboarding()
+        advanceUntilIdle()
+
+        val expectedSettings = AppSettings.DEFAULT.copy(hasCompletedOnboarding = true)
+        assertEquals(SettingsLoadState.Loaded(expectedSettings), viewModel.settingsState.value)
+        assertEquals(true, repository.settings.first().hasCompletedOnboarding)
+    }
+
+    /**
+     * 保存失败时不崩溃，状态还是没看过，欢迎页留着。
+     * A failed save doesn't crash; the state stays not seen, so the welcome screen remains.
+     */
+    @Test
+    fun failedCompleteOnboardingKeepsWelcome() = runTest {
+        val dataStore = InMemoryPreferencesDataStore()
+        val viewModel = RootViewModel(settingsRepository = SettingsRepository(dataStore = dataStore))
+        advanceUntilIdle()
+
+        dataStore.failsWrites = true
+        viewModel.completeOnboarding()
+        advanceUntilIdle()
+
+        assertEquals(SettingsLoadState.Loaded(AppSettings.DEFAULT), viewModel.settingsState.value)
     }
 
     /**

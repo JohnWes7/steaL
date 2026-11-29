@@ -55,6 +55,7 @@ class SettingsRepositoryTest {
         repository.setBarBlurTintPercent(55)
         repository.setBarBlurNoisePercent(0)
         repository.setRegion(AppRegion.Japan)
+        repository.setHasCompletedOnboarding(true)
         val settings = repository.settings.first()
 
         val expected = AppSettings(
@@ -63,8 +64,28 @@ class SettingsRepositoryTest {
             palette = ColorPalette.SimulatedC,
             barBlur = BarBlurSettings(isEnabled = false, radiusDp = 32, tintPercent = 55, noisePercent = 0),
             region = AppRegion.Japan,
+            hasCompletedOnboarding = true,
         )
         assertEquals(expected, settings)
+    }
+
+    /**
+     * 欢迎页标记存在 `has_completed_onboarding` 这个 key 下；老用户的文件里没有它，读出来是没看过。
+     * The welcome flag lives under the `has_completed_onboarding` key; existing users' files lack it, which reads
+     * as not yet seen.
+     */
+    @Test
+    fun onboardingFlagUsesItsKey() = runTest {
+        val withoutFlag = preferencesOf(stringPreferencesKey("theme") to "Light")
+        val olderRepository = SettingsRepository(dataStore = InMemoryPreferencesDataStore(initial = withoutFlag))
+        val withFlag = preferencesOf(booleanPreferencesKey("has_completed_onboarding") to true)
+        val seenRepository = SettingsRepository(dataStore = InMemoryPreferencesDataStore(initial = withFlag))
+
+        val olderSettings = olderRepository.settings.first()
+        val seenSettings = seenRepository.settings.first()
+
+        assertEquals(false, olderSettings.hasCompletedOnboarding)
+        assertEquals(true, seenSettings.hasCompletedOnboarding)
     }
 
     /**
