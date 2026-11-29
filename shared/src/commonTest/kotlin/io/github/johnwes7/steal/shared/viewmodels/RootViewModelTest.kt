@@ -92,11 +92,11 @@ class RootViewModelTest {
     }
 
     /**
-     * 保存失败时不崩溃，状态还是没看过，欢迎页留着。
-     * A failed save doesn't crash; the state stays not seen, so the welcome screen remains.
+     * 保存失败时不崩溃，状态还是没看过，下次启动会再显示欢迎页。
+     * A failed save doesn't crash; the state stays not seen, so the welcome screen shows again next launch.
      */
     @Test
-    fun failedCompleteOnboardingKeepsWelcome() = runTest {
+    fun failedCompleteOnboardingStaysUnseen() = runTest {
         val dataStore = InMemoryPreferencesDataStore()
         val viewModel = RootViewModel(settingsRepository = SettingsRepository(dataStore = dataStore))
         advanceUntilIdle()

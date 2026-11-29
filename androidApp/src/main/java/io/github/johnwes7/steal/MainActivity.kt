@@ -10,10 +10,6 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -27,7 +23,7 @@ import io.github.johnwes7.steal.shared.models.settings.AppTheme
 import io.github.johnwes7.steal.shared.viewmodels.RootViewModel
 import io.github.johnwes7.steal.shared.viewmodels.RootViewModel.SettingsLoadState
 import io.github.johnwes7.steal.views.MainTabView
-import io.github.johnwes7.steal.views.OnboardingView
+import io.github.johnwes7.steal.views.OnboardingSheet
 import io.github.johnwes7.steal.views.components.shared.LocalBarBlurSettings
 import io.github.johnwes7.steal.views.theme.SteaLTheme
 
@@ -40,9 +36,9 @@ private val NAVIGATION_BAR_LIGHT_SCRIM = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
 private val NAVIGATION_BAR_DARK_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
 
 /**
- * App 唯一的 Activity：等设置读到后，按设置套上主题，显示欢迎页或主框架。
- * The app's only Activity: once the settings are read, applies the theme they choose and shows the welcome screen
- * or the main frame.
+ * App 唯一的 Activity：等设置读到后，按设置套上主题、显示主框架（第一次还盖着欢迎 sheet）。
+ * The app's only Activity: once the settings are read, applies the theme they choose and shows the main frame
+ * (with the welcome sheet over it the first time).
  *
  * 设置读到之前启动画面一直留着，所以用户看到的第一帧就是设置里的深浅和配色。
  * The splash screen stays up until the settings are read, so the first frame people see already has the chosen
@@ -80,8 +76,8 @@ class MainActivity : ComponentActivity() {
         // 2. Draw behind the system bars: follows the system at first, then the app's own appearance once read
         enableEdgeToEdge()
 
-        // 3. 设置读到后套主题，显示欢迎页或主框架
-        // 3. Once the settings are read, apply the theme and show the welcome screen or the main frame
+        // 3. 设置读到后套主题、显示主框架和（第一次的）欢迎 sheet
+        // 3. Once the settings are read, apply the theme and show the main frame and (the first time) the welcome sheet
         val appContainer = (application as SteaLApplication).appContainer
         val localeController = (application as SteaLApplication).localeController
         setContent {
@@ -175,27 +171,20 @@ class MainActivity : ComponentActivity() {
 }
 
 /**
- * 主题里面的整个 App：没看过欢迎页时只显示欢迎页，看过以后显示主框架。
- * The whole app inside the theme: only the welcome screen until it has been seen, the main frame after that.
+ * 主题里面的整个 App：主框架，没看过欢迎页时上面再盖一张欢迎 sheet。
+ * The whole app inside the theme: the main frame, with the welcome sheet over it until it has been seen.
  *
- * 欢迎页不进任何返回栈，按返回直接退出 App，下次打开还会显示。点 Continue 后标记存好、[hasCompletedOnboarding]
- * 变成 `true`，淡出淡入换成主框架；一开始就是 `true` 时直接显示主框架，没有动画。
- * The welcome screen is in no back stack, so Back leaves the app and it shows again next launch. After Continue
- * the flag is saved, [hasCompletedOnboarding] becomes `true`, and it cross-fades to the main frame; when it starts
- * out `true` the main frame shows directly, with no animation.
+ * 主框架照常加载，sheet 关掉时首页已经在下面。点 Continue、下拉、按返回都算看过：
+ * 收起后调 [onCompleteOnboarding] 存标记，[hasCompletedOnboarding] 变成 `true`，sheet 移出组合。
+ * The main frame loads as usual, so the home page is already underneath when the sheet closes. Continue, dragging
+ * down and Back all count as seen: once hidden, [onCompleteOnboarding] saves the flag, [hasCompletedOnboarding]
+ * becomes `true`, and the sheet leaves composition.
  */
 @Composable
 private fun RootContent(hasCompletedOnboarding: Boolean, onCompleteOnboarding: () -> Unit) {
-    AnimatedContent(
-        targetState = hasCompletedOnboarding,
-        transitionSpec = { fadeIn() togetherWith fadeOut() },
-        label = "RootContent",
-    ) { showsMainFrame ->
-        if (showsMainFrame) {
-            MainTabView()
-        } else {
-            OnboardingView(onContinue = onCompleteOnboarding)
-        }
+    MainTabView()
+    if (!hasCompletedOnboarding) {
+        OnboardingSheet(onDismiss = onCompleteOnboarding)
     }
 }
 

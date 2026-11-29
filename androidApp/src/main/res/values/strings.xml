@@ -156,6 +156,9 @@
     <string name="onboarding_continue">Continue</string>
 
     <!-- 设置 / Settings -->
+    <string name="settings_section_preferences">Preferences</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_onboarding_summary">See what steaL can do</string>
     <string name="settings_theme_and_color">Theme &amp; color</string>
     <string name="settings_theme_and_color_summary">Appearance, palette, frosted glass</string>
     <string name="settings_requires_android_12">Requires Android 12 or later</string>

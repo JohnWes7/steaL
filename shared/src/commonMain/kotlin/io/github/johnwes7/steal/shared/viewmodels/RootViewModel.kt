@@ -69,12 +69,12 @@ class RootViewModel(private val settingsRepository: SettingsRepository) : ViewMo
     // MARK: - 界面调用 / Called by the UI
 
     /**
-     * 记下欢迎页已经看过；存好后 [settingsState] 跟着变，入口据此换成主界面。
+     * 记下欢迎页已经看过；存好后 [settingsState] 跟着变，入口据此不再显示欢迎页。
      * Records that the welcome screen has been seen; once saved, [settingsState] follows, and the entry point
-     * switches to the main interface.
+     * stops showing the welcome screen.
      *
-     * 保存失败只记日志，欢迎页留着，用户可以再点一次。
-     * A failed save is only logged; the welcome screen stays, so people can tap again.
+     * 保存失败只记日志，标记还是没看过，下次启动会再显示。
+     * A failed save is only logged; the flag stays unseen, so it shows again on the next launch.
      */
     fun completeOnboarding() {
         viewModelScope.launch {

@@ -126,6 +126,9 @@
     <string name="onboarding_continue">继续</string>
 
     <!-- 设置 / Settings -->
+    <string name="settings_section_preferences">偏好设置</string>
+    <string name="settings_section_about">关于</string>
+    <string name="settings_onboarding_summary">看看 steaL 能做什么</string>
     <string name="settings_theme_and_color">主题与色彩</string>
     <string name="settings_theme_and_color_summary">外观、调色板、毛玻璃</string>
     <string name="settings_requires_android_12">需要 Android 12 或更高版本</string>
