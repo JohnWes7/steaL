@@ -145,6 +145,16 @@
     <string name="action_add_to_wishlist">Add to wishlist</string>
     <string name="action_remove_from_wishlist">Remove from wishlist</string>
 
+    <!-- 欢迎页：顺序同第一次使用时碰到它们的顺序 / Welcome screen, in the order people meet the features on first use -->
+    <string name="onboarding_title">Welcome to steaL</string>
+    <string name="onboarding_deals_title">Find deals</string>
+    <string name="onboarding_deals_message">Browse today\'s best Steam deals and free giveaways on the Games tab.</string>
+    <string name="onboarding_prices_title">Compare prices</string>
+    <string name="onboarding_prices_message">Open any game to see its price in every store and its all-time low.</string>
+    <string name="onboarding_wishlist_title">Build a wishlist</string>
+    <string name="onboarding_wishlist_message">Tap the heart to save a game and keep an eye on its price.</string>
+    <string name="onboarding_continue">Continue</string>
+
     <!-- 设置 / Settings -->
     <string name="settings_theme_and_color">Theme &amp; color</string>
     <string name="settings_theme_and_color_summary">Appearance, palette, frosted glass</string>
