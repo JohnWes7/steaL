@@ -29,6 +29,7 @@ import dev.chrisbanes.haze.rememberHazeState
 import io.github.johnwes7.steal.HTTP_CACHE_FOLDER
 import io.github.johnwes7.steal.LocalAppContainer
 import io.github.johnwes7.steal.config.Config
+import io.github.johnwes7.steal.navigation.AboutRoute
 import io.github.johnwes7.steal.navigation.AppTab
 import io.github.johnwes7.steal.navigation.GameDetailRoute
 import io.github.johnwes7.steal.navigation.GamesRoute
@@ -103,11 +104,13 @@ fun MainTabView() {
                     onOpenRegionSettings = { navigator.navigate(RegionSettingsRoute) },
                     onOpenThemeSettings = { navigator.navigate(ThemeSettingsRoute) },
                     onOpenLanguageSettings = { navigator.navigate(LanguageSettingsRoute) },
+                    onOpenAbout = { navigator.navigate(AboutRoute) },
                 )
             }
             is RegionSettingsRoute -> NavEntry(key) { RegionSettingsView(onBack = { navigator.goBack() }) }
             is ThemeSettingsRoute -> NavEntry(key) { ThemeSettingsView(onBack = { navigator.goBack() }) }
             is LanguageSettingsRoute -> NavEntry(key) { LanguageSettingsView(onBack = { navigator.goBack() }) }
+            is AboutRoute -> NavEntry(key) { AboutView(onBack = { navigator.goBack() }) }
             // 漏写页面时直接崩溃，开发时立刻发现（同官方 entryProvider DSL 的默认 fallback）。
             // Crash on a missing screen so it shows up during development (same as the DSL's default fallback).
             else -> error("Unknown route: $key")

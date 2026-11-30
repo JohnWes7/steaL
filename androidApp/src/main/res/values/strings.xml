@@ -210,6 +210,38 @@
     <!-- 不是界面文字：Steam 接口 l= 参数的语言代码。每份翻译写自己对应的代码，按界面实际显示的翻译请求 Steam / Not UI text: the language code for Steam's l= parameter. Each translation sets its own code, so Steam is asked in the language the UI actually shows -->
     <string name="steam_api_language">english</string>
 
+    <!-- 关于页 / About page -->
+    <string name="about_title">About steaL</string>
+    <string name="about_summary">Data sources, acknowledgements, developer</string>
+    <string name="about_tagline">Find the best price before you buy a Steam game.</string>
+    <string name="about_section_data_sources">Data sources</string>
+    <string name="about_itad" translatable="false">IsThereAnyDeal</string>
+    <string name="about_itad_summary">Prices, price history, deals and giveaways</string>
+    <string name="about_steam" translatable="false">Steam Store</string>
+    <string name="about_steam_summary">Game details, screenshots, trailers and search</string>
+    <string name="about_store_sales">Store sales</string>
+    <string name="about_store_sales_summary">Gathered by AI from official announcements by Steam, Epic Games Store, itch.io and GOG, so dates can be wrong. Tap an event in Sales to check its source.</string>
+    <string name="about_data_sources_footer">Price data provided by the IsThereAnyDeal API. steaL is an independent project and is not affiliated with or endorsed by IsThereAnyDeal, Valve, Epic Games, itch.io or GOG. Prices are shown as provided and can change at any time.</string>
+    <string name="about_section_privacy">Privacy</string>
+    <string name="about_no_tracking">No ads, no tracking</string>
+    <string name="about_no_tracking_summary">No analytics either. steaL never uploads your settings or wishlist.</string>
+    <string name="about_section_acknowledgements">Acknowledgements</string>
+    <string name="about_roboto" translatable="false">Roboto</string>
+    <string name="about_noto_sans_sc" translatable="false">Noto Sans SC</string>
+    <string name="about_material_symbols" translatable="false">Material Symbols</string>
+    <string name="about_haze" translatable="false">Haze</string>
+    <string name="about_nav3_recipes" translatable="false">Navigation 3 recipes</string>
+    <string name="about_license_ofl" translatable="false">SIL Open Font License 1.1</string>
+    <string name="about_license_apache" translatable="false">Apache License 2.0</string>
+    <string name="about_acknowledgements_footer">Fonts, icons and code from other projects that are built into steaL.</string>
+    <string name="about_section_developer">Developer</string>
+    <string name="about_developer">Developer</string>
+    <string name="about_developer_name" translatable="false">Yijiang Luo</string>
+    <string name="about_course">Course</string>
+    <string name="about_course_name" translatable="false">Monash FIT3178</string>
+    <string name="about_contact">Contact</string>
+    <string name="about_developer_footer">Steam and the Steam logo are trademarks of Valve Corporation. Other store names, game names, images and trailers belong to their respective owners.</string>
+
     <!-- 加载失败，四种原因同 LoadError / Load failures, one per LoadError case -->
     <string name="load_error_offline_title">You\'re offline</string>
     <string name="load_error_offline_message">Check your internet connection and try again.</string>

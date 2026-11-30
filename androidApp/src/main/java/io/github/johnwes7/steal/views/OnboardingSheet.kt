@@ -1,6 +1,5 @@
 package io.github.johnwes7.steal.views
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,10 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -24,8 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -33,6 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.johnwes7.steal.R
 import io.github.johnwes7.steal.views.components.onboarding.OnboardingFeatureRow
+import io.github.johnwes7.steal.views.components.shared.AppIconImage
 import io.github.johnwes7.steal.views.theme.SteaLTheme
 import kotlinx.coroutines.launch
 
@@ -119,43 +114,13 @@ private fun OnboardingHeader() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        AppIcon()
+        AppIconImage(size = APP_ICON_SIZE)
         Text(
             text = stringResource(R.string.onboarding_title),
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
-        )
-    }
-}
-
-/**
- * 用自适应图标的背景层和前景层拼出的 App 图标，裁成圆形。
- * The app icon assembled from the adaptive icon's background and foreground layers, clipped to a circle.
- *
- * 自适应图标 108dp 的画布只有中间 72dp 会露出来，所以两层放大 1.5 倍、居中裁掉外圈，和桌面上看到的一样。
- * Only the middle 72dp of an adaptive icon's 108dp canvas is ever visible, so both layers are scaled up 1.5 times
- * and the outer ring is clipped away, matching what the launcher shows.
- */
-@Composable
-private fun AppIcon() {
-    val layerSize = APP_ICON_SIZE * 1.5f
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(APP_ICON_SIZE)
-            .clip(CircleShape),
-    ) {
-        Image(
-            painter = painterResource(R.drawable.ic_launcher_background),
-            contentDescription = null,
-            modifier = Modifier.requiredSize(layerSize),
-        )
-        Image(
-            painter = painterResource(R.drawable.ic_launcher_foreground),
-            contentDescription = null,
-            modifier = Modifier.requiredSize(layerSize),
         )
     }
 }

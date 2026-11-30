@@ -39,9 +39,9 @@ import io.github.johnwes7.steal.views.components.shared.PageScaffold
 import io.github.johnwes7.steal.views.theme.SteaLTheme
 
 /**
- * Settings tab 的根页面：设置的分组列表，点一行推入那一组的页面；「欢迎使用 steaL」一行弹出欢迎 sheet。
- * The Settings tab's root screen: the list of setting groups, where tapping a row pushes that group's screen; the
- * "Welcome to steaL" row presents the welcome sheet.
+ * Settings tab 的根页面：设置的分组列表，点一行推入那一组的页面（或关于页）；「欢迎使用 steaL」一行弹出欢迎 sheet。
+ * The Settings tab's root screen: the list of setting groups, where tapping a row pushes that group's screen (or the
+ * About screen); the "Welcome to steaL" row presents the welcome sheet.
  *
  * 这一层只是外框（顶栏 + 毛玻璃），列表在 [SettingsContent]：以后设置入口挪到别处时只换外框。
  * This layer is only the frame (top bar and frosted glass); the list lives in [SettingsContent], so moving the
@@ -52,6 +52,7 @@ fun SettingsView(
     onOpenRegionSettings: () -> Unit,
     onOpenThemeSettings: () -> Unit,
     onOpenLanguageSettings: () -> Unit,
+    onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // 1. 摘要要用的值：设置来自 ViewModel，App 语言来自根上的 LocalAppLanguageSetting
@@ -81,6 +82,7 @@ fun SettingsView(
                 onOpenThemeSettings = onOpenThemeSettings,
                 onOpenLanguageSettings = onOpenLanguageSettings,
                 onOpenOnboarding = { isShowingOnboarding = true },
+                onOpenAbout = onOpenAbout,
             )
         }
     }
@@ -111,6 +113,7 @@ fun SettingsContent(
     onOpenThemeSettings: () -> Unit,
     onOpenLanguageSettings: () -> Unit,
     onOpenOnboarding: () -> Unit,
+    onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val segmentedListItemColors = settingsItemColors()
@@ -162,21 +165,32 @@ fun SettingsContent(
             }
         }
 
-        // 关于：再看一遍欢迎页
-        // About: the welcome screen again
+        // 关于：再看一遍欢迎页、关于页
+        // About: the welcome screen again, the About screen
         item {
             SettingsSectionHeader(title = stringResource(R.string.settings_section_about))
 
             Column(modifier = groupModifier, verticalArrangement = groupArrangement) {
                 SegmentedListItem(
                     onClick = onOpenOnboarding,
-                    shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
+                    shapes = ListItemDefaults.segmentedShapes(index = 0, count = 2),
                     colors = segmentedListItemColors,
                     verticalAlignment = Alignment.CenterVertically,
                     leadingContent = { SettingsIcon(painter = painterResource(R.drawable.waving_hand_24px)) },
                     supportingContent = { Text(text = stringResource(R.string.settings_onboarding_summary)) },
                 ) {
                     Text(text = stringResource(R.string.onboarding_title))
+                }
+
+                SegmentedListItem(
+                    onClick = onOpenAbout,
+                    shapes = ListItemDefaults.segmentedShapes(index = 1, count = 2),
+                    colors = segmentedListItemColors,
+                    verticalAlignment = Alignment.CenterVertically,
+                    leadingContent = { SettingsIcon(painter = painterResource(R.drawable.info_24px)) },
+                    supportingContent = { Text(text = stringResource(R.string.about_summary)) },
+                ) {
+                    Text(text = stringResource(R.string.about_title))
                 }
             }
         }
@@ -196,6 +210,7 @@ private fun SettingsContentPreview() {
             onOpenThemeSettings = {},
             onOpenLanguageSettings = {},
             onOpenOnboarding = {},
+            onOpenAbout = {},
         )
     }
 }

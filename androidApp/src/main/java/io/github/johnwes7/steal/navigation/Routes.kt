@@ -88,3 +88,10 @@ data object ThemeSettingsRoute : NavKey
  */
 @Serializable
 data object LanguageSettingsRoute : NavKey
+
+/**
+ * 关于页，从 Settings 根页面推入。
+ * The About screen, pushed from the Settings root screen.
+ */
+@Serializable
+data object AboutRoute : NavKey
