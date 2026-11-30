@@ -7,18 +7,14 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.plus
@@ -161,17 +157,21 @@ private fun HotDealsContent(
     val gridState = rememberLazyGridState()
     LoadNextPageNearEnd(gridState = gridState, dealState = dealState, onNearEnd = onNearEnd)
 
+    // 选了类型时副标题写出是哪一类，收起后也看得到。
+    // With a genre selected, the subtitle names it, and it stays visible when the bar collapses.
+    val subtitle: (@Composable () -> Unit)? = if (selectedGenre == null) {
+        null
+    } else {
+        { Text(text = stringResource(genreLabelRes(genre = selectedGenre))) }
+    }
+
     PageScaffold(
         header = { Text(text = stringResource(R.string.hot_deals_title)) },
         scrollState = gridState,
         modifier = modifier,
+        subtitle = subtitle,
         navigationIcon = { PageBackButton(onClick = onBack) },
-        actions = {
-            // TEMP 3e：方案 B 的筛选菜单
-            if (GENRE_FILTER_VARIANT == GenreFilterVariant.B) {
-                GenreFilterMenu(selectedGenre = selectedGenre, onSelectGenre = onSelectGenre)
-            }
-        },
+        actions = { GenreFilterMenu(selectedGenre = selectedGenre, onSelectGenre = onSelectGenre) },
         topBarStyle = PageTopBarStyle.Collapsing,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { contentPadding ->
@@ -195,12 +195,6 @@ private fun HotDealsContent(
                 horizontalArrangement = Arrangement.spacedBy(GRID_SPACING),
                 verticalArrangement = Arrangement.spacedBy(GRID_SPACING),
             ) {
-                // TEMP 3e：方案 A 的 chip 行
-                if (GENRE_FILTER_VARIANT == GenreFilterVariant.A) {
-                    fullWidthItem(key = "genres") {
-                        GenreFilterChips(selectedGenre = selectedGenre, onSelectGenre = onSelectGenre)
-                    }
-                }
                 when (dealState) {
                     DealLoadState.Loading -> fullWidthItem(key = "loading") {
                         CenteredStateItem(height = stateItemHeight) {
@@ -432,64 +426,12 @@ private fun HotDealsEmpty(selectedGenre: DealGenre?, onRetry: () -> Unit, onShow
     )
 }
 
-// MARK: - TEMP 3e：类型筛选的两套方案 / Two genre filter variants
-
-private enum class GenreFilterVariant { A, B }
-
-private val GENRE_FILTER_VARIANT = GenreFilterVariant.B
+// MARK: - 类型筛选 / Genre filter
 
 /**
- * 方案 A：一排横向滑动的单选 chip，「全部类型」在最前面。
- * Variant A: a horizontally scrolling row of single-select chips, with All genres first.
- */
-@Composable
-private fun GenreFilterChips(selectedGenre: DealGenre?, onSelectGenre: (DealGenre?) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        GenreChip(
-            label = stringResource(R.string.hot_deals_all_genres),
-            isSelected = selectedGenre == null,
-            onClick = { onSelectGenre(null) },
-        )
-        for (genre in DealGenre.entries) {
-            GenreChip(
-                label = stringResource(genreLabelRes(genre = genre)),
-                isSelected = genre == selectedGenre,
-                onClick = { onSelectGenre(genre) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun GenreChip(label: String, isSelected: Boolean, onClick: () -> Unit) {
-    val leadingIcon: (@Composable () -> Unit)? = if (isSelected) {
-        {
-            Icon(
-                painter = painterResource(R.drawable.check_24px),
-                contentDescription = null,
-                modifier = Modifier.size(FilterChipDefaults.IconSize),
-            )
-        }
-    } else {
-        null
-    }
-    FilterChip(
-        selected = isSelected,
-        onClick = onClick,
-        label = { Text(text = label) },
-        leadingIcon = leadingIcon,
-    )
-}
-
-/**
- * 方案 B：顶栏右边的筛选按钮，点开是类型菜单；选了某个类型时按钮变成有底色的。
- * Variant B: a filter button at the top bar's end that opens a genre menu; it gains a filled background once a genre
- * is selected.
+ * 顶栏右边的筛选按钮，点开是类型菜单，选了就关；选了某个类型时按钮有底色。
+ * The filter button at the top bar's end, opening a genre menu that closes on a pick; the button gains a background
+ * once a genre is selected.
  */
 @Composable
 private fun GenreFilterMenu(selectedGenre: DealGenre?, onSelectGenre: (DealGenre?) -> Unit) {
@@ -502,7 +444,13 @@ private fun GenreFilterMenu(selectedGenre: DealGenre?, onSelectGenre: (DealGenre
                 Icon(painter = painterResource(R.drawable.filter_list_24px), contentDescription = label)
             }
         } else {
-            FilledTonalIconButton(onClick = { isExpanded = true }) {
+            // 和 Games tab 选中的导航栏胶囊同色：这一页在 Games tab 里。
+            // The same color as the selected Games pill in the navigation bar, since this page lives in that tab.
+            val colors = IconButtonDefaults.filledTonalIconButtonColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            FilledTonalIconButton(onClick = { isExpanded = true }, colors = colors) {
                 Icon(painter = painterResource(R.drawable.filter_list_24px), contentDescription = label)
             }
         }

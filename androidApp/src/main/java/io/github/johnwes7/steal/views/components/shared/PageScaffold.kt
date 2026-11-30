@@ -121,12 +121,17 @@ enum class PageTopBarStyle {
  *
  * [snackbarHost] 放页面的 `SnackbarHost`，显示在 tab 栏上面。
  * [snackbarHost] holds the screen's `SnackbarHost`, shown above the tab bar.
+ *
+ * [subtitle] 是标题下面的一行副标题，只有 [PageTopBarStyle.Collapsing] 显示（收起后也在）；`null` 是没有。
+ * [subtitle] is a line below the title, shown only with [PageTopBarStyle.Collapsing] (it stays when collapsed);
+ * `null` means none.
  */
 @Composable
 fun PageScaffold(
     header: @Composable () -> Unit,
     scrollState: ScrollableState,
     modifier: Modifier = Modifier,
+    subtitle: (@Composable () -> Unit)? = null,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     topBarStyle: PageTopBarStyle = PageTopBarStyle.Small,
@@ -190,6 +195,7 @@ fun PageScaffold(
                 )
                 PageTopBarStyle.Collapsing -> MediumFlexibleTopAppBar(
                     title = header,
+                    subtitle = subtitle,
                     navigationIcon = navigationIcon,
                     actions = actions,
                     modifier = barModifier,
