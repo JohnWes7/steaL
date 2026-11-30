@@ -15,6 +15,7 @@ import io.github.johnwes7.steal.shared.services.createHttpClient
 import io.github.johnwes7.steal.shared.services.database.AppDatabase
 import io.github.johnwes7.steal.shared.viewmodels.GameDetailViewModel
 import io.github.johnwes7.steal.shared.viewmodels.GamesViewModel
+import io.github.johnwes7.steal.shared.viewmodels.HotDealsViewModel
 import io.github.johnwes7.steal.shared.viewmodels.RegionSettingsViewModel
 import io.github.johnwes7.steal.shared.viewmodels.RootViewModel
 import io.github.johnwes7.steal.shared.viewmodels.SaleEventsViewModel
@@ -111,6 +112,21 @@ class AppContainer(
     val gamesViewModelFactory: ViewModelProvider.Factory = viewModelFactory {
         initializer {
             GamesViewModel(
+                itadApi = itadApi,
+                steamAppIDResolver = steamAppIDResolver,
+                settingsRepository = settingsRepository,
+                wishlistRepository = wishlistRepository,
+            )
+        }
+    }
+
+    /**
+     * Hot Deals 列表页 [HotDealsViewModel] 的工厂。
+     * The factory for the Hot Deals list page's [HotDealsViewModel].
+     */
+    val hotDealsViewModelFactory: ViewModelProvider.Factory = viewModelFactory {
+        initializer {
+            HotDealsViewModel(
                 itadApi = itadApi,
                 steamAppIDResolver = steamAppIDResolver,
                 settingsRepository = settingsRepository,
