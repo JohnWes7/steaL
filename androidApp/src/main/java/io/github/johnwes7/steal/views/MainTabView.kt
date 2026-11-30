@@ -28,11 +28,13 @@ import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import io.github.johnwes7.steal.HTTP_CACHE_FOLDER
 import io.github.johnwes7.steal.LocalAppContainer
+import io.github.johnwes7.steal.R
 import io.github.johnwes7.steal.config.Config
 import io.github.johnwes7.steal.navigation.AboutRoute
 import io.github.johnwes7.steal.navigation.AppTab
 import io.github.johnwes7.steal.navigation.GameDetailRoute
 import io.github.johnwes7.steal.navigation.GamesRoute
+import io.github.johnwes7.steal.navigation.HotDealsRoute
 import io.github.johnwes7.steal.navigation.Navigator
 import io.github.johnwes7.steal.navigation.SalesRoute
 import io.github.johnwes7.steal.navigation.SearchRoute
@@ -47,6 +49,7 @@ import io.github.johnwes7.steal.shared.services.createSettingsDataStore
 import io.github.johnwes7.steal.shared.services.database.createAppDatabase
 import io.github.johnwes7.steal.views.components.shared.LocalBarBlurSettings
 import io.github.johnwes7.steal.views.components.shared.LocalTabBarHeight
+import io.github.johnwes7.steal.views.components.shared.PlaceholderView
 import io.github.johnwes7.steal.views.components.shared.barBackground
 import io.github.johnwes7.steal.views.components.shared.rememberBarBlurStyle
 import io.github.johnwes7.steal.views.theme.SteaLTheme
@@ -81,7 +84,15 @@ fun MainTabView() {
     val entryProvider: (NavKey) -> NavEntry<NavKey> = { key ->
         when (key) {
             is GamesRoute -> NavEntry(key) {
-                GamesView(onOpenGameDetail = { route -> navigator.navigate(route) })
+                GamesView(
+                    onOpenGameDetail = { route -> navigator.navigate(route) },
+                    onOpenHotDeals = { navigator.navigate(HotDealsRoute) },
+                )
+            }
+            // 列表页还没做（第 3d 步），先用占位页验证导航。
+            // The list screen isn't built yet (step 3d); a placeholder checks the navigation for now.
+            is HotDealsRoute -> NavEntry(key) {
+                PlaceholderView(title = stringResource(R.string.hot_deals_title))
             }
             is GameDetailRoute -> NavEntry(key) {
                 GameDetailView(

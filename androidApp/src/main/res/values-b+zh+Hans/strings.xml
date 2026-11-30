@@ -20,6 +20,27 @@
     <string name="deal_not_on_steam">Steam 上没有“%1$s”</string>
     <string name="deal_steam_lookup_failed">没能在 Steam 上查询“%1$s”</string>
 
+    <!-- Hot Deals 列表页 / Hot Deals list page -->
+    <string name="hot_deals_filter_label">按类型筛选</string>
+    <string name="hot_deals_all_genres">全部类型</string>
+    <string name="hot_deals_load_more">加载更多</string>
+    <string name="hot_deals_load_more_failed">加载失败，点此重试</string>
+    <string name="hot_deals_genre_empty_title">暂无%1$s游戏折扣</string>
+    <string name="hot_deals_genre_empty_message">目前没有打折的%1$s游戏。</string>
+    <string name="hot_deals_show_all_genres">显示全部类型</string>
+
+    <!-- 游戏类型，Hot Deals 页筛选用 / Game genres for the Hot Deals filter -->
+    <string name="genre_action">动作</string>
+    <string name="genre_adventure">冒险</string>
+    <string name="genre_rpg">角色扮演</string>
+    <string name="genre_strategy">策略</string>
+    <string name="genre_simulation">模拟</string>
+    <string name="genre_racing">竞速</string>
+    <string name="genre_sports">体育</string>
+    <string name="genre_horror">恐怖</string>
+    <string name="genre_indie">独立</string>
+    <string name="genre_casual">休闲</string>
+
     <!-- 首页 Giveaways / Home: Giveaways -->
     <string name="giveaways_title">免费领取</string>
     <string name="giveaways_empty">现在没有免费领取，晚点再来看看。</string>

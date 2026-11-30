@@ -1,6 +1,5 @@
 package io.github.johnwes7.steal.views
 
-import android.content.res.Resources
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,10 +17,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -61,21 +58,23 @@ import io.github.johnwes7.steal.shared.viewmodels.GamesViewModel.DealLoadState
 import io.github.johnwes7.steal.shared.viewmodels.GamesViewModel.GiveawaysLoadState
 import io.github.johnwes7.steal.views.components.home.DealsSectionView
 import io.github.johnwes7.steal.views.components.home.GamesHeaderView
+import io.github.johnwes7.steal.views.components.home.openGameDetailIfResolved
 import io.github.johnwes7.steal.views.components.home.giveawaysSectionItems
 import io.github.johnwes7.steal.views.components.shared.PageScaffold
 import io.github.johnwes7.steal.views.theme.ExtendedTheme
 import io.github.johnwes7.steal.views.theme.SteaLTheme
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 
 /**
- * Games tab 的根页面：Hot deals 与 Giveaways 两个区块；点查到 appID 的卡片时调 [onOpenGameDetail] 打开详情页。
+ * Games tab 的根页面：Hot deals 与 Giveaways 两个区块；点查到 appID 的卡片时调 [onOpenGameDetail] 打开详情页，
+ * 点 Hot deals 标题调 [onOpenHotDeals] 打开完整列表。
  * The Games tab's root screen: the Hot deals and Giveaways sections; tapping a card whose appID is resolved calls
- * [onOpenGameDetail] to open the detail screen.
+ * [onOpenGameDetail] to open the detail screen, and tapping the Hot deals title calls [onOpenHotDeals] for the full
+ * list.
  */
 @Composable
 fun GamesView(
     onOpenGameDetail: (GameDetailRoute) -> Unit,
+    onOpenHotDeals: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // 1. 取这一页的 ViewModel，收集它的状态
@@ -103,9 +102,8 @@ fun GamesView(
     val scope = rememberCoroutineScope()
     val resources = LocalResources.current
 
-    // 5. 状态和操作交给内容函数显示；Hot deals 列表页还没做，点标题先不做事
-    // 5. Hand the state and actions to the content function; the Hot deals list doesn't exist yet, so its title does
-    //    nothing for now
+    // 5. 状态和操作交给内容函数显示
+    // 5. Hand the state and actions to the content function
     GamesContent(
         dealState = dealState,
         giveawaysState = giveawaysState,
@@ -113,7 +111,7 @@ fun GamesView(
         savedAppIDs = savedAppIDs,
         snackbarHostState = snackbarHostState,
         onRefresh = { viewModel.refresh() },
-        onOpenHotDeals = {},
+        onOpenHotDeals = onOpenHotDeals,
         onSelectDeal = { item ->
             openGameDetailIfResolved(
                 item = item,
@@ -130,83 +128,6 @@ fun GamesView(
         onRetryGiveaways = { viewModel.retryGiveaways() },
         modifier = modifier,
     )
-}
-
-/**
- * 点了一张 deal 卡片：查到 Steam appID 就调 [onOpenGameDetail] 打开详情页；Steam 上没有、或查询失败时弹 Snackbar 说明；
- * 还在查时不做事。
- * Handles a tapped deal card: calls [onOpenGameDetail] to open the detail screen when the Steam appID is resolved;
- * shows a snackbar when the game isn't on Steam or the lookup failed; does nothing while still resolving.
- *
- * 查询失败的 Snackbar 带重试按钮，按了调 [onRetryAppIDs]；查到后不自动打开，用户再点一次卡片。
- * The lookup-failed snackbar has a retry action that calls [onRetryAppIDs]; a resolved card doesn't open by itself,
- * the user taps it again.
- */
-private fun openGameDetailIfResolved(
-    item: HomeDealItem,
-    resources: Resources,
-    scope: CoroutineScope,
-    snackbarHostState: SnackbarHostState,
-    onOpenGameDetail: (GameDetailRoute) -> Unit,
-    onRetryAppIDs: () -> Unit,
-) {
-    val title = item.deal.title
-    when (val steam = item.steam) {
-        is HomeDealItem.SteamLink.Resolved -> {
-            val route = GameDetailRoute(appID = steam.appID, uuid = item.itadUUID, title = title)
-            onOpenGameDetail(route)
-        }
-        // 补 appID 几百毫秒就回来，这期间点了不做事。
-        // Resolving lands within a few hundred milliseconds; taps in between do nothing.
-        HomeDealItem.SteamLink.Pending -> AppLog.games.d { "appID 还在查，先不打开 / Still resolving the appID: $title" }
-        HomeDealItem.SteamLink.NotFound -> {
-            val message = resources.getString(R.string.deal_not_on_steam, title)
-            scope.launch {
-                showLatestSnackbar(snackbarHostState = snackbarHostState, message = message)
-            }
-        }
-        HomeDealItem.SteamLink.Failed -> {
-            val message = resources.getString(R.string.deal_steam_lookup_failed, title)
-            val retryLabel = resources.getString(R.string.action_retry)
-            scope.launch {
-                val result = showLatestSnackbar(
-                    snackbarHostState = snackbarHostState,
-                    message = message,
-                    actionLabel = retryLabel,
-                )
-                if (result == SnackbarResult.ActionPerformed) {
-                    onRetryAppIDs()
-                }
-            }
-        }
-    }
-}
-
-/**
- * 关掉正在显示的 Snackbar 再弹一条新的，返回它是怎么消失的（按了 [actionLabel] 还是超时 / 被划掉）。
- * Dismisses the snackbar on screen and shows a new one, returning how it went away (its [actionLabel] was tapped,
- * or it timed out / was swiped away).
- *
- * `showSnackbar` 会排队等前一条消失，连点几张卡片时只该看到最新那条。带按钮的默认一直不消失，这里改成长时间。
- * `showSnackbar` queues behind the one on screen, but tapping several cards should only show the latest. One with an
- * action stays forever by default, so it is shown for the long duration instead.
- */
-private suspend fun showLatestSnackbar(
-    snackbarHostState: SnackbarHostState,
-    message: String,
-    actionLabel: String? = null,
-): SnackbarResult {
-    val current = snackbarHostState.currentSnackbarData
-    if (current != null) {
-        current.dismiss()
-    }
-
-    val duration = if (actionLabel == null) {
-        SnackbarDuration.Short
-    } else {
-        SnackbarDuration.Long
-    }
-    return snackbarHostState.showSnackbar(message = message, actionLabel = actionLabel, duration = duration)
 }
 
 /**

@@ -30,6 +30,28 @@
     <string name="deal_not_on_steam">“%1$s” isn\'t available on Steam</string>
     <string name="deal_steam_lookup_failed">Couldn\'t check “%1$s” on Steam</string>
 
+    <!-- Hot Deals 列表页 / Hot Deals list page -->
+    <string name="hot_deals_filter_label">Filter by genre</string>
+    <string name="hot_deals_all_genres">All genres</string>
+    <string name="hot_deals_load_more">Load more</string>
+    <string name="hot_deals_load_more_failed">Couldn\'t load. Try again</string>
+    <!-- 选了类型但列表为空，%1$s 是类型名 / A genre is selected but the list is empty; %1$s is the genre name -->
+    <string name="hot_deals_genre_empty_title">No %1$s deals</string>
+    <string name="hot_deals_genre_empty_message">There are no discounted %1$s games right now.</string>
+    <string name="hot_deals_show_all_genres">Show all genres</string>
+
+    <!-- 游戏类型，Hot Deals 页筛选用 / Game genres for the Hot Deals filter -->
+    <string name="genre_action">Action</string>
+    <string name="genre_adventure">Adventure</string>
+    <string name="genre_rpg">RPG</string>
+    <string name="genre_strategy">Strategy</string>
+    <string name="genre_simulation">Simulation</string>
+    <string name="genre_racing">Racing</string>
+    <string name="genre_sports">Sports</string>
+    <string name="genre_horror">Horror</string>
+    <string name="genre_indie">Indie</string>
+    <string name="genre_casual">Casual</string>
+
     <!-- 首页 Giveaways / Home: Giveaways -->
     <string name="giveaways_title">Giveaways</string>
     <string name="giveaways_empty">No giveaways right now. Check back later.</string>

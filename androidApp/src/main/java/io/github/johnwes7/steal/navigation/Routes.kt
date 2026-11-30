@@ -16,6 +16,13 @@ import kotlinx.serialization.Serializable
 data object GamesRoute : NavKey
 
 /**
+ * 完整的 Hot Deals 列表页，从首页 Hot Deals 区块的标题推入。
+ * The full Hot Deals list screen, pushed from the title of the home page's Hot Deals section.
+ */
+@Serializable
+data object HotDealsRoute : NavKey
+
+/**
  * 游戏详情页，从首页的卡片推入；试玩版的详情页也会推入它本体的详情页。
  * The game detail screen, pushed from a home page card; a demo's detail screen also pushes its full game's.
  */
