@@ -69,3 +69,63 @@ data class HomeDealItem(
         data object Failed : SteamLink
     }
 }
+
+// MARK: - 更新一列条目的 Steam 关联 / Updating a list's Steam links
+// 都返回新列表、原列表不动；不在 uuids 里的条目原样留着，所以分页加载时只改这一页。
+// Each returns a new list and leaves the original alone; rows outside the uuids stay as they are, so paged loading
+// touches only one page.
+
+/**
+ * 按查到的 appID 更新 [uuids] 里的条目：在 [appIDByUUID] 里的是 `Resolved`，不在的是 `NotFound`。
+ * Updates the rows in [uuids] with the resolved appIDs: `Resolved` when in [appIDByUUID], `NotFound` otherwise.
+ *
+ * 只在查询成功后调用：查询失败时 [appIDByUUID] 也是空的，用这个函数会把它们都错标成 `NotFound`。
+ * Call only after a successful lookup: a failed one also leaves [appIDByUUID] empty, and this would wrongly mark the
+ * rows `NotFound`.
+ */
+fun List<HomeDealItem>.withAppIDs(appIDByUUID: Map<String, Int>, uuids: Set<String>): List<HomeDealItem> {
+    val updatedItems = map { item ->
+        if (item.itadUUID !in uuids) {
+            item
+        } else {
+            val appID = appIDByUUID[item.itadUUID]
+            if (appID != null) {
+                item.copy(steam = HomeDealItem.SteamLink.Resolved(appID = appID))
+            } else {
+                item.copy(steam = HomeDealItem.SteamLink.NotFound)
+            }
+        }
+    }
+    return updatedItems
+}
+
+/**
+ * 查询失败时，把 [uuids] 里还在 `Pending` 的条目标成 `Failed`，不然这些卡片一直点不动。
+ * After a failed lookup, marks the rows in [uuids] still `Pending` as `Failed`, or their cards would never respond.
+ */
+fun List<HomeDealItem>.withPendingAsFailed(uuids: Set<String>): List<HomeDealItem> {
+    val updatedItems = map { item ->
+        val isWaiting = item.steam == HomeDealItem.SteamLink.Pending
+        if (item.itadUUID in uuids && isWaiting) {
+            item.copy(steam = HomeDealItem.SteamLink.Failed)
+        } else {
+            item
+        }
+    }
+    return updatedItems
+}
+
+/**
+ * 重查前把所有 `Failed` 的条目切回 `Pending`，重查期间点它们先不做事。
+ * Puts every `Failed` row back to `Pending` before a re-lookup, so taps on them do nothing meanwhile.
+ */
+fun List<HomeDealItem>.withFailedAsPending(): List<HomeDealItem> {
+    val updatedItems = map { item ->
+        if (item.steam == HomeDealItem.SteamLink.Failed) {
+            item.copy(steam = HomeDealItem.SteamLink.Pending)
+        } else {
+            item
+        }
+    }
+    return updatedItems
+}

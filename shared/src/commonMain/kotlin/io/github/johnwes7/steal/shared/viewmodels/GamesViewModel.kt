@@ -6,6 +6,9 @@ import io.github.johnwes7.steal.shared.config.AppLog
 import io.github.johnwes7.steal.shared.models.app.HomeDealItem
 import io.github.johnwes7.steal.shared.models.app.LoadError
 import io.github.johnwes7.steal.shared.models.app.WishlistItem
+import io.github.johnwes7.steal.shared.models.app.withAppIDs
+import io.github.johnwes7.steal.shared.models.app.withFailedAsPending
+import io.github.johnwes7.steal.shared.models.app.withPendingAsFailed
 import io.github.johnwes7.steal.shared.models.itad.ItadDealsFilter
 import io.github.johnwes7.steal.shared.models.itad.ItadDealsRequest
 import io.github.johnwes7.steal.shared.models.itad.ItadGiveaway
@@ -272,7 +275,7 @@ class GamesViewModel(
         // 2. 失败的卡片切回 Pending：查询期间点它们先不做事
         // 2. Put the failed cards back to Pending: taps on them do nothing during the lookup
         appIDsJob?.cancel()
-        settleFailedAsPending()
+        updateLoadedItems { items -> items.withFailedAsPending() }
 
         // 3. 启动重查，记下来供 deals 重新加载时取消
         // 3. Launch the lookup and keep it so a deals reload can cancel it
@@ -486,76 +489,35 @@ class GamesViewModel(
 
         // 1. 一次查完整个列表的 appID
         // 1. Look up the whole list's appIDs in one batch
-        val uuids = state.items.map { item -> item.itadUUID }
+        val uuidList = state.items.map { item -> item.itadUUID }
+        val uuids = uuidList.toSet()
         val appIDByUUID: Map<String, Int>
         try {
-            appIDByUUID = steamAppIDResolver.resolveAppIDs(uuids = uuids, region = region)
+            appIDByUUID = steamAppIDResolver.resolveAppIDs(uuids = uuidList, region = region)
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {
             AppLog.games.e(error) { "Steam appID 补全失败 / Resolving Steam appIDs failed" }
-            // 列表本身没问题，只把还在等的条目标成 Failed，不然这些卡片一直点不动。
-            // The list itself is fine; only the rows still waiting become Failed, or their cards would never respond.
-            settlePendingAsFailed()
+            updateLoadedItems { items -> items.withPendingAsFailed(uuids = uuids) }
             return
         }
 
         // 2. 写回列表
         // 2. Write them back into the list
-        applyAppIDs(appIDByUUID = appIDByUUID)
+        updateLoadedItems { items -> items.withAppIDs(appIDByUUID = appIDByUUID, uuids = uuids) }
     }
 
     /**
-     * 按查到的 appID 更新整个列表；只在查询成功后调用，所以不在 [appIDByUUID] 里的就是真的没有（`NotFound`）。
-     * Updates the whole list with the resolved appIDs; only called after a successful lookup, so a row missing from
-     * [appIDByUUID] really has none (`NotFound`).
+     * 用 [transform] 改已加载的列表；还不是 `Loaded`（加载中或失败）时不做事。
+     * Changes the loaded list with [transform]; does nothing unless the state is `Loaded`.
      */
-    private fun applyAppIDs(appIDByUUID: Map<String, Int>) {
+    private fun updateLoadedItems(transform: (List<HomeDealItem>) -> List<HomeDealItem>) {
         val state = _dealState.value
         if (state !is DealLoadState.Loaded) {
             return
         }
 
-        val updatedItems = state.items.map { item ->
-            val appID = appIDByUUID[item.itadUUID]
-            if (appID != null) {
-                item.copy(steam = HomeDealItem.SteamLink.Resolved(appID = appID))
-            } else {
-                item.copy(steam = HomeDealItem.SteamLink.NotFound)
-            }
-        }
-        _dealState.value = DealLoadState.Loaded(items = updatedItems)
-    }
-
-    private fun settlePendingAsFailed() {
-        val state = _dealState.value
-        if (state !is DealLoadState.Loaded) {
-            return
-        }
-
-        val updatedItems = state.items.map { item ->
-            if (item.steam == HomeDealItem.SteamLink.Pending) {
-                item.copy(steam = HomeDealItem.SteamLink.Failed)
-            } else {
-                item
-            }
-        }
-        _dealState.value = DealLoadState.Loaded(items = updatedItems)
-    }
-
-    private fun settleFailedAsPending() {
-        val state = _dealState.value
-        if (state !is DealLoadState.Loaded) {
-            return
-        }
-
-        val updatedItems = state.items.map { item ->
-            if (item.steam == HomeDealItem.SteamLink.Failed) {
-                item.copy(steam = HomeDealItem.SteamLink.Pending)
-            } else {
-                item
-            }
-        }
+        val updatedItems = transform(state.items)
         _dealState.value = DealLoadState.Loaded(items = updatedItems)
     }
 
