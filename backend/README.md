@@ -4,7 +4,7 @@ steaL 的「促销活动日历」后端：定期抓各商店官方公布的全�
 再由一个只读接口 `GET /v1/sale-events` 合并返回。已部署到 AWS 香港（见「部署」），本地也能完整跑一遍；
 业务代码不依赖任何云 SDK，AWS 专用的只有三个薄文件（见「目录」）。
 
-调用方：iOS 的 `SaleEventsAPI`（Sales tab，`iosApp/steaL/Services/SaleEventsAPI.swift`）；Android 的 Sales 页目前还是占位，没接。
+调用方：iOS 的 `SaleEventsAPI`（Sales tab，`iosApp/steaL/Services/SaleEventsAPI.swift`）；Android 的 Sales 页用 shared 模块的 `SaleEventsApi`（`shared/src/commonMain/kotlin/io/github/johnwes7/steal/shared/services/SaleEventsApi.kt`，地址在 `androidApp` 的 `config/Config.kt`）。
 
 ## 运行
 
