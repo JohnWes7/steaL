@@ -16,6 +16,16 @@ if (secretsFile.exists()) {
 }
 val itadApiKey = secrets.getProperty("ITAD_API_KEY", "")
 
+// 正式签名的四项也在 secrets.properties；有一项没填就不签，release 只产出未签名的 APK，绝不退回 debug 签名。
+// The four release signing entries also live in secrets.properties; if any is missing the release build stays
+// unsigned rather than falling back to the debug key.
+val releaseStoreFilePath = secrets.getProperty("RELEASE_STORE_FILE", "")
+val releaseStorePassword = secrets.getProperty("RELEASE_STORE_PASSWORD", "")
+val releaseKeyAlias = secrets.getProperty("RELEASE_KEY_ALIAS", "")
+val releaseKeyPassword = secrets.getProperty("RELEASE_KEY_PASSWORD", "")
+val releaseSigningValues = listOf(releaseStoreFilePath, releaseStorePassword, releaseKeyAlias, releaseKeyPassword)
+val hasReleaseSigning = releaseSigningValues.all { value -> value.isNotBlank() }
+
 android {
     namespace = "io.github.johnwes7.steal"
     // Compose 1.13（BOM 2026.11.01）要求用 37.1 以上的 API 编译；只影响编译，不改 targetSdk。
@@ -40,11 +50,31 @@ android {
         buildConfigField("String", "ITAD_API_KEY", "\"$itadApiKey\"")
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                // 相对路径从仓库根算；keystore 建议放仓库外。
+                // Relative paths resolve from the repository root; keeping the keystore outside the repository is advised.
+                storeFile = rootProject.file(releaseStoreFilePath)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+            // 整个 App 交给 R8（压缩、混淆、优化）；不用实验的 packageScope 只优化部分包，那样会把 kotlin.text 的类挪出包，
+            // 没优化的 OkHttp 一调用就 IllegalAccessError。
+            // R8 shrinks, obfuscates and optimizes the whole app; the experimental packageScope (optimizing only some
+            // packages) moved kotlin.text classes out of their package and the unoptimized OkHttp crashed with
+            // IllegalAccessError.
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }

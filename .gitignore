@@ -32,6 +32,9 @@ DerivedData/
 Secrets.xcconfig
 # Android 的 key（仓库根，androidApp/build.gradle.kts 读）
 secrets.properties
+# 正式签名的 keystore（应放仓库外，这里防误放）
+*.jks
+*.keystore
 
 # Python（backend/）
 __pycache__/

@@ -21,12 +21,24 @@
 </p>
 
 <p align="center">
+  <b>iOS</b> · SwiftUI<br>
   <img src="screenshots/games.png" width="200" alt="Games tab">
   <img src="screenshots/detail.png" width="200" alt="Game detail">
   <img src="screenshots/ai-advice.png" width="200" alt="AI advice">
   <img src="screenshots/wishlist.png" width="200" alt="Wishlist">
   <img src="screenshots/sales.png" width="200" alt="Sales">
   <img src="screenshots/profile.png" width="200" alt="Profile">
+</p>
+
+<p align="center">
+  <b>Android</b> · Jetpack Compose<br>
+  <img src="screenshots/android/games.png" width="200" alt="Games tab">
+  <img src="screenshots/android/detail.png" width="200" alt="Game detail">
+  <img src="screenshots/android/offers.png" width="200" alt="Store offers">
+  <img src="screenshots/android/wishlist.png" width="200" alt="Wishlist">
+  <img src="screenshots/android/sales.png" width="200" alt="Sales">
+  <img src="screenshots/android/search.png" width="200" alt="Search">
+  <img src="screenshots/android/theme.png" width="200" alt="Theme settings">
 </p>
 
 ## 简介
