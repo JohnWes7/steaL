@@ -1,5 +1,6 @@
 package io.github.johnwes7.steal.shared.models.app
 
+import io.github.johnwes7.steal.shared.services.AppUpdateApiException
 import io.github.johnwes7.steal.shared.services.ItadApiException
 import io.github.johnwes7.steal.shared.services.SaleEventsApiException
 import io.github.johnwes7.steal.shared.services.SteamApiException
@@ -68,6 +69,7 @@ sealed interface LoadError {
                 is ItadApiException -> Server(error.statusCode)
                 is SteamApiException -> Server(error.statusCode)
                 is SaleEventsApiException -> Server(error.statusCode)
+                is AppUpdateApiException -> Server(error.statusCode)
 
                 // 超时 / Timeouts
                 is HttpRequestTimeoutException -> Unknown

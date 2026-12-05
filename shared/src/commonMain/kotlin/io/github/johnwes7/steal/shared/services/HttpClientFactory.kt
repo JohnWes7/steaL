@@ -3,6 +3,7 @@ package io.github.johnwes7.steal.shared.services
 import io.github.johnwes7.steal.shared.config.AppLog
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.cache.HttpCache
 import io.ktor.client.plugins.cache.storage.CacheStorage
 import io.ktor.client.plugins.cache.storage.FileStorage
@@ -93,6 +94,11 @@ internal fun HttpClientConfig<*>.installAppPlugins(logsRequests: Boolean, cacheS
     install(HttpCache) {
         publicStorage(cacheStorage)
     }
+
+    // 让单个请求能用 `timeout { … }` 设自己的超时；这里不设默认值，其余请求照旧用引擎自己的超时。
+    // Lets a single request set its own limit with `timeout { … }`; no defaults here, so other requests keep the
+    // engine's own timeouts.
+    install(HttpTimeout)
 
     // 用 appNetworkJson 编解码 JSON 请求体与响应体。
     // Encode and decode JSON bodies with appNetworkJson.

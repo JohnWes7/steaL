@@ -83,8 +83,6 @@ android {
     signingConfigs {
         if (hasReleaseSigning) {
             create("release") {
-                // 相对路径从仓库根算；keystore 建议放仓库外。
-                // Relative paths resolve from the repository root; keeping the keystore outside the repository is advised.
                 storeFile = rootProject.file(releaseStoreFilePath)
                 storePassword = releaseStorePassword
                 keyAlias = releaseKeyAlias

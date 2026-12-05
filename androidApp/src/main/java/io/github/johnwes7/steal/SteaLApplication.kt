@@ -43,6 +43,7 @@ class SteaLApplication : Application() {
         appContainer = AppContainer(
             logsRequests = BuildConfig.DEBUG,
             httpCacheDirectory = httpCacheDirectory.path,
+            appVersionName = BuildConfig.VERSION_NAME,
             itadApiKey = Config.ITAD_API_KEY,
             backendBaseUrl = Config.BACKEND_BASE_URL,
             settingsDataStore = createSettingsDataStore(context = this),

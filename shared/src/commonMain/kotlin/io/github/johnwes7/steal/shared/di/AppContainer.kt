@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import io.github.johnwes7.steal.shared.services.AppUpdateApi
 import io.github.johnwes7.steal.shared.services.ItadApi
 import io.github.johnwes7.steal.shared.services.SaleEventsApi
 import io.github.johnwes7.steal.shared.services.SettingsRepository
@@ -34,16 +35,19 @@ import io.ktor.client.HttpClient
  * HTTP client and set of services.
  *
  * [logsRequests] 决定是否打印 HTTP 请求与响应，调试版传 `true`；[httpCacheDirectory] 是 HTTP 缓存的目录；
- * [itadApiKey] 和自建后端的地址 [backendBaseUrl]（到 `/v1` 为止）由平台从自己的配置读出来传入；
+ * [appVersionName]（正在运行的版本号，如 `1.2.3` / `0.0.1-dev`）、[itadApiKey] 和自建后端的地址 [backendBaseUrl]
+ * （到 `/v1` 为止）由平台从自己的配置读出来传入；
  * [settingsDataStore] 和 [appDatabase] 由平台建好传入（文件放在哪里各平台不同），容器只用这一份。
  * [logsRequests] decides whether HTTP requests and responses are logged (debug builds pass `true`);
- * [httpCacheDirectory] is where the HTTP cache lives; the platform reads [itadApiKey] and our backend's address
- * [backendBaseUrl] (up to `/v1`) from its own configuration; the platform creates [settingsDataStore] and
- * [appDatabase] (where the files live differs per platform), and the container uses only those.
+ * [httpCacheDirectory] is where the HTTP cache lives; the platform reads [appVersionName] (the running version,
+ * such as `1.2.3` / `0.0.1-dev`), [itadApiKey] and our backend's address [backendBaseUrl] (up to `/v1`) from its
+ * own configuration; the platform creates [settingsDataStore] and [appDatabase] (where the files live differs per
+ * platform), and the container uses only those.
  */
 class AppContainer(
     logsRequests: Boolean,
     httpCacheDirectory: String,
+    appVersionName: String,
     itadApiKey: String,
     backendBaseUrl: String,
     settingsDataStore: DataStore<Preferences>,
@@ -58,6 +62,12 @@ class AppContainer(
         logsRequests = logsRequests,
         cacheDirectory = httpCacheDirectory,
     )
+
+    /**
+     * 正在运行的 App 版本号，如 `1.2.3`；本机开发版带 `-dev`。
+     * The running app's version name, such as `1.2.3`; local development builds end in `-dev`.
+     */
+    val appVersionName: String = appVersionName
 
     /**
      * IsThereAnyDeal 接口：deals、giveaways、appID 查询。
@@ -82,6 +92,12 @@ class AppContainer(
      * Our backend's sale events API.
      */
     val saleEventsApi: SaleEventsApi = SaleEventsApi(client = httpClient, baseUrl = backendBaseUrl)
+
+    /**
+     * 检查更新：GitHub 优先、自建后端兜底。
+     * Update checks: GitHub first, our backend as the fallback.
+     */
+    val appUpdateApi: AppUpdateApi = AppUpdateApi(client = httpClient, backendBaseUrl = backendBaseUrl)
 
     /**
      * 用户设置的读写。

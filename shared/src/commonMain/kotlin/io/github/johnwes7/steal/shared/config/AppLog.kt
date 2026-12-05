@@ -72,4 +72,10 @@ object AppLog {
      * Settings: failures reading or writing storage.
      */
     val settings: Logger = Logger.withTag("Settings")
+
+    /**
+     * 检查更新：GitHub 和自建后端各自的请求失败。
+     * Update checks: failed requests to GitHub and to our backend.
+     */
+    val appUpdate: Logger = Logger.withTag("AppUpdate")
 }

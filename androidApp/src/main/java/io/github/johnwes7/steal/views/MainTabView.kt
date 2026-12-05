@@ -26,6 +26,7 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import io.github.johnwes7.steal.BuildConfig
 import io.github.johnwes7.steal.HTTP_CACHE_FOLDER
 import io.github.johnwes7.steal.LocalAppContainer
 import io.github.johnwes7.steal.config.Config
@@ -231,6 +232,7 @@ private fun MainTabViewPreview() {
         AppContainer(
             logsRequests = false,
             httpCacheDirectory = httpCacheDirectory.path,
+            appVersionName = BuildConfig.VERSION_NAME,
             itadApiKey = Config.ITAD_API_KEY,
             backendBaseUrl = Config.BACKEND_BASE_URL,
             settingsDataStore = createSettingsDataStore(context = context),
