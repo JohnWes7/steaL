@@ -141,6 +141,14 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+    /**
+     * 记下启动时更新弹窗里忽略的版本 [versionName]，替换之前忽略的那个。
+     * Records [versionName] as the version skipped in the launch update dialog, replacing any earlier one.
+     */
+    suspend fun setSkippedUpdateVersion(versionName: String) {
+        dataStore.edit { preferences -> preferences[SettingsKeys.SKIPPED_UPDATE_VERSION] = versionName }
+    }
+
     // MARK: - 读取 / Reading
 
     /**
@@ -179,8 +187,12 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val storedOnboarding = preferences[SettingsKeys.HAS_COMPLETED_ONBOARDING]
         val hasCompletedOnboarding = storedOnboarding ?: defaults.hasCompletedOnboarding
 
-        // 4. 合起来
-        // 4. Put them together
+        // 4. 忽略的版本：没存过是 null
+        // 4. Skipped version: null when never saved
+        val skippedUpdateVersion = preferences[SettingsKeys.SKIPPED_UPDATE_VERSION]
+
+        // 5. 合起来
+        // 5. Put them together
         return AppSettings(
             theme = theme,
             useDynamicColor = useDynamicColor,
@@ -188,6 +200,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             barBlur = barBlur,
             region = region,
             hasCompletedOnboarding = hasCompletedOnboarding,
+            skippedUpdateVersion = skippedUpdateVersion,
         )
     }
 }
@@ -209,4 +222,5 @@ private object SettingsKeys {
     val BAR_BLUR_TINT_PERCENT = intPreferencesKey("bar_blur_tint_percent")
     val BAR_BLUR_NOISE_PERCENT = intPreferencesKey("bar_blur_noise_percent")
     val HAS_COMPLETED_ONBOARDING = booleanPreferencesKey("has_completed_onboarding")
+    val SKIPPED_UPDATE_VERSION = stringPreferencesKey("skipped_update_version")
 }

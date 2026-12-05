@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 /**
  * [SettingsRepository] 的读写测试：没存过的项、存坏的值、恢复默认。
@@ -56,6 +57,7 @@ class SettingsRepositoryTest {
         repository.setBarBlurNoisePercent(0)
         repository.setRegion(AppRegion.Japan)
         repository.setHasCompletedOnboarding(true)
+        repository.setSkippedUpdateVersion("1.2.0")
         val settings = repository.settings.first()
 
         val expected = AppSettings(
@@ -65,8 +67,31 @@ class SettingsRepositoryTest {
             barBlur = BarBlurSettings(isEnabled = false, radiusDp = 32, tintPercent = 55, noisePercent = 0),
             region = AppRegion.Japan,
             hasCompletedOnboarding = true,
+            skippedUpdateVersion = "1.2.0",
         )
         assertEquals(expected, settings)
+    }
+
+    /**
+     * 忽略的版本存在 `skipped_update_version` 这个 key 下；老用户的文件里没有它，读出来是 `null`；再忽略一个会替换掉旧的。
+     * The skipped version lives under the `skipped_update_version` key; existing users' files lack it, which reads as
+     * `null`; skipping another replaces the old one.
+     */
+    @Test
+    fun skippedUpdateVersionUsesItsKeyAndKeepsOnlyTheLatest() = runTest {
+        val withoutVersion = preferencesOf(stringPreferencesKey("theme") to "Light")
+        val olderRepository = SettingsRepository(dataStore = InMemoryPreferencesDataStore(initial = withoutVersion))
+        val withVersion = preferencesOf(stringPreferencesKey("skipped_update_version") to "1.1.0")
+        val skippedRepository = SettingsRepository(dataStore = InMemoryPreferencesDataStore(initial = withVersion))
+
+        val olderSettings = olderRepository.settings.first()
+        val skippedSettings = skippedRepository.settings.first()
+        skippedRepository.setSkippedUpdateVersion("1.2.0")
+        val replacedSettings = skippedRepository.settings.first()
+
+        assertNull(olderSettings.skippedUpdateVersion)
+        assertEquals("1.1.0", skippedSettings.skippedUpdateVersion)
+        assertEquals("1.2.0", replacedSettings.skippedUpdateVersion)
     }
 
     /**

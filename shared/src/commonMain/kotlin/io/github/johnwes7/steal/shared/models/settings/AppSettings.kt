@@ -37,12 +37,21 @@ data class AppSettings(
      * Whether the welcome screen has been seen; once it has, it no longer appears at launch.
      */
     val hasCompletedOnboarding: Boolean,
+    /**
+     * 用户在启动时的更新弹窗里点了「忽略此版本」的版本号（如 `1.2.0`）；`null` 表示没忽略过。只记最近一个。
+     * The version name (such as `1.2.0`) the user skipped in the launch update dialog; `null` when none was
+     * skipped. Only the latest one is kept.
+     *
+     * 只管启动时的自动检查；设置页手动检查照样提示这个版本。
+     * It only affects the automatic check at launch; the manual check in Settings still offers this version.
+     */
+    val skippedUpdateVersion: String?,
 ) {
     companion object {
         /**
-         * 默认设置：深色、不用动态配色、Theme Builder 配色、毛玻璃开、地区澳大利亚、没看过欢迎页。
+         * 默认设置：深色、不用动态配色、Theme Builder 配色、毛玻璃开、地区澳大利亚、没看过欢迎页、没忽略过版本。
          * The default settings: dark, no dynamic color, the Theme Builder palette, frosted bars on, the Australia
-         * region, and the welcome screen not yet seen.
+         * region, the welcome screen not yet seen, and no skipped version.
          */
         val DEFAULT: AppSettings = AppSettings(
             theme = AppTheme.Dark,
@@ -51,6 +60,7 @@ data class AppSettings(
             barBlur = BarBlurSettings.DEFAULT,
             region = AppRegion.Australia,
             hasCompletedOnboarding = false,
+            skippedUpdateVersion = null,
         )
     }
 }
