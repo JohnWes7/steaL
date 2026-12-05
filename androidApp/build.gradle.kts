@@ -26,6 +26,36 @@ val releaseKeyPassword = secrets.getProperty("RELEASE_KEY_PASSWORD", "")
 val releaseSigningValues = listOf(releaseStoreFilePath, releaseStorePassword, releaseKeyAlias, releaseKeyPassword)
 val hasReleaseSigning = releaseSigningValues.all { value -> value.isNotBlank() }
 
+/**
+ * 把「主.次.修订」（可带 `-xxx` 后缀）换算成 versionCode：主 × 10000 + 次 × 100 + 修订，次和修订不能超过 99。
+ * Converts "major.minor.patch" (optionally with a `-xxx` suffix) to a versionCode: major × 10000 + minor × 100 +
+ * patch, with minor and patch at most 99.
+ *
+ * 后缀不参与换算，所以 `1.0.0-beta` 和 `1.0.0` 的 versionCode 一样，正式版能直接覆盖装在测试版上。
+ * The suffix is ignored, so `1.0.0-beta` and `1.0.0` share a versionCode and the release installs over the test build.
+ */
+fun versionCodeFor(versionName: String): Int {
+    val coreVersion = versionName.substringBefore("-")
+    val parts = coreVersion.split(".")
+    require(parts.size == 3) { "Version '$versionName' must look like major.minor.patch" }
+
+    val numbers = parts.map { part -> part.toIntOrNull() ?: error("Version '$versionName' has a non-numeric part") }
+    val major = numbers[0]
+    val minor = numbers[1]
+    val patch = numbers[2]
+    require(minor in 0..99 && patch in 0..99) { "Version '$versionName': minor and patch must be 0 to 99" }
+
+    val versionCode = major * 10000 + minor * 100 + patch
+    require(versionCode > 0) { "Version '$versionName' gives versionCode 0; it must be positive" }
+    return versionCode
+}
+
+// 版本号由发版 workflow 从 tag 传入（`-PappVersionName=1.2.3`）；本机编译不传，用带 -dev 的开发版本号。
+// The release workflow passes the version from the tag (`-PappVersionName=1.2.3`); local builds pass nothing and get
+// a -dev version.
+val appVersionName = providers.gradleProperty("appVersionName").getOrElse("0.0.1-dev")
+val appVersionCode = versionCodeFor(appVersionName)
+
 android {
     namespace = "io.github.johnwes7.steal"
     // Compose 1.13（BOM 2026.11.01）要求用 37.1 以上的 API 编译；只影响编译，不改 targetSdk。
@@ -40,8 +70,8 @@ android {
         applicationId = "io.github.johnwes7.steal"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
