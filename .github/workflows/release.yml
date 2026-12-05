@@ -1,0 +1,124 @@
+# 推 v* tag 时：编译签名的 release APK，核对签名证书，发到 GitHub Release。
+# On a v* tag push: build the signed release APK, check its signing certificate, and publish it as a GitHub Release.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # 正式签名证书的 SHA-256，换 keystore 时要一起改。
+      # SHA-256 of the release signing certificate; update it together with the keystore. 
+      EXPECTED_CERT_SHA256: 36f663c305412a7a0c95b114951b9d7e065120acf4de89a8bd66e65ba0f07fab
+      APK_PATH: androidApp/build/outputs/apk/release/androidApp-release.apk
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      # 和 gradle/gradle-daemon-jvm.properties 里的 Temurin 25 一致，Gradle 就不用再下载一份 JDK。
+      # Matches Temurin 25 in gradle/gradle-daemon-jvm.properties, so Gradle does not download another JDK.
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      # 用它校验 gradle-wrapper.jar。缓存关掉：tag 上写的缓存下一个 tag 读不到，发版又不频繁。
+      # Used to validate gradle-wrapper.jar. Caching is off: a cache saved on one tag cannot be read by the next tag,
+      # and releases are infrequent.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: true
+
+      # keystore 解码到临时目录，secrets.properties 写在仓库根（build.gradle.kts 从那里读）；
+      # 两个文件都随这台一次性的虚拟机销毁。
+      # The keystore is decoded into the temp directory and secrets.properties is written to the repository root
+      # (where build.gradle.kts reads it); both are discarded with this throwaway VM.
+      - name: Restore keystore and secrets.properties
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          ITAD_API_KEY: ${{ secrets.ITAD_API_KEY }}
+        run: |
+          missing_names=""
+          for secret_name in RELEASE_KEYSTORE_BASE64 RELEASE_STORE_PASSWORD RELEASE_KEY_PASSWORD RELEASE_KEY_ALIAS ITAD_API_KEY; do
+            if [ -z "${!secret_name}" ]; then
+              missing_names="$missing_names $secret_name"
+            fi
+          done
+          if [ -n "$missing_names" ]; then
+            echo "::error::Missing repository secrets:$missing_names"
+            exit 1
+          fi
+
+          keystore_path="$RUNNER_TEMP/release.jks"
+          # --ignore-garbage 跳过复制时可能带上的换行符。/ Skips line breaks that copying may have added.
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode --ignore-garbage > "$keystore_path"
+
+          {
+            echo "ITAD_API_KEY=$ITAD_API_KEY"
+            echo "RELEASE_STORE_FILE=$keystore_path"
+            echo "RELEASE_STORE_PASSWORD=$RELEASE_STORE_PASSWORD"
+            echo "RELEASE_KEY_ALIAS=$RELEASE_KEY_ALIAS"
+            echo "RELEASE_KEY_PASSWORD=$RELEASE_KEY_PASSWORD"
+          } > secrets.properties
+
+      - name: Build release APK
+        run: ./gradlew :androidApp:assembleRelease
+
+      # 签名配置缺一项时 Gradle 只产出 androidApp-release-unsigned.apk；证书不对说明 Secret 里的 keystore 不是正式的那个。
+      # 两种情况都在发布前失败。
+      # With any signing entry missing Gradle only produces androidApp-release-unsigned.apk; a different certificate
+      # means the keystore secret is not the release one. Both fail before anything is published.
+      - name: Check signing certificate
+        run: |
+          if [ ! -f "$APK_PATH" ]; then
+            echo "::error::Signed APK not found at $APK_PATH (the build may have produced an unsigned APK)."
+            ls -la androidApp/build/outputs/apk/release/ || true
+            exit 1
+          fi
+
+          build_tools_dir=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          cert_report=$("$build_tools_dir/apksigner" verify --print-certs "$APK_PATH")
+          echo "$cert_report"
+
+          digest_line=$(echo "$cert_report" | grep "Signer #1 certificate SHA-256 digest")
+          actual_sha256=$(echo "$digest_line" | awk '{ print $NF }')
+          if [ "$actual_sha256" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::Certificate SHA-256 is '$actual_sha256', expected '$EXPECTED_CERT_SHA256'."
+            exit 1
+          fi
+
+      # 名字里带 - 的 tag（如 v0.1.0-test）标成 pre-release。
+      # Tags containing - (for example v0.1.0-test) are marked as pre-releases.
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          apk_name="steaL-$TAG_NAME.apk"
+          apk_copy_path="$RUNNER_TEMP/$apk_name"
+          cp "$APK_PATH" "$apk_copy_path"
+
+          prerelease_flag=""
+          if [[ "$TAG_NAME" == *-* ]]; then
+            prerelease_flag="--prerelease"
+          fi
+
+          gh release create "$TAG_NAME" "$apk_copy_path" \
+            --title "$TAG_NAME" \
+            --generate-notes \
+            --verify-tag \
+            $prerelease_flag
