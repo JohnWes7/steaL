@@ -27,6 +27,25 @@ jobs:
       - name: Check out
         uses: actions/checkout@v7
 
+      # tag 必须是 v主.次.修订，可带 -xxx 后缀（v1.2.3、v0.1.0-test）；去掉 v 就是 App 的 versionName，存进 APP_VERSION_NAME
+      # 给后面几步用。次和修订不超过 99 由 build.gradle.kts 的 versionCodeFor 检查。
+      # The tag must be v<major>.<minor>.<patch> with an optional -xxx suffix (v1.2.3, v0.1.0-test); without the v it is
+      # the app's versionName, saved to APP_VERSION_NAME for the later steps. versionCodeFor in build.gradle.kts checks
+      # that minor and patch are at most 99.
+      - name: Read version from tag
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          tag_pattern='^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'
+          if [[ ! "$TAG_NAME" =~ $tag_pattern ]]; then
+            echo "::error::Tag '$TAG_NAME' must look like v1.2.3 or v1.2.3-test."
+            exit 1
+          fi
+
+          version_name="${TAG_NAME#v}"
+          echo "APP_VERSION_NAME=$version_name" >> "$GITHUB_ENV"
+          echo "Version name: $version_name"
+
       # 从 CHANGELOG.md 截出 tag 对应的「## [x.y.z]」那一段（tag v1.0.0 → ## [1.0.0]），到下一个「## [」为止。
       # 正式版找不到就失败，免得发出没有更新说明的版本；带 - 的测试 tag 允许没有。放在编译前，缺了马上失败，不白等编译。
       # Extracts the "## [x.y.z]" section of CHANGELOG.md that matches the tag (tag v1.0.0 → ## [1.0.0]), up to the
@@ -36,7 +55,7 @@ jobs:
         env:
           TAG_NAME: ${{ github.ref_name }}
         run: |
-          version="${TAG_NAME#v}"
+          version="$APP_VERSION_NAME"
           section_heading="## [$version]"
           notes_path="$RUNNER_TEMP/$RELEASE_NOTES_FILE_NAME"
 
@@ -111,7 +130,7 @@ jobs:
           } > secrets.properties
 
       - name: Build release APK
-        run: ./gradlew :androidApp:assembleRelease
+        run: ./gradlew :androidApp:assembleRelease -PappVersionName="$APP_VERSION_NAME"
 
       # 签名配置缺一项时 Gradle 只产出 androidApp-release-unsigned.apk；证书不对说明 Secret 里的 keystore 不是正式的那个。
       # 两种情况都在发布前失败。
@@ -142,6 +161,20 @@ jobs:
           actual_sha256=$(echo "$digest_lines" | awk '{ print $NF }' | sort -u)
           if [ "$actual_sha256" != "$EXPECTED_CERT_SHA256" ]; then
             echo "::error::Certificate SHA-256 is '$actual_sha256', expected '$EXPECTED_CERT_SHA256'."
+            exit 1
+          fi
+
+      # 确认版本号真的传进了 APK：没传的话 Gradle 会默默用开发版本号 0.0.1-dev。
+      # Confirms the version reached the APK: without it Gradle silently falls back to the 0.0.1-dev version.
+      - name: Check APK version
+        run: |
+          build_tools_dir=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          package_line=$("$build_tools_dir/aapt2" dump badging "$APK_PATH" | grep "^package:")
+          echo "$package_line"
+
+          actual_version_name=$(echo "$package_line" | sed -E "s/.* versionName='([^']*)'.*/\1/")
+          if [ "$actual_version_name" != "$APP_VERSION_NAME" ]; then
+            echo "::error::APK versionName is '$actual_version_name', expected '$APP_VERSION_NAME'."
             exit 1
           fi
 
