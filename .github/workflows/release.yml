@@ -19,10 +19,45 @@ jobs:
       # SHA-256 of the release signing certificate; update it together with the keystore. 
       EXPECTED_CERT_SHA256: 36f663c305412a7a0c95b114951b9d7e065120acf4de89a8bd66e65ba0f07fab
       APK_PATH: androidApp/build/outputs/apk/release/androidApp-release.apk
+      # 相对 $RUNNER_TEMP；job 级 env 里用不了 runner 上下文，所以在脚本里拼。
+      # Relative to $RUNNER_TEMP; the runner context is not available in job-level env, so scripts join the path.
+      RELEASE_NOTES_FILE_NAME: release-notes.md
 
     steps:
       - name: Check out
         uses: actions/checkout@v7
+
+      # 从 CHANGELOG.md 截出 tag 对应的「## [x.y.z]」那一段（tag v1.0.0 → ## [1.0.0]），到下一个「## [」为止。
+      # 正式版找不到就失败，免得发出没有更新说明的版本；带 - 的测试 tag 允许没有。放在编译前，缺了马上失败，不白等编译。
+      # Extracts the "## [x.y.z]" section of CHANGELOG.md that matches the tag (tag v1.0.0 → ## [1.0.0]), up to the
+      # next "## [". A release without one fails, so no version ships without notes; tags containing - may have none.
+      # Runs before the build so a missing section fails at once.
+      - name: Read release notes from CHANGELOG
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          version="${TAG_NAME#v}"
+          section_heading="## [$version]"
+          notes_path="$RUNNER_TEMP/$RELEASE_NOTES_FILE_NAME"
+
+          awk -v heading="$section_heading" '
+            { sub(/\r$/, "") }
+            /^## \[/ {
+              if (in_section) { exit }
+              if (index($0, heading) == 1) { in_section = 1; next }
+            }
+            in_section { print }
+          ' CHANGELOG.md > "$notes_path"
+
+          if grep -q '[^[:space:]]' "$notes_path"; then
+            echo "Release notes from CHANGELOG.md:"
+            cat "$notes_path"
+          elif [[ "$TAG_NAME" == *-* ]]; then
+            echo "No '$section_heading' section in CHANGELOG.md; allowed for a pre-release tag."
+          else
+            echo "::error::CHANGELOG.md has no '$section_heading' section. Rename [Unreleased] to [$version] before tagging."
+            exit 1
+          fi
 
       # 和 gradle/gradle-daemon-jvm.properties 里的 Temurin 25 一致，Gradle 就不用再下载一份 JDK。
       # Matches Temurin 25 in gradle/gradle-daemon-jvm.properties, so Gradle does not download another JDK.
@@ -110,8 +145,10 @@ jobs:
             exit 1
           fi
 
+      # 描述 = CHANGELOG 那一段，后面由 --generate-notes 接上自动生成的对比链接（gh 把 --notes 放在生成内容前面）。
       # 名字里带 - 的 tag（如 v0.1.0-test）标成 pre-release。
-      # Tags containing - (for example v0.1.0-test) are marked as pre-releases.
+      # Notes = the CHANGELOG section, followed by the comparison link from --generate-notes (gh puts --notes before the
+      # generated notes). Tags containing - (for example v0.1.0-test) are marked as pre-releases.
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -121,6 +158,9 @@ jobs:
           apk_copy_path="$RUNNER_TEMP/$apk_name"
           cp "$APK_PATH" "$apk_copy_path"
 
+          notes_path="$RUNNER_TEMP/$RELEASE_NOTES_FILE_NAME"
+          release_notes=$(cat "$notes_path")
+
           prerelease_flag=""
           if [[ "$TAG_NAME" == *-* ]]; then
             prerelease_flag="--prerelease"
@@ -128,6 +168,7 @@ jobs:
 
           gh release create "$TAG_NAME" "$apk_copy_path" \
             --title "$TAG_NAME" \
+            --notes "$release_notes" \
             --generate-notes \
             --verify-tag \
             $prerelease_flag
