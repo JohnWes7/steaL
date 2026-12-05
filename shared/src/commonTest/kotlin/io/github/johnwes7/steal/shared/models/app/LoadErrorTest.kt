@@ -1,5 +1,6 @@
 package io.github.johnwes7.steal.shared.models.app
 
+import io.github.johnwes7.steal.shared.services.AppUpdateApiException
 import io.github.johnwes7.steal.shared.services.ItadApiException
 import io.github.johnwes7.steal.shared.services.SaleEventsApiException
 import io.github.johnwes7.steal.shared.services.SteamApiException
@@ -31,6 +32,9 @@ class LoadErrorTest {
         assertEquals(LoadError.Server(429), LoadError.from(itadError))
         assertEquals(LoadError.Server(503), LoadError.from(steamError))
         assertEquals(LoadError.Server(429), LoadError.from(saleEventsError))
+
+        val appUpdateError = AppUpdateApiException(url = "https://api.github.com/x", statusCode = 403, body = "rate limited")
+        assertEquals(LoadError.Server(403), LoadError.from(appUpdateError))
     }
 
     /**
