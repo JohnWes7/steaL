@@ -2,14 +2,17 @@
 # refresh Lambda: each invocation refreshes the one store named in the event and writes to S3.
 
 locals {
-  backend_root      = abspath("${path.module}/..")
+  # 相对路径：它会经 Lambda 的 filename 进 state，写绝对路径的话 Mac 和 Windows 每次 plan 都有差异。
+  # Relative path: it reaches the state through the Lambda's filename, so an absolute path would differ between
+  # the Mac and Windows on every plan.
+  backend_root      = "${path.module}/.."
   refresh_build_dir = "${local.backend_root}/build/refresh"
   refresh_function  = "steal-sale-events-refresh"
 
   # 这些文件变了才重新打包（依赖锁、包源码、入口、打包脚本）。
   # Rebuild only when these change (dependency lock, package source, entry files, build script).
   refresh_source_files = concat(
-    ["uv.lock", "pyproject.toml", "scripts/build_refresh_lambda.sh"],
+    ["uv.lock", "pyproject.toml", "scripts/build_refresh_lambda.py"],
     [for file in fileset(local.backend_root, "src/sale_events/**/*.py") : file],
     [for file in fileset(local.backend_root, "functions/sale_events_refresh/*.py") : file],
   )
@@ -22,8 +25,11 @@ locals {
 resource "terraform_data" "refresh_build" {
   triggers_replace = [local.refresh_source_hash]
 
+  # 只写 uv 命令：Windows 上 local-exec 用 cmd 执行、macOS 用 sh，两边都能跑。
+  # A plain uv command: local-exec runs it through cmd on Windows and sh on macOS, and both can run it.
   provisioner "local-exec" {
-    command = "${local.backend_root}/scripts/build_refresh_lambda.sh"
+    command     = "uv run python scripts/build_refresh_lambda.py"
+    working_dir = local.backend_root
   }
 }
 
@@ -33,6 +39,10 @@ data "archive_file" "refresh" {
   type        = "zip"
   source_dir  = local.refresh_build_dir
   output_path = "${local.backend_root}/build/refresh.zip"
+
+  # 固定 zip 里的文件权限：不写的话 Windows 和 macOS 打出来的 zip hash 不同，换机器 apply 就会重新上传。
+  # Fix the file mode inside the zip; otherwise Windows and macOS produce different hashes and every switch re-uploads.
+  output_file_mode = "0644"
 
   depends_on = [terraform_data.refresh_build]
 }

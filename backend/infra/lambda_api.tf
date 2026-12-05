@@ -11,6 +11,10 @@ data "archive_file" "api" {
   type        = "zip"
   output_path = "${local.backend_root}/build/api.zip"
 
+  # 固定文件权限，两台开发机打出来的 zip 一样（同 lambda_refresh.tf）。
+  # Fixed file mode so both dev machines produce the same zip (as in lambda_refresh.tf).
+  output_file_mode = "0644"
+
   source {
     content  = file("${local.api_source_dir}/api_handler.py")
     filename = "api_handler.py"
