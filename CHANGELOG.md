@@ -22,4 +22,5 @@ First public release. / 第一个公开版本。
 - 7 store regions and currencies. / 7 个商店地区和货币。
 - English and Simplified Chinese, light / dark / system theme, three color palettes or dynamic color (Android 12+), and adjustable frosted-glass bars. / 英文和简体中文界面，浅色 / 深色 / 跟随系统，三套配色或跟随壁纸取色（Android 12+），顶栏和导航栏毛玻璃可调。
 - Welcome screen and About page. / 欢迎页和关于页。
+- Check for updates in Settings, which shows the current version. / 在设置里检查更新，并显示当前版本号。
 - No ads, no analytics, no tracking. / 无广告、无统计、无追踪。

@@ -270,6 +270,9 @@
     <string name="update_download">Download</string>
     <string name="update_later">Later</string>
     <string name="update_skip_version">Skip this version</string>
+    <string name="settings_check_for_updates">Check for updates</string>
+    <string name="update_up_to_date">You\'re on the latest version</string>
+    <string name="update_check_failed">Couldn\'t check for updates</string>
 
     <!-- 加载失败，四种原因同 LoadError / Load failures, one per LoadError case -->
     <string name="load_error_offline_title">You\'re offline</string>
