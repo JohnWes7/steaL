@@ -2,8 +2,15 @@ package io.github.johnwes7.steal.shared.viewmodels
 
 import io.github.johnwes7.steal.shared.models.settings.AppRegion
 import io.github.johnwes7.steal.shared.models.settings.AppSettings
+import io.github.johnwes7.steal.shared.services.AppUpdateApi
 import io.github.johnwes7.steal.shared.services.InMemoryPreferencesDataStore
 import io.github.johnwes7.steal.shared.services.SettingsRepository
+import io.github.johnwes7.steal.shared.services.installAppPlugins
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.cache.storage.CacheStorage
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -46,7 +53,7 @@ class SettingsViewModelTest {
      */
     @Test
     fun settingsAreNullUntilRead() = runTest {
-        val viewModel = SettingsViewModel(
+        val viewModel = makeViewModel(
             settingsRepository = SettingsRepository(dataStore = InMemoryPreferencesDataStore()),
         )
         val initialSettings = viewModel.settings.value
@@ -65,7 +72,7 @@ class SettingsViewModelTest {
     @Test
     fun followsChangesMadeElsewhere() = runTest {
         val repository = SettingsRepository(dataStore = InMemoryPreferencesDataStore())
-        val viewModel = SettingsViewModel(settingsRepository = repository)
+        val viewModel = makeViewModel(settingsRepository = repository)
         collectSettings(viewModel)
         advanceUntilIdle()
 
@@ -73,6 +80,25 @@ class SettingsViewModelTest {
         advanceUntilIdle()
 
         assertEquals(AppRegion.UnitedKingdom, viewModel.settings.value?.region)
+    }
+
+    /**
+     * 建一个读 [settingsRepository] 的 [SettingsViewModel]；检查更新的假服务器对所有请求都回 404（这两个测试不检查更新）。
+     * Builds a [SettingsViewModel] reading [settingsRepository]; the update check's fake server answers every request
+     * with 404 (these tests never check for updates).
+     */
+    private fun makeViewModel(settingsRepository: SettingsRepository): SettingsViewModel {
+        val engine = MockEngine { _ -> respond(content = "", status = HttpStatusCode.NotFound) }
+        val client = HttpClient(engine) {
+            installAppPlugins(logsRequests = false, cacheStorage = CacheStorage.Unlimited())
+        }
+        val appUpdateApi = AppUpdateApi(client = client, backendBaseUrl = "https://backend.test/v1")
+        val viewModel = SettingsViewModel(
+            settingsRepository = settingsRepository,
+            appUpdateApi = appUpdateApi,
+            appVersionName = "1.0.0",
+        )
+        return viewModel
     }
 
     /**

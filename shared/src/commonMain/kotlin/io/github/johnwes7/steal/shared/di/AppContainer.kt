@@ -220,7 +220,11 @@ class AppContainer(
      */
     val settingsViewModelFactory: ViewModelProvider.Factory = viewModelFactory {
         initializer {
-            SettingsViewModel(settingsRepository = settingsRepository)
+            SettingsViewModel(
+                settingsRepository = settingsRepository,
+                appUpdateApi = appUpdateApi,
+                appVersionName = appVersionName,
+            )
         }
     }
 
