@@ -16,15 +16,20 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.johnwes7.steal.platform.AppLanguageSetting
 import io.github.johnwes7.steal.platform.LocalAppLanguageSetting
+import io.github.johnwes7.steal.shared.models.app.AppUpdate
 import io.github.johnwes7.steal.shared.models.settings.AppTheme
+import io.github.johnwes7.steal.shared.viewmodels.AppUpdateViewModel
 import io.github.johnwes7.steal.shared.viewmodels.RootViewModel
 import io.github.johnwes7.steal.shared.viewmodels.RootViewModel.SettingsLoadState
 import io.github.johnwes7.steal.views.MainTabView
 import io.github.johnwes7.steal.views.OnboardingSheet
 import io.github.johnwes7.steal.views.components.shared.LocalBarBlurSettings
+import io.github.johnwes7.steal.views.components.shared.UpdateDialog
+import io.github.johnwes7.steal.views.components.shared.openUpdateDownload
 import io.github.johnwes7.steal.views.theme.SteaLTheme
 
 /**
@@ -36,9 +41,9 @@ private val NAVIGATION_BAR_LIGHT_SCRIM = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
 private val NAVIGATION_BAR_DARK_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
 
 /**
- * App 唯一的 Activity：等设置读到后，按设置套上主题、显示主框架（第一次还盖着欢迎 sheet）。
+ * App 唯一的 Activity：等设置读到后，按设置套上主题、显示主框架（第一次还盖着欢迎 sheet），启动时自动检查更新。
  * The app's only Activity: once the settings are read, applies the theme they choose and shows the main frame
- * (with the welcome sheet over it the first time).
+ * (with the welcome sheet over it the first time), and checks for updates at launch.
  *
  * 设置读到之前启动画面一直留着，所以用户看到的第一帧就是设置里的深浅和配色。
  * The splash screen stays up until the settings are read, so the first frame people see already has the chosen
@@ -52,6 +57,15 @@ class MainActivity : ComponentActivity() {
      */
     private val rootViewModel: RootViewModel by viewModels {
         (application as SteaLApplication).appContainer.rootViewModelFactory
+    }
+
+    /**
+     * 启动时的自动检查更新；Activity 重建时还是同一个，所以一次冷启动只查一次。
+     * The automatic update check at launch; the same instance survives Activity recreation, so a cold start checks
+     * only once.
+     */
+    private val appUpdateViewModel: AppUpdateViewModel by viewModels {
+        (application as SteaLApplication).appContainer.appUpdateViewModelFactory
     }
 
     override fun attachBaseContext(newBase: Context) {
@@ -72,16 +86,22 @@ class MainActivity : ComponentActivity() {
             rootViewModel.settingsState.value is SettingsLoadState.Loading
         }
 
-        // 2. 内容画到系统栏下面：先按系统深浅，设置读到后再按 App 自己的深浅改
-        // 2. Draw behind the system bars: follows the system at first, then the app's own appearance once read
+        // 2. 开始检查更新：和读设置同时进行，不等界面
+        // 2. Start the update check: alongside reading the settings, without waiting for the UI
+        appUpdateViewModel.loadIfNeeded()
+
+        // 3. 内容画到系统栏下面：先按系统深浅，设置读到后再按 App 自己的深浅改
+        // 3. Draw behind the system bars: follows the system at first, then the app's own appearance once read
         enableEdgeToEdge()
 
-        // 3. 设置读到后套主题、显示主框架和（第一次的）欢迎 sheet
-        // 3. Once the settings are read, apply the theme and show the main frame and (the first time) the welcome sheet
+        // 4. 设置读到后套主题、显示主框架、（第一次的）欢迎 sheet 和更新弹窗
+        // 4. Once the settings are read, apply the theme and show the main frame, (the first time) the welcome sheet,
+        //    and the update dialog
         val appContainer = (application as SteaLApplication).appContainer
         val localeController = (application as SteaLApplication).localeController
         setContent {
             val settingsState by rootViewModel.settingsState.collectAsStateWithLifecycle()
+            val availableUpdate by appUpdateViewModel.availableUpdate.collectAsStateWithLifecycle()
             val loadedState = settingsState
             if (loadedState is SettingsLoadState.Loaded) {
                 val settings = loadedState.settings
@@ -120,6 +140,9 @@ class MainActivity : ComponentActivity() {
                         RootContent(
                             hasCompletedOnboarding = settings.hasCompletedOnboarding,
                             onCompleteOnboarding = { rootViewModel.completeOnboarding() },
+                            availableUpdate = availableUpdate,
+                            onDismissUpdate = { appUpdateViewModel.dismissUpdate() },
+                            onSkipUpdate = { appUpdateViewModel.skipUpdate() },
                         )
                     }
                 }
@@ -171,20 +194,42 @@ class MainActivity : ComponentActivity() {
 }
 
 /**
- * 主题里面的整个 App：主框架，没看过欢迎页时上面再盖一张欢迎 sheet。
- * The whole app inside the theme: the main frame, with the welcome sheet over it until it has been seen.
+ * 主题里面的整个 App：主框架；没看过欢迎页时上面再盖一张欢迎 sheet，否则有要提示的新版本 [availableUpdate] 时弹更新对话框。
+ * The whole app inside the theme: the main frame, with the welcome sheet over it until it has been seen, and
+ * otherwise the update dialog when there is a new version [availableUpdate] to offer.
  *
  * 主框架照常加载，sheet 关掉时首页已经在下面。点 Continue、下拉、按返回都算看过：
  * 收起后调 [onCompleteOnboarding] 存标记，[hasCompletedOnboarding] 变成 `true`，sheet 移出组合。
+ * 欢迎页还在时不弹更新（第一次打开先看欢迎页），关掉欢迎页后才弹。
+ * 更新对话框的「下载」打开下载地址后和「稍后」一样调 [onDismissUpdate]；「忽略此版本」调 [onSkipUpdate]。
  * The main frame loads as usual, so the home page is already underneath when the sheet closes. Continue, dragging
  * down and Back all count as seen: once hidden, [onCompleteOnboarding] saves the flag, [hasCompletedOnboarding]
- * becomes `true`, and the sheet leaves composition.
+ * becomes `true`, and the sheet leaves composition. No update is offered while the welcome sheet is up (a first
+ * launch shows the welcome first); it appears once the sheet is gone. The dialog's "Download" opens the download
+ * address and then calls [onDismissUpdate] like "Later"; "Skip" calls [onSkipUpdate].
  */
 @Composable
-private fun RootContent(hasCompletedOnboarding: Boolean, onCompleteOnboarding: () -> Unit) {
+private fun RootContent(
+    hasCompletedOnboarding: Boolean,
+    onCompleteOnboarding: () -> Unit,
+    availableUpdate: AppUpdate?,
+    onDismissUpdate: () -> Unit,
+    onSkipUpdate: () -> Unit,
+) {
     MainTabView()
     if (!hasCompletedOnboarding) {
         OnboardingSheet(onDismiss = onCompleteOnboarding)
+    } else if (availableUpdate != null) {
+        val uriHandler = LocalUriHandler.current
+        UpdateDialog(
+            update = availableUpdate,
+            onDownloadClick = {
+                openUpdateDownload(uriHandler = uriHandler, update = availableUpdate)
+                onDismissUpdate()
+            },
+            onDismissRequest = onDismissUpdate,
+            onSkipVersionClick = onSkipUpdate,
+        )
     }
 }
 

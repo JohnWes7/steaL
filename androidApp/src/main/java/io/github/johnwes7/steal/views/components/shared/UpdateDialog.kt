@@ -11,11 +11,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.johnwes7.steal.R
 import io.github.johnwes7.steal.previews.previewAppUpdate
+import io.github.johnwes7.steal.shared.config.AppLog
 import io.github.johnwes7.steal.shared.models.app.AppUpdate
 import io.github.johnwes7.steal.shared.models.app.ReleaseNoteCategory
 import io.github.johnwes7.steal.shared.models.app.ReleaseNoteLanguage
@@ -68,6 +70,29 @@ fun UpdateDialog(
             UpdateDialogText(update = update)
         },
     )
+}
+
+/**
+ * 在 App 外打开新版本的下载地址：有 APK 直链就开直链（浏览器直接下载），没有就开 Release 页。
+ * Opens the new version's download outside the app: the direct APK link when there is one (the browser downloads
+ * it), otherwise the Release page.
+ *
+ * 手机上没有 App 能打开时，[UriHandler.openUri] 抛 `IllegalArgumentException`，这里只记日志。
+ * When nothing on the phone can open it, [UriHandler.openUri] throws `IllegalArgumentException`; this only logs it.
+ */
+fun openUpdateDownload(uriHandler: UriHandler, update: AppUpdate) {
+    val downloadUrl = update.downloadUrl
+    val url = if (downloadUrl != null) {
+        downloadUrl
+    } else {
+        update.releaseUrl
+    }
+
+    try {
+        uriHandler.openUri(url)
+    } catch (error: IllegalArgumentException) {
+        AppLog.appUpdate.e(error) { "打不开下载地址 / Can't open the download address: $url" }
+    }
 }
 
 /**

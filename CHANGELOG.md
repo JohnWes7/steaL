@@ -24,6 +24,7 @@ Each version lists its changes in English first, then in Chinese.
 - English and Simplified Chinese, light / dark / system theme, three color palettes or dynamic color (Android 12+), and adjustable frosted-glass bars.
 - Welcome screen and About page.
 - Check for updates in Settings, which shows the current version.
+- Checks for updates when the app starts, with an option to skip a version.
 - No ads, no analytics, no tracking.
 
 ### 新增
@@ -38,4 +39,5 @@ Each version lists its changes in English first, then in Chinese.
 - 英文和简体中文界面，浅色 / 深色 / 跟随系统，三套配色或跟随壁纸取色（Android 12+），顶栏和导航栏毛玻璃可调。
 - 欢迎页和关于页。
 - 在设置里检查更新，并显示当前版本号。
+- 启动时自动检查更新，可以忽略某个版本。
 - 无广告、无统计、无追踪。

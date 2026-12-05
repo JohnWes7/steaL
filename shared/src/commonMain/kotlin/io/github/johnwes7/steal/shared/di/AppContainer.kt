@@ -14,6 +14,7 @@ import io.github.johnwes7.steal.shared.services.SteamAppIDResolver
 import io.github.johnwes7.steal.shared.services.WishlistRepository
 import io.github.johnwes7.steal.shared.services.createHttpClient
 import io.github.johnwes7.steal.shared.services.database.AppDatabase
+import io.github.johnwes7.steal.shared.viewmodels.AppUpdateViewModel
 import io.github.johnwes7.steal.shared.viewmodels.GameDetailViewModel
 import io.github.johnwes7.steal.shared.viewmodels.GamesViewModel
 import io.github.johnwes7.steal.shared.viewmodels.HotDealsViewModel
@@ -118,6 +119,20 @@ class AppContainer(
     val rootViewModelFactory: ViewModelProvider.Factory = viewModelFactory {
         initializer {
             RootViewModel(settingsRepository = settingsRepository)
+        }
+    }
+
+    /**
+     * 启动时自动检查更新的 [AppUpdateViewModel] 的工厂，交给平台入口。
+     * The factory for [AppUpdateViewModel], the automatic update check at launch, used by the platform entry point.
+     */
+    val appUpdateViewModelFactory: ViewModelProvider.Factory = viewModelFactory {
+        initializer {
+            AppUpdateViewModel(
+                settingsRepository = settingsRepository,
+                appUpdateApi = appUpdateApi,
+                appVersionName = appVersionName,
+            )
         }
     }
 
