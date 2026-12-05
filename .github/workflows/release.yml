@@ -94,8 +94,17 @@ jobs:
           cert_report=$("$build_tools_dir/apksigner" verify --print-certs "$APK_PATH")
           echo "$cert_report"
 
-          digest_line=$(echo "$cert_report" | grep "Signer #1 certificate SHA-256 digest")
-          actual_sha256=$(echo "$digest_line" | awk '{ print $NF }')
+          # 不同版本 apksigner 的行首不一样（本机 36 是「Signer #1 certificate …」，runner 上 37 是「V2 Signer: certificate …」），
+          # 只认「certificate SHA-256 digest」这段；每个签名方案各一行，去重后必须只剩正式证书的那一个。
+          # apksigner versions word the line differently (36: "Signer #1 certificate …", 37 on the runner:
+          # "V2 Signer: certificate …"), so only "certificate SHA-256 digest" is matched; there is one line per signing
+          # scheme, and after removing duplicates exactly the release certificate must remain.
+          digest_lines=$(echo "$cert_report" | grep "certificate SHA-256 digest" || true)
+          if [ -z "$digest_lines" ]; then
+            echo "::error::No certificate SHA-256 digest in the apksigner output."
+            exit 1
+          fi
+          actual_sha256=$(echo "$digest_lines" | awk '{ print $NF }' | sort -u)
           if [ "$actual_sha256" != "$EXPECTED_CERT_SHA256" ]; then
             echo "::error::Certificate SHA-256 is '$actual_sha256', expected '$EXPECTED_CERT_SHA256'."
             exit 1
