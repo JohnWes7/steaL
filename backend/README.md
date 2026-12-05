@@ -17,7 +17,7 @@ uv run python scripts/refresh_local.py                 # 刷新全部商店，�
 uv run python scripts/refresh_local.py --store epic    # 只刷新一个商店（steam / epic / itchio / gog）
 uv run python scripts/serve_local.py                   # http://127.0.0.1:8000/v1/sale-events
 uv run pytest                                          # 测试不联网、不调 AI、不碰真 AWS（S3 用 moto 模拟）
-scripts/build_refresh_lambda.sh                        # 打包 refresh Lambda（Linux arm64）到 build/refresh/
+uv run python scripts/build_refresh_lambda.py          # 打包 refresh Lambda（Linux arm64）到 build/refresh/
 ```
 
 `refresh_local.py` 还有 `--out <目录>`（默认 `.data/`）和 `--verbose`；`serve_local.py` 有 `--data` / `--host` / `--port`。
@@ -167,11 +167,15 @@ cd infra
 cp terraform.tfvars.example terraform.tfvars  # 填云上专用的 DeepSeek key（不提交）
 terraform init
 terraform plan                                # 先看会建什么
-terraform apply                               # 源码变了会先跑 scripts/build_refresh_lambda.sh 重新打包
+terraform apply                               # 源码变了会先跑 scripts/build_refresh_lambda.py 重新打包
 ```
 
-Terraform state 目前放在本地 `infra/terraform.tfstate`（已 gitignore，**里面有 DeepSeek key 明文**），以后再挪到 S3 远端 backend。
-`.terraform.lock.hcl` 要提交（锁住 provider 的精确版本）。
+Terraform state 放在 S3 bucket `steal-tfstate-{账号 ID}`（`infra/state_bucket.tf` 建的，`versions.tf` 的 `backend "s3"` 用它）：
+私有、SSE-S3 加密、开版本控制（旧版本留 90 天）、`prevent_destroy`，**因为 state 里有 DeepSeek key 明文**。
+`use_lockfile = true` 在 S3 里放一个 `.tflock` 锁文件，两台机器不会同时 apply（不用 DynamoDB，官方已弃用 DynamoDB 锁）。
+macOS 和 Windows 都能跑 `terraform apply`：打包脚本是 Python、路径是相对路径、zip 固定文件权限，`backend/` 用 LF（根目录 `.gitattributes`），
+所以两台机器打出来的包一样，换机器不会重新上传 Lambda。
+`.terraform.lock.hcl` 要提交（锁住 provider 的精确版本，已含 darwin_arm64 和 windows_amd64 的 hash）。
 
 已部署（2026-11-04）：`https://1gfwpsgqnc.execute-api.ap-east-1.amazonaws.com/v1/sale-events`。
 

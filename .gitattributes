@@ -1,0 +1,5 @@
+# 后端一律用 LF：Terraform 按这些文件的 hash 决定要不要重新打包 Lambda，
+# Windows 上 checkout 成 CRLF 的话，每次换机器 apply 都会重新打包、重新上传。
+# The backend always uses LF: Terraform decides whether to rebuild the Lambda from these files' hashes, and a CRLF
+# checkout on Windows would rebuild and re-upload on every machine switch.
+backend/** text=auto eol=lf
