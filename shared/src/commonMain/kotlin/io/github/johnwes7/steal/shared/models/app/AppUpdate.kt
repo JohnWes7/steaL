@@ -49,6 +49,20 @@ data class AppUpdate(
         val isNewer = latestVersion > currentVersion
         return isNewer
     }
+
+    /**
+     * [notes] 里 [language] 那一块的分类和条目；没有这种语言就给另一种，完全拆不出来返回空列表（调用方显示原文）。
+     * The categories and entries of the [language] block in [notes]; falls back to the other language when that one
+     * is missing, and returns an empty list when nothing can be split (callers then show the raw text).
+     */
+    fun noteSections(language: ReleaseNoteLanguage): List<ReleaseNoteSection> {
+        val allSections = ReleaseNoteSection.parseAll(notes)
+        val sectionsInLanguage = allSections.filter { section -> section.language == language }
+        if (sectionsInLanguage.isNotEmpty()) {
+            return sectionsInLanguage
+        }
+        return allSections
+    }
 }
 
 /**

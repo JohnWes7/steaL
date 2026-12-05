@@ -231,6 +231,8 @@
     <string name="language_name_simplified_chinese" translatable="false">简体中文</string>
     <!-- 不是界面文字：Steam 接口 l= 参数的语言代码。每份翻译写自己对应的代码，按界面实际显示的翻译请求 Steam / Not UI text: the language code for Steam's l= parameter. Each translation sets its own code, so Steam is asked in the language the UI actually shows -->
     <string name="steam_api_language">english</string>
+    <!-- 不是界面文字：更新说明显示哪种语言那一块（en / zh）。每份翻译写自己的，按界面实际显示的翻译选 / Not UI text: which language block of the release notes to show (en / zh). Each translation sets its own, so the notes match the language the UI actually shows -->
+    <string name="release_notes_language">en</string>
 
     <!-- 关于页 / About page -->
     <string name="about_title">About steaL</string>
@@ -269,7 +271,11 @@
     <string name="update_version">Version %1$s</string>
     <string name="update_download">Download</string>
     <string name="update_later">Later</string>
-    <string name="update_skip_version">Skip this version</string>
+    <string name="update_skip_version">Skip</string>
+    <string name="update_notes_added">Added</string>
+    <string name="update_notes_changed">Changed</string>
+    <string name="update_notes_fixed">Fixed</string>
+    <string name="update_notes_removed">Removed</string>
     <string name="settings_check_for_updates">Check for updates</string>
     <string name="update_up_to_date">You\'re on the latest version</string>
     <string name="update_check_failed">Couldn\'t check for updates</string>

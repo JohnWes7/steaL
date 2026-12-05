@@ -193,6 +193,8 @@
     <string name="settings_language_system_default">系统默认</string>
     <!-- 不是界面文字：Steam 接口 l= 参数的语言代码 / Not UI text: the language code for Steam's l= parameter -->
     <string name="steam_api_language">schinese</string>
+    <!-- 不是界面文字：更新说明显示哪种语言那一块 / Not UI text: which language block of the release notes to show -->
+    <string name="release_notes_language">zh</string>
 
     <!-- 关于页 / About page -->
     <string name="about_title">关于 steaL</string>
@@ -214,6 +216,20 @@
     <string name="about_course">课程</string>
     <string name="about_contact">联系</string>
     <string name="about_developer_footer">Steam 和 Steam 标志是 Valve Corporation 的商标。其他商店名称、游戏名称、图片和预告片归各自的所有者所有。</string>
+
+    <!-- 检查更新 / Update check -->
+    <string name="update_available_title">发现新版本</string>
+    <string name="update_version">版本 %1$s</string>
+    <string name="update_download">下载</string>
+    <string name="update_later">稍后</string>
+    <string name="update_skip_version">忽略此版本</string>
+    <string name="update_notes_added">新增</string>
+    <string name="update_notes_changed">改进</string>
+    <string name="update_notes_fixed">修复</string>
+    <string name="update_notes_removed">移除</string>
+    <string name="settings_check_for_updates">检查更新</string>
+    <string name="update_up_to_date">已是最新版本</string>
+    <string name="update_check_failed">检查更新失败</string>
 
     <!-- 加载失败 / Load failures -->
     <string name="load_error_offline_title">网络未连接</string>
