@@ -4,6 +4,8 @@ steaL 的「促销活动日历」后端：定期抓各商店官方公布的全�
 再由一个只读接口 `GET /v1/sale-events` 合并返回。已部署到 AWS 香港（见「部署」），本地也能完整跑一遍；
 业务代码不依赖任何云 SDK，AWS 专用的只有三个薄文件（见「目录」）。
 
+架构图（服务、编号流程、安全、成本、设计决定）见 [`architecture/`](architecture/README.zh-CN.md)。
+
 调用方：iOS 的 `SaleEventsAPI`（Sales tab，`iosApp/steaL/Services/SaleEventsAPI.swift`）；Android 的 Sales 页用 shared 模块的 `SaleEventsApi`（`shared/src/commonMain/kotlin/io/github/johnwes7/steal/shared/services/SaleEventsApi.kt`，地址在 `androidApp` 的 `config/Config.kt`）。
 
 ## 运行
@@ -44,6 +46,7 @@ functions/sale_events_api/api_core.py             读接口的核心逻辑（不
 functions/sale_events_api/api_handler.py          AWS 专用：Lambda 入口，从 S3 读文件交给 api_core.py
 functions/sale_events_refresh/refresh_handler.py  AWS 专用：Lambda 入口，每次刷新事件里的一个商店，没写成就抛错
 functions/sale_events_refresh/s3_store.py         AWS 专用：EventStore 的 S3 实现
+architecture/           架构图：architecture.drawio（源文件）、导出的 architecture.png、中英两份 README
 infra/                  Terraform（AWS）：s3.tf、lambda_api.tf（含 API Gateway）、lambda_refresh.tf、scheduler.tf
 scripts/                本地入口与打包脚本（不打包上云）
 tests/                  pytest；fixtures/ 是存下来的真实页面

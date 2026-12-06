@@ -164,6 +164,12 @@ Models      ITAD / Steam / Chat Completions 的 Codable DTO、SwiftData 模型�
 - **画廊里的预告片**：预告片在分页画廊里直接播放。Android 用 Media3 ExoPlayer；iOS 用自制的 `AVPlayerLayer` 播放器，拖进度条不会和左右翻页冲突。
 - **AI 只抄日期**：后端里模型只负责读出促销名字和日期，时区、id、校验都由代码完成；校验不通过的刷新保留旧数据。
 
+**后端**
+
+![后端架构：API Gateway、每个接口一个 Lambda、S3、EventBridge Scheduler、刷新 Lambda、下载 APK 的 CloudFront、GitHub 发版 workflow](backend/architecture/architecture.png)
+
+图、编号流程和背后的设计决定见 [`backend/architecture/`](backend/architecture/README.zh-CN.md)。
+
 ## 运行
 
 App 还没有发布，计划先发 GitHub Release，再上 Google Play。目前请从源码编译。
@@ -248,6 +254,7 @@ iosApp/                  iOS App（Xcode 工程、xcconfig、SwiftLint 配置）
     ├── ViewModels/      每个页面一个
     └── Views/           页面，以及按使用页面分组的 Components/
 backend/                 促销日历服务（Python、AWS Lambda、Terraform）
+└── architecture/        后端架构图和说明（改 .drawio，再导出 .png）
 api/                     openapi.yaml：后端的接口契约
 firebase/                Firebase 重设密码邮件模板
 icon/                    App 图标源文件（iOS 的 Icon Composer 文件、Android 自适应图标的生成脚本）

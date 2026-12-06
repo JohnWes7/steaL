@@ -1,0 +1,159 @@
+<mxfile host="65bd71144e">
+    <diagram id="arch" name="Architecture">
+        <mxGraphModel dx="1655" dy="868" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1780" pageHeight="1390" background="#ffffff" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="awsCloud" parent="1" style="points=[];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=14;fontStyle=1;container=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_aws_cloud_alt;strokeColor=#232F3E;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#232F3E;dashed=0;" value="AWS Cloud (ap-east-1, Hong Kong) · managed by Terraform in backend/infra/" vertex="1">
+                    <mxGeometry height="840" width="1110" x="220" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="lambdaGrp" parent="1" style="rounded=1;arcSize=3;fillColor=none;strokeColor=#ED7100;dashed=1;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontColor=#ED7100;fontSize=12;html=1;" value="Read API Lambdas (one per endpoint)" vertex="1">
+                    <mxGeometry height="330" width="250" x="420" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="githubGrp" parent="1" style="rounded=1;arcSize=3;fillColor=#F6F8FA;strokeColor=#24292F;strokeWidth=1.5;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontColor=#24292F;fontSize=14;html=1;" value="GitHub (JohnWes7/steaL)" vertex="1">
+                    <mxGeometry height="170" width="1110" x="220" y="900" as="geometry"/>
+                </mxCell>
+                <mxCell id="extGrp" parent="1" style="rounded=1;arcSize=3;fillColor=#FDFEFE;strokeColor=#7D8998;strokeWidth=1;dashed=0;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontColor=#232F3E;fontSize=14;html=1;" value="Third-party sources" vertex="1">
+                    <mxGeometry height="320" width="360" x="1390" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="android" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;fillColor=#232F3D;shape=mxgraph.aws4.mobile_client;labelPosition=center;" value="Android app" vertex="1">
+                    <mxGeometry height="50" width="50" x="50" y="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="ios" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;fillColor=#232F3D;shape=mxgraph.aws4.mobile_client;" value="iOS app" vertex="1">
+                    <mxGeometry height="50" width="50" x="50" y="340" as="geometry"/>
+                </mxCell>
+                <mxCell id="browser" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;fillColor=#232F3D;shape=mxgraph.aws4.user;" value="Browser&lt;br&gt;(APK download)" vertex="1">
+                    <mxGeometry height="60" width="60" x="45" y="580" as="geometry"/>
+                </mxCell>
+                <mxCell id="developer" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;fillColor=#232F3D;shape=mxgraph.aws4.user;" value="Developer" vertex="1">
+                    <mxGeometry height="60" width="60" x="45" y="940" as="geometry"/>
+                </mxCell>
+                <mxCell id="apigw" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;fillColor=#E7157B;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;" value="Amazon API Gateway&lt;br&gt;HTTP API&lt;br&gt;(10 req/s, burst 20)" vertex="1">
+                    <mxGeometry height="60" width="60" x="290" y="225" as="geometry"/>
+                </mxCell>
+                <mxCell id="lambdaSale" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;fillColor=#ED7100;shape=mxgraph.aws4.lambda_function;" value="steal-sale-events-api&lt;br&gt;GET /v1/sale-events" vertex="1">
+                    <mxGeometry height="48" width="48" x="521" y="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="lambdaVersion" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;fillColor=#ED7100;shape=mxgraph.aws4.lambda_function;" value="steal-app-version-api&lt;br&gt;GET /v1/app/version" vertex="1">
+                    <mxGeometry height="48" width="48" x="521" y="300" as="geometry"/>
+                </mxCell>
+                <mxCell id="s3Data" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;fillColor=#7AA116;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" value="Amazon S3 (private)&lt;br&gt;steal-sale-events-&amp;lt;account&amp;gt;&lt;br&gt;sale-events/{store}.json&lt;br&gt;sale-events/rejected/" vertex="1">
+                    <mxGeometry height="60" width="60" x="790" y="114" as="geometry"/>
+                </mxCell>
+                <mxCell id="s3Releases" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;fillColor=#7AA116;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" value="Amazon S3 (private)&lt;br&gt;steal-app-releases-&amp;lt;account&amp;gt;&lt;br&gt;app-releases/latest.json&lt;br&gt;app-releases/steaL-x.y.z.apk&lt;br&gt;app-releases/steaL-latest.apk" vertex="1">
+                    <mxGeometry height="60" width="60" x="790" y="470" as="geometry"/>
+                </mxCell>
+                <mxCell id="lambdaRefresh" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;fillColor=#ED7100;shape=mxgraph.aws4.lambda_function;verticalLabelPosition=top;verticalAlign=bottom;" value="steal-sale-events-refresh&lt;br&gt;(one store per run)" vertex="1">
+                    <mxGeometry height="48" width="48" x="1101" y="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="scheduler" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;fillColor=#E7157B;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.eventbridge;" value="Amazon EventBridge Scheduler&lt;br&gt;4 weekly schedules&lt;br&gt;{&amp;quot;store&amp;quot;: &amp;quot;steam&amp;quot;} …" vertex="1">
+                    <mxGeometry height="60" width="60" x="1095" y="300" as="geometry"/>
+                </mxCell>
+                <mxCell id="sources" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fontColor=#232F3E;fillColor=#FFFFFF;strokeColor=#545B64;align=left;spacingLeft=10;" value="&lt;b&gt;Sale pages&lt;/b&gt;&lt;br&gt;Steamworks: Upcoming Steam Events&lt;br&gt;Epic dev forum: quarterly Promotional Guide&lt;br&gt;itch.io official blog RSS&lt;br&gt;gog.com (pages found by the agent)" vertex="1">
+                    <mxGeometry height="110" width="320" x="1410" y="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="deepseek" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fontColor=#232F3E;fillColor=#FFFFFF;strokeColor=#545B64;align=left;spacingLeft=10;" value="&lt;b&gt;DeepSeek API&lt;/b&gt;&lt;br&gt;copies names and dates from the text;&lt;br&gt;Search / Fetch tools for the GOG agent" vertex="1">
+                    <mxGeometry height="80" width="320" x="1410" y="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="cloudfront" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;fillColor=#8C4FFF;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudfront;verticalLabelPosition=middle;labelPosition=right;align=left;spacingLeft=6;" value="Amazon CloudFront&lt;br&gt;flat-rate Free plan&lt;br&gt;OAC: reads *.apk only" vertex="1">
+                    <mxGeometry height="60" width="60" x="515" y="580" as="geometry"/>
+                </mxCell>
+                <mxCell id="waf" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;fillColor=#DD344C;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.waf;" value="AWS WAF web ACL&lt;br&gt;(included in the plan)" vertex="1">
+                    <mxGeometry height="60" width="60" x="515" y="720" as="geometry"/>
+                </mxCell>
+                <mxCell id="iam" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;fillColor=#DD344C;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.identity_and_access_management;" value="AWS IAM&lt;br&gt;GitHub OIDC provider +&lt;br&gt;release role (PutObject&lt;br&gt;app-releases/* only)" vertex="1">
+                    <mxGeometry height="60" width="60" x="1095" y="720" as="geometry"/>
+                </mxCell>
+                <mxCell id="logs" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;fillColor=#E7157B;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch_2;" value="Amazon CloudWatch Logs&lt;br&gt;(each Lambda, 30 days)" vertex="1">
+                    <mxGeometry height="60" width="60" x="1095" y="480" as="geometry"/>
+                </mxCell>
+                <mxCell id="tfstate" parent="1" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;fillColor=#7AA116;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" value="Amazon S3 (private)&lt;br&gt;steal-tfstate-&amp;lt;account&amp;gt;&lt;br&gt;Terraform state" vertex="1">
+                    <mxGeometry height="60" width="60" x="790" y="292" as="geometry"/>
+                </mxCell>
+                <mxCell id="ghApi" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fontColor=#232F3E;fillColor=#FFFFFF;strokeColor=#545B64;" value="&lt;b&gt;GitHub REST API&lt;/b&gt;&lt;br&gt;releases/latest" vertex="1">
+                    <mxGeometry height="55" width="170" x="260" y="995" as="geometry"/>
+                </mxCell>
+                <mxCell id="actions" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fontColor=#232F3E;fillColor=#FFFFFF;strokeColor=#545B64;" value="&lt;b&gt;GitHub Actions&lt;/b&gt;&lt;br&gt;release.yml (on a v* tag):&lt;br&gt;build, sign, check the APK" vertex="1">
+                    <mxGeometry height="80" width="220" x="520" y="950" as="geometry"/>
+                </mxCell>
+                <mxCell id="releases" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fontColor=#232F3E;fillColor=#FFFFFF;strokeColor=#545B64;" value="&lt;b&gt;GitHub Releases&lt;/b&gt;&lt;br&gt;steaL-vX.Y.Z.apk + notes&lt;br&gt;from CHANGELOG.md" vertex="1">
+                    <mxGeometry height="80" width="200" x="880" y="950" as="geometry"/>
+                </mxCell>
+                <mxCell id="eAndroidApi" edge="1" parent="1" source="android" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=13;fontStyle=1;fontColor=#232F3E;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.3;" target="apigw" value="①②">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eIosApi" edge="1" parent="1" source="ios" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=13;fontStyle=1;fontColor=#232F3E;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.7;" target="apigw" value="①">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eApiSale" edge="1" parent="1" source="apigw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=13;fontStyle=1;fontColor=#232F3E;labelBackgroundColor=#ffffff;exitX=1;exitY=0.3;entryX=0;entryY=0.5;" target="lambdaSale" value="①">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eApiVersion" edge="1" parent="1" source="apigw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=13;fontStyle=1;fontColor=#232F3E;labelBackgroundColor=#ffffff;exitX=1;exitY=0.7;entryX=0;entryY=0.5;" target="lambdaVersion" value="②">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eSaleS3" edge="1" parent="1" source="lambdaSale" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=13;fontStyle=1;fontColor=#232F3E;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="s3Data" value="①">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eVersionS3" edge="1" parent="1" source="lambdaVersion" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=13;fontStyle=1;fontColor=#232F3E;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.25;" target="s3Releases" value="②">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eAndroidGh" edge="1" parent="1" source="android" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=13;fontStyle=1;fontColor=#232F3E;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" target="ghApi" value="③">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="20" y="185"/>
+                            <mxPoint x="20" y="1022"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="eSchedRefresh" edge="1" parent="1" source="scheduler" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=13;fontStyle=1;fontColor=#232F3E;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" target="lambdaRefresh" value="④">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eRefreshSources" edge="1" parent="1" source="lambdaRefresh" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=13;fontStyle=1;fontColor=#232F3E;labelBackgroundColor=#ffffff;exitX=1;exitY=0.3;entryX=0;entryY=0.5;" target="sources" value="⑤">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eRefreshDeepseek" edge="1" parent="1" source="lambdaRefresh" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=13;fontStyle=1;fontColor=#232F3E;labelBackgroundColor=#ffffff;exitX=1;exitY=0.7;entryX=0;entryY=0.5;" target="deepseek" value="⑥">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eRefreshS3" edge="1" parent="1" source="lambdaRefresh" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=13;fontStyle=1;fontColor=#232F3E;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="s3Data" value="⑦">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eBrowserCf" edge="1" parent="1" source="browser" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=13;fontStyle=1;fontColor=#232F3E;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="cloudfront" value="⑧">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eCfS3" edge="1" parent="1" source="cloudfront" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=13;fontStyle=1;fontColor=#232F3E;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;" target="s3Releases" value="⑧">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="545" y="500"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="eWafCf" edge="1" parent="1" source="waf" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=13;fontStyle=1;fontColor=#232F3E;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0.5;entryY=1;endArrow=none;strokeWidth=1;" target="cloudfront" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eDevActions" edge="1" parent="1" source="developer" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=13;fontStyle=1;fontColor=#232F3E;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.25;" target="actions" value="⑨">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eActionsReleases" edge="1" parent="1" source="actions" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=13;fontStyle=1;fontColor=#232F3E;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="releases" value="⑩">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eActionsIam" edge="1" parent="1" source="actions" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=13;fontStyle=1;fontColor=#232F3E;labelBackgroundColor=#ffffff;exitX=0.9;exitY=0;" target="iam" value="⑪">
+                    <mxGeometry relative="1" x="0.1057" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="718" y="750"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="eActionsS3" edge="1" parent="1" source="actions" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#545B64;strokeWidth=1.5;fontSize=13;fontStyle=1;fontColor=#232F3E;labelBackgroundColor=#ffffff;exitX=0.7;exitY=0;" target="s3Releases" value="⑫">
+                    <mxGeometry relative="1" x="0.0366" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="674" y="520"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="legend" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fontSize=12;fontColor=#232F3E;fillColor=#F8F9FA;strokeColor=#AAB7B8;arcSize=2;align=left;verticalAlign=top;spacing=12;" value="&lt;b style=&#39;font-size:14px&#39;&gt;Flow legend&lt;/b&gt;&lt;br&gt;① Apps read the sale calendar: API Gateway &amp;rarr; steal-sale-events-api, which merges the store files in S3 (Cache-Control: max-age=3600)&lt;br&gt;② Update check fallback (Android): API Gateway &amp;rarr; steal-app-version-api returns latest.json as is (max-age=300; 404 before the first full release)&lt;br&gt;③ Update check (Android) asks GitHub first, 5 s timeout; only a GitHub failure or 404 falls back to ②&lt;br&gt;④ Each store has a weekly schedule that invokes the refresh Lambda with {&amp;quot;store&amp;quot;: …}&lt;br&gt;⑤ The refresh Lambda fetches that store&#39;s official page / feed (GOG: the agent searches and opens pages itself)&lt;br&gt;⑥ DeepSeek only copies names and dates; time zones, IDs and validation are done in code&lt;br&gt;⑦ A validated result replaces the store file (GOG: upsert); a rejected one goes to sale-events/rejected/ and the old data stays&lt;br&gt;⑧ APK downloads skip API Gateway: the browser opens downloadUrl (from latest.json, the README or a Release page) on CloudFront, which reads the private bucket through OAC&lt;br&gt;⑨ Pushing a v* tag starts the release workflow&lt;br&gt;⑩ Every tag gets a GitHub Release with the APK (tags with - are pre-releases)&lt;br&gt;⑪ The workflow trades its GitHub OIDC token for the release role&#39;s temporary credentials (no long-lived AWS keys in GitHub)&lt;br&gt;⑫ Uploads steaL-x.y.z.apk; full releases also overwrite steaL-latest.apk and, last of all, latest.json, so it never points at a missing file&lt;br&gt;&lt;br&gt;&lt;b&gt;Line styles:&lt;/b&gt; arrows point from the caller to what it calls or writes; the WAF line means &amp;quot;attached to&amp;quot;" vertex="1">
+                    <mxGeometry height="250" width="1530" x="220" y="1110" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

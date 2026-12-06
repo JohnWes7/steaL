@@ -189,6 +189,13 @@ Some design decisions:
 - **AI only copies dates.** In the backend, the model only extracts sale names and dates; time zones,
   IDs and validation are done in code, and a refresh that fails validation keeps the old data.
 
+**Backend**
+
+![Backend architecture: API Gateway, one Lambda per endpoint, S3, EventBridge Scheduler, the refresh Lambda, CloudFront for APK downloads, and the GitHub release workflow](backend/architecture/architecture.png)
+
+The diagram, the numbered flows and the design decisions behind them are explained in
+[`backend/architecture/`](backend/architecture/README.md).
+
 ## Getting Started
 
 The app is not published yet. The plan is GitHub Releases first, then Google Play. For now, build it
@@ -279,6 +286,7 @@ iosApp/                  iOS app (Xcode project, xcconfig files, SwiftLint confi
     ├── ViewModels/      One per screen
     └── Views/           Screens, plus Components/ grouped by the screen that uses them
 backend/                 Sale calendar service (Python, AWS Lambda, Terraform)
+└── architecture/        Backend architecture diagram and docs (edit the .drawio, then export the .png)
 api/                     openapi.yaml, the backend's API contract
 firebase/                Firebase password-reset email template
 icon/                    App icon sources (Icon Composer for iOS, adaptive icon generator for Android)
