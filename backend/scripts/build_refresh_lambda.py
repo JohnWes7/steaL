@@ -3,8 +3,8 @@ Builds the refresh Lambda: Linux arm64 dependencies pinned by uv.lock, the sale_
 files, all into build/refresh/.
 
 用法 / Usage（在任意位置 / from anywhere）: uv run python scripts/build_refresh_lambda.py
-Terraform 用 terraform_data + local-exec 调它（源码变了才重跑，见 infra/lambda_refresh.tf）；zip 由 Terraform 的 archive_file 打。
-Terraform calls it through terraform_data + local-exec (only when the source changed, see infra/lambda_refresh.tf);
+Terraform 用 terraform_data + local-exec 调它（源码变了才重跑，见 infra/lambda_sale_events_refresh.tf）；zip 由 Terraform 的 archive_file 打。
+Terraform calls it through terraform_data + local-exec (only when the source changed, see infra/lambda_sale_events_refresh.tf);
 Terraform's archive_file makes the zip.
 
 用 Python 而不是 shell 脚本：Windows 上 local-exec 默认用 cmd 执行，跑不了 .sh；两台开发机共用这一份。

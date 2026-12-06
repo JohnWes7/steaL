@@ -50,7 +50,7 @@ functions/app_version_api/version_handler.py      AWS 专用：Lambda 入口，�
 functions/sale_events_refresh/refresh_handler.py  AWS 专用：Lambda 入口，每次刷新事件里的一个商店，没写成就抛错
 functions/sale_events_refresh/s3_store.py         AWS 专用：EventStore 的 S3 实现
 architecture/           架构图：architecture.drawio（源文件）、导出的 architecture.png、中英两份 README
-infra/                  Terraform（AWS）：s3.tf、lambda_api.tf（含 API Gateway）、lambda_refresh.tf、scheduler.tf
+infra/                  Terraform（AWS）：按「服务_用途.tf」分文件（s3_*、lambda_*、apigateway、scheduler_*），共用的在 main.tf / locals.tf
 scripts/                本地入口与打包脚本（不打包上云）
 tests/                  pytest；fixtures/ 是存下来的真实页面
 ```
@@ -176,7 +176,7 @@ terraform plan                                # 先看会建什么
 terraform apply                               # 源码变了会先跑 scripts/build_refresh_lambda.py 重新打包
 ```
 
-Terraform state 放在 S3 bucket `steal-tfstate-{账号 ID}`（`infra/state_bucket.tf` 建的，`versions.tf` 的 `backend "s3"` 用它）：
+Terraform state 放在 S3 bucket `steal-tfstate-{账号 ID}`（`infra/s3_terraform_state.tf` 建的，`backend.tf` 的 `backend "s3"` 用它）：
 私有、SSE-S3 加密、开版本控制（旧版本留 90 天）、`prevent_destroy`，**因为 state 里有 DeepSeek key 明文**。
 `use_lockfile = true` 在 S3 里放一个 `.tflock` 锁文件，两台机器不会同时 apply（不用 DynamoDB，官方已弃用 DynamoDB 锁）。
 macOS 和 Windows 都能跑 `terraform apply`：打包脚本是 Python、路径是相对路径、zip 固定文件权限，`backend/` 用 LF（根目录 `.gitattributes`），
@@ -203,7 +203,7 @@ curl -s https://1gfwpsgqnc.execute-api.ap-east-1.amazonaws.com/v1/sale-events
 加 `--invocation-type Event` 就是异步调用，和定时器的调用方式一样：命令马上返回 202，结果只能看日志。
 
 定时器（2026-11-06 起打开，`schedules_enabled = true`；`variables.tf` 的默认值是 `false`，新环境先手动调用确认能写进 S3 再打开）：
-四家都是每周一次（2026-11-12 起；之前 itch.io / GOG 每天），Steam 周一 00:00、Epic 周一 00:10、itch.io 周一 01:00、GOG 周一 01:10（UTC），时间写在 `infra/scheduler.tf`。
+四家都是每周一次（2026-11-12 起；之前 itch.io / GOG 每天），Steam 周一 00:00、Epic 周一 00:10、itch.io 周一 01:00、GOG 周一 01:10（UTC），时间写在 `infra/scheduler_sale_events_refresh.tf`。
 EventBridge Scheduler 没有「立即运行」，手动测试就用上面的 `aws lambda invoke`。要停掉就把 `terraform.tfvars` 里的 `schedules_enabled` 改成 `false` 再 `terraform apply`。
 
 为了不绑定某一家云：`sale_events` 包、`api_core.py` 和 `version_core.py` 不依赖任何云 SDK，AWS 专用的只有 `functions/` 下的四个文件（`api_handler.py`、`version_handler.py`、`refresh_handler.py`、`s3_store.py`）。换云时只换它们和 Terraform。
