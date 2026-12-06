@@ -5,7 +5,7 @@
 resource "aws_apigatewayv2_api" "public" {
   name          = "steal-public-api"
   protocol_type = "HTTP"
-  description   = "steaL public data API (GET /v1/sale-events)."
+  description   = "steaL public data API (GET /v1/sale-events, GET /v1/app/version)."
 }
 
 # $default stage 自动部署；限流是整个 stage 的上限，超出返回 429。

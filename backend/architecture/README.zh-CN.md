@@ -8,8 +8,8 @@
 ![后端架构](architecture.png)
 
 > **现状。** 图上画的是目标架构。促销活动日历（①、④–⑦）和 GitHub Release 发版 workflow（⑨、⑩）已上线；
-> App 版本接口和 APK 国内镜像（②、⑧、⑪、⑫：`steal-app-version-api` Lambda、发版 bucket、CloudFront、WAF、
-> GitHub OIDC 角色）正在建。已部署了什么以 [`../README.md`](../README.md) 为准。
+> App 版本接口和 APK 国内镜像（②、⑧、⑪、⑫）部署了一部分：`steal-app-version-api` Lambda、发版 bucket、CloudFront（含 WAF 和
+> Free 套餐）、GitHub OIDC 角色已经建好，发版 workflow 的上传还在做。已部署了什么以 [`../README.md`](../README.md) 为准。
 
 ## 1. 总览
 

@@ -8,8 +8,9 @@ This document explains the backend architecture shown in [architecture.png](arch
 ![Backend architecture](architecture.png)
 
 > **Status.** The diagram shows the target architecture. The sale event calendar (①, ④–⑦) and the GitHub
-> Release workflow (⑨, ⑩) are live. The app version endpoint and the APK mirror (②, ⑧, ⑪, ⑫: the
-> `steal-app-version-api` Lambda, the release bucket, CloudFront, WAF and the GitHub OIDC role) are being built.
+> Release workflow (⑨, ⑩) are live. The app version endpoint and the APK mirror (②, ⑧, ⑪, ⑫) are partly deployed:
+> the `steal-app-version-api` Lambda, the release bucket, CloudFront (with WAF and the Free plan) and the GitHub OIDC
+> role exist, while the release workflow's uploads are being built.
 > [`../README.md`](../README.md) lists what is deployed.
 
 ## 1. Overview
