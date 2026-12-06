@@ -1,11 +1,7 @@
-# refresh Lambda：每次调用刷新事件里的一个商店，写进 S3。
-# refresh Lambda: each invocation refreshes the one store named in the event and writes to S3.
+# sale-events 的 refresh Lambda：每次调用刷新事件里的一个商店，写进 S3。
+# The sale-events refresh Lambda: each invocation refreshes the one store named in the event and writes to S3.
 
 locals {
-  # 相对路径：它会经 Lambda 的 filename 进 state，写绝对路径的话 Mac 和 Windows 每次 plan 都有差异。
-  # Relative path: it reaches the state through the Lambda's filename, so an absolute path would differ between
-  # the Mac and Windows on every plan.
-  backend_root      = "${path.module}/.."
   refresh_build_dir = "${local.backend_root}/build/refresh"
   refresh_function  = "steal-sale-events-refresh"
 
@@ -66,7 +62,7 @@ resource "aws_lambda_function" "refresh" {
 
   environment {
     variables = {
-      BUCKET_NAME      = aws_s3_bucket.data.bucket
+      BUCKET_NAME      = aws_s3_bucket.sale_events.bucket
       DEEPSEEK_API_KEY = var.deepseek_api_key
     }
   }
@@ -86,17 +82,6 @@ resource "aws_lambda_function_event_invoke_config" "refresh" {
 
 # MARK: - IAM
 
-data "aws_iam_policy_document" "lambda_assume" {
-  statement {
-    actions = ["sts:AssumeRole"]
-
-    principals {
-      type        = "Service"
-      identifiers = ["lambda.amazonaws.com"]
-    }
-  }
-}
-
 resource "aws_iam_role" "refresh" {
   name               = "${local.refresh_function}-role"
   assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
@@ -112,13 +97,13 @@ data "aws_iam_policy_document" "refresh" {
   statement {
     sid       = "ListBucket"
     actions   = ["s3:ListBucket"]
-    resources = [aws_s3_bucket.data.arn]
+    resources = [aws_s3_bucket.sale_events.arn]
   }
 
   statement {
     sid       = "ReadWriteData"
     actions   = ["s3:GetObject", "s3:PutObject"]
-    resources = ["${aws_s3_bucket.data.arn}/${local.data_prefix}*"]
+    resources = ["${aws_s3_bucket.sale_events.arn}/${local.sale_events_prefix}*"]
   }
 
   statement {

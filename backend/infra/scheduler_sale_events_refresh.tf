@@ -66,8 +66,8 @@ resource "aws_scheduler_schedule" "refresh" {
     role_arn = aws_iam_role.scheduler.arn
     input    = jsonencode({ store = each.key })
 
-    # 这里的重试只管「调用没送达」；送达后 Lambda 执行失败不重试（见 lambda_refresh.tf）。
-    # These retries only cover undelivered invocations; failures after delivery are not retried (see lambda_refresh.tf).
+    # 这里的重试只管「调用没送达」；送达后 Lambda 执行失败不重试（见 lambda_sale_events_refresh.tf）。
+    # These retries only cover undelivered invocations; failures after delivery are not retried (see lambda_sale_events_refresh.tf).
     retry_policy {
       maximum_retry_attempts = 2
     }

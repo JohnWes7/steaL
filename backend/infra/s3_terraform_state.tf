@@ -1,5 +1,5 @@
-# 放 Terraform state 的私有 bucket（versions.tf 的 backend "s3" 用它），Mac 和 Windows 共用同一份 state。
-# Private bucket for the Terraform state (used by backend "s3" in versions.tf), shared by the Mac and Windows.
+# 放 Terraform state 的私有 bucket（backend.tf 的 backend "s3" 用它），Mac 和 Windows 共用同一份 state。
+# Private bucket for the Terraform state (used by backend "s3" in backend.tf), shared by the Mac and Windows.
 #
 # 它由这份 state 自己管：第一次是先用本地 state 建出它，再 terraform init -migrate-state 挪进来。
 # state 里有 DeepSeek key 明文（Lambda 环境变量），所以不公开、加密、开版本控制，并防止被 destroy。
