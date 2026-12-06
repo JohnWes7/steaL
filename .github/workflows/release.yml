@@ -1,5 +1,8 @@
-# 推 v* tag 时：编译签名的 release APK，核对签名证书，发到 GitHub Release。
-# On a v* tag push: build the signed release APK, check its signing certificate, and publish it as a GitHub Release.
+# 推 v* tag 时：编译签名的 release APK，核对签名证书，传一份到 AWS（国内镜像），发到 GitHub Release；
+# 正式版最后再写 latest.json（App 检查更新的后端兜底）。AWS 资源见 backend/infra/。
+# On a v* tag push: build the signed release APK, check its signing certificate, upload a copy to AWS (the mirror for
+# mainland China) and publish it as a GitHub Release; full releases then write latest.json (the backend fallback of the
+# app's update check). The AWS resources are in backend/infra/.
 name: Release
 
 on:
@@ -9,6 +12,10 @@ on:
 
 permissions:
   contents: write
+  # 向 GitHub 要 OIDC 令牌，换 AWS 发版角色的临时凭证（backend/infra/iam_github_oidc.tf）。
+  # Lets the job request an OIDC token to trade for the AWS release role's temporary credentials
+  # (backend/infra/iam_github_oidc.tf).
+  id-token: write
 
 jobs:
   release:
@@ -22,6 +29,15 @@ jobs:
       # 相对 $RUNNER_TEMP；job 级 env 里用不了 runner 上下文，所以在脚本里拼。
       # Relative to $RUNNER_TEMP; the runner context is not available in job-level env, so scripts join the path.
       RELEASE_NOTES_FILE_NAME: release-notes.md
+      # 发版 bucket 所在区域（香港），不会变，所以不放仓库变量。
+      # The release bucket's region (Hong Kong); it never changes, so it is not a repository variable.
+      AWS_REGION: ap-east-1
+      # 三个仓库变量（Settings → Secrets and variables → Actions → Variables），值来自 backend/infra 的 terraform output。
+      # The three repository variables (Settings → Secrets and variables → Actions → Variables), with values from
+      # terraform output in backend/infra.
+      AWS_RELEASE_ROLE_ARN: ${{ vars.AWS_RELEASE_ROLE_ARN }}
+      AWS_RELEASES_BUCKET: ${{ vars.AWS_RELEASES_BUCKET }}
+      APP_DOWNLOAD_BASE_URL: ${{ vars.APP_DOWNLOAD_BASE_URL }}
 
     steps:
       - name: Check out
@@ -45,6 +61,21 @@ jobs:
           version_name="${TAG_NAME#v}"
           echo "APP_VERSION_NAME=$version_name" >> "$GITHUB_ENV"
           echo "Version name: $version_name"
+
+      # 缺仓库变量就马上失败，不白等编译。
+      # Fails at once when a repository variable is missing, instead of after the build.
+      - name: Check release variables
+        run: |
+          missing_names=""
+          for variable_name in AWS_RELEASE_ROLE_ARN AWS_RELEASES_BUCKET APP_DOWNLOAD_BASE_URL; do
+            if [ -z "${!variable_name}" ]; then
+              missing_names="$missing_names $variable_name"
+            fi
+          done
+          if [ -n "$missing_names" ]; then
+            echo "::error::Missing repository variables:$missing_names"
+            exit 1
+          fi
 
       # 从 CHANGELOG.md 截出 tag 对应的「## [x.y.z]」那一段（tag v1.0.0 → ## [1.0.0]），到下一个「## [」为止。
       # 正式版找不到就失败，免得发出没有更新说明的版本；带 - 的测试 tag 允许没有。放在编译前，缺了马上失败，不白等编译。
@@ -178,10 +209,55 @@ jobs:
             exit 1
           fi
 
+      # 换 AWS 发版角色的临时凭证（1 小时）：信任策略只认本仓库 v* tag 触发的运行，权限只能往 app-releases/ 写。
+      # Gets the AWS release role's temporary credentials (one hour): its trust policy only accepts runs triggered by a
+      # v* tag in this repository, and it may only write under app-releases/.
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_RELEASE_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # 先传 APK 再建 Release，Release 描述里的国内下载链接一出现就能下。存 S3 的名字不带 v（steaL-1.0.0.apk）。
+      # 正式版另存一份 steaL-latest.apk 给 README 用：它会被下一个版本覆盖，所以 Cache-Control 只给 5 分钟，
+      # 不然 CloudFront 按默认会把旧包再发一天；带版本号的包内容不变，用默认缓存。测试 tag（带 -）不碰 steaL-latest.apk。
+      # APKs are uploaded before the Release is created, so the mirror link in its notes works as soon as it appears.
+      # The S3 name has no v (steaL-1.0.0.apk). Full releases also store steaL-latest.apk for the README: the next
+      # version overwrites it, so its Cache-Control is only 5 minutes, or CloudFront would keep serving the old one for
+      # its default day; versioned APKs never change and keep the default caching. Test tags (with -) leave
+      # steaL-latest.apk alone.
+      - name: Upload APK to the mirror
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          releases_prefix="s3://$AWS_RELEASES_BUCKET/app-releases"
+          apk_content_type="application/vnd.android.package-archive"
+
+          versioned_apk_name="steaL-$APP_VERSION_NAME.apk"
+          aws s3 cp "$APK_PATH" "$releases_prefix/$versioned_apk_name" --content-type "$apk_content_type"
+
+          if [[ "$TAG_NAME" != *-* ]]; then
+            aws s3 cp "$APK_PATH" "$releases_prefix/steaL-latest.apk" \
+              --content-type "$apk_content_type" \
+              --cache-control "public, max-age=300"
+          fi
+
+          # 去掉变量末尾可能有的 /，再拼一个，地址里不会出现 // 或漏掉 /。
+          # Drops any trailing / from the variable and adds exactly one, so the address never has // or a missing /.
+          download_base_url="${APP_DOWNLOAD_BASE_URL%/}"
+          mirror_url="$download_base_url/$versioned_apk_name"
+          echo "MIRROR_APK_URL=$mirror_url" >> "$GITHUB_ENV"
+          echo "Mirror: $mirror_url"
+
       # 描述 = CHANGELOG 那一段，后面由 --generate-notes 接上自动生成的对比链接（gh 把 --notes 放在生成内容前面）。
       # 名字里带 - 的 tag（如 v0.1.0-test）标成 pre-release。
       # Notes = the CHANGELOG section, followed by the comparison link from --generate-notes (gh puts --notes before the
       # generated notes). Tags containing - (for example v0.1.0-test) are marked as pre-releases.
+      # CHANGELOG 那段后面加一块「### Download / 下载」：国内镜像链接和 APK 的 SHA-256（第一次安装时没有旧签名可对照，
+      # 谨慎的用户可以核对）。App 只认 Added / 新增 这几个小标题，这一块会被跳过，不会混进更新内容。
+      # After the CHANGELOG section comes a "### Download / 下载" block with the mirror link and the APK's SHA-256 (a
+      # first install has no earlier signature to compare with, so careful users can check it). The app only reads the
+      # Added / 新增 style headings, so it skips this block and it never mixes into the update notes.
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -192,7 +268,12 @@ jobs:
           cp "$APK_PATH" "$apk_copy_path"
 
           notes_path="$RUNNER_TEMP/$RELEASE_NOTES_FILE_NAME"
-          release_notes=$(cat "$notes_path")
+          changelog_notes=$(cat "$notes_path")
+
+          apk_sha256=$(sha256sum "$APK_PATH" | awk '{ print $1 }')
+          download_block=$(printf '### Download / 下载\n\n- 国内下载 / Mirror for mainland China: %s\n- SHA-256: `%s`' \
+            "$MIRROR_APK_URL" "$apk_sha256")
+          release_notes=$(printf '%s\n\n%s' "$changelog_notes" "$download_block")
 
           prerelease_flag=""
           if [[ "$TAG_NAME" == *-* ]]; then
@@ -205,3 +286,33 @@ jobs:
             --generate-notes \
             --verify-tag \
             $prerelease_flag
+
+      # 只有正式版：最后写 latest.json，它指向的 APK 和 Release 都已经在了，App 不会拿到还没传完的地址。
+      # 格式就是 GET /v1/app/version 的响应（后端原样返回）；notes 只放 CHANGELOG 那段，和 App 从 GitHub 拿到的一致。
+      # Full releases only: latest.json is written last, when the APK and the Release it points to already exist, so the
+      # app never gets an address that is still uploading. Its shape is the GET /v1/app/version response (the backend
+      # returns it as is); notes hold only the CHANGELOG section, matching what the app gets from GitHub.
+      - name: Publish latest.json
+        if: ${{ !contains(github.ref_name, '-') }}
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          notes_path="$RUNNER_TEMP/$RELEASE_NOTES_FILE_NAME"
+          latest_path="$RUNNER_TEMP/latest.json"
+          release_url="https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG_NAME"
+
+          # trim 去掉 CHANGELOG 那段首尾的空行（App 从 GitHub 拿说明时也会 trim）；jq 1.7.1 起才有，runner 上的 jq 够新。
+          # trim drops the blank lines around the CHANGELOG section (the app trims GitHub's notes too); it needs jq 1.7.1+,
+          # which the runner has.
+          latest_template='{versionName: $versionName, notes: ($notes | trim), downloadUrl: $downloadUrl, releaseUrl: $releaseUrl}'
+          jq --null-input \
+            --arg versionName "$APP_VERSION_NAME" \
+            --rawfile notes "$notes_path" \
+            --arg downloadUrl "$MIRROR_APK_URL" \
+            --arg releaseUrl "$release_url" \
+            "$latest_template" \
+            > "$latest_path"
+          cat "$latest_path"
+
+          aws s3 cp "$latest_path" "s3://$AWS_RELEASES_BUCKET/app-releases/latest.json" \
+            --content-type "application/json"
