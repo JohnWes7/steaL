@@ -187,8 +187,7 @@ GOG 没有提前公布的日程，官方新闻只在促销开始时发，也没�
 
 - 线上还有网关生成的错误（响应体是 `{"message": "..."}`，不是 problem+json）：超过限流（每秒 10 次、突发 20，整个 stage 共用）返回 429；
   Lambda 并发打满返回 503；其他路径返回 404。429 和 503 都应稍后重试。
-- 完整契约见仓库根的 [`api/openapi.yaml`](../api/openapi.yaml)（OpenAPI 3.1）：改了接口要一起改它。
-  目前只写了 `GET /v1/sale-events`；`GET /v1/app/version` 等格式稳定后再加。
+- 完整契约见仓库根的 [`api/openapi.yaml`](../api/openapi.yaml)（OpenAPI 3.1，两个接口都在里面）：改了接口要一起改它。
 
 ## 部署（AWS）
 
