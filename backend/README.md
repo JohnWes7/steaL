@@ -17,12 +17,13 @@ cp .env.example .env                                   # 填 DEEPSEEK_API_KEY
 uv run python scripts/refresh_local.py --text-only     # 只看预处理后的正文，不调 AI
 uv run python scripts/refresh_local.py                 # 刷新全部商店，写进 .data/sale-events/
 uv run python scripts/refresh_local.py --store epic    # 只刷新一个商店（steam / epic / itchio / gog）
-uv run python scripts/serve_local.py                   # http://127.0.0.1:8000/v1/sale-events
+uv run python scripts/serve_local.py                   # http://127.0.0.1:8000/v1/sale-events 和 /v1/app/version
 uv run pytest                                          # 测试不联网、不调 AI、不碰真 AWS（S3 用 moto 模拟）
 uv run python scripts/build_refresh_lambda.py          # 打包 refresh Lambda（Linux arm64）到 build/refresh/
 ```
 
 `refresh_local.py` 还有 `--out <目录>`（默认 `.data/`）和 `--verbose`；`serve_local.py` 有 `--data` / `--host` / `--port`。
+本地的 `/v1/app/version` 读 `.data/app-releases/latest.json`（线上由发版 workflow 写，本地要自己放一份，格式见 [`architecture/`](architecture/README.zh-CN.md)「检查更新与下载 APK」）；没有这个文件时返回 404，同线上还没发过正式版。
 `.env` 里还可以填 `DEEPSEEK_MODEL` / `DEEPSEEK_BASE_URL`，默认值在 `extraction.py`（`deepseek-flash`、`https://api.deepseek.com`）。
 打包脚本平时不用手动跑：`terraform apply` 发现源码变了会自动调它。
 
@@ -44,6 +45,8 @@ src/sale_events/        刷新逻辑（一个包）
   models.py / normalize.py   数据模型、时区换算与 id
 functions/sale_events_api/api_core.py             读接口的核心逻辑（不是入口）：只用标准库，与云无关
 functions/sale_events_api/api_handler.py          AWS 专用：Lambda 入口，从 S3 读文件交给 api_core.py
+functions/app_version_api/version_core.py         版本接口的核心逻辑（不是入口）：原样返回 latest.json，只用标准库，与云无关
+functions/app_version_api/version_handler.py      AWS 专用：Lambda 入口，从 S3 读 app-releases/latest.json 交给 version_core.py
 functions/sale_events_refresh/refresh_handler.py  AWS 专用：Lambda 入口，每次刷新事件里的一个商店，没写成就抛错
 functions/sale_events_refresh/s3_store.py         AWS 专用：EventStore 的 S3 实现
 architecture/           架构图：architecture.drawio（源文件）、导出的 architecture.png、中英两份 README
@@ -203,7 +206,7 @@ curl -s https://1gfwpsgqnc.execute-api.ap-east-1.amazonaws.com/v1/sale-events
 四家都是每周一次（2026-11-12 起；之前 itch.io / GOG 每天），Steam 周一 00:00、Epic 周一 00:10、itch.io 周一 01:00、GOG 周一 01:10（UTC），时间写在 `infra/scheduler.tf`。
 EventBridge Scheduler 没有「立即运行」，手动测试就用上面的 `aws lambda invoke`。要停掉就把 `terraform.tfvars` 里的 `schedules_enabled` 改成 `false` 再 `terraform apply`。
 
-为了不绑定某一家云：`sale_events` 包和 `api_core.py` 不依赖任何云 SDK，AWS 专用的只有上面三个文件。换云时只换它们和 Terraform。
+为了不绑定某一家云：`sale_events` 包、`api_core.py` 和 `version_core.py` 不依赖任何云 SDK，AWS 专用的只有 `functions/` 下的四个文件（`api_handler.py`、`version_handler.py`、`refresh_handler.py`、`s3_store.py`）。换云时只换它们和 Terraform。
 
 ## 已知限制
 

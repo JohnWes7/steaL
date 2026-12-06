@@ -7,6 +7,8 @@ import api_handler
 import boto3
 import pytest
 import refresh_handler
+import version_handler
+from botocore.exceptions import ClientError
 from moto import mock_aws
 from s3_store import S3EventStore
 
@@ -147,3 +149,56 @@ def test_api_handler_is_503_when_bucket_is_unreadable(api_env: Any, monkeypatch:
     monkeypatch.setenv("BUCKET_NAME", "missing-bucket")
     response = api_handler.handler({}, None)
     assert response["statusCode"] == 503
+
+
+# MARK: - App version Lambda
+
+
+@pytest.fixture
+def version_env(s3_client: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
+    monkeypatch.setenv("RELEASES_BUCKET_NAME", BUCKET)
+    monkeypatch.setattr(version_handler, "get_s3_client", lambda: s3_client)
+    return s3_client
+
+
+def test_version_handler_returns_latest_json(version_env: Any) -> None:
+    latest = {
+        "versionName": "1.0.0",
+        "notes": "### 新增\n\n- 检查更新",
+        "downloadUrl": "https://example.cloudfront.net/app-releases/steaL-1.0.0.apk",
+        "releaseUrl": "https://github.com/JohnWes7/steaL/releases/tag/v1.0.0",
+    }
+    latest_text = json.dumps(latest, ensure_ascii=False)
+    version_env.put_object(Bucket=BUCKET, Key="app-releases/latest.json", Body=latest_text.encode("utf-8"))
+
+    response = version_handler.handler({}, None)
+
+    assert response["statusCode"] == 200
+    assert response["body"] == latest_text
+    assert response["headers"]["Cache-Control"] == "public, max-age=300"
+    assert response["isBase64Encoded"] is False
+
+
+def test_version_handler_is_404_before_the_first_release(version_env: Any) -> None:
+    response = version_handler.handler({}, None)
+    assert response["statusCode"] == 404
+    assert response["headers"]["Content-Type"] == "application/problem+json"
+
+
+def test_version_handler_is_503_when_bucket_is_unreadable(version_env: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("RELEASES_BUCKET_NAME", "missing-bucket")
+    response = version_handler.handler({}, None)
+    assert response["statusCode"] == 503
+
+
+def test_version_reader_treats_access_denied_as_unreadable() -> None:
+    # 没有 s3:ListBucket 时 S3 对不存在的对象报 AccessDenied，不能当成「还没发版」。
+    # Without s3:ListBucket, S3 reports AccessDenied for a missing object; that must not look like "no release yet".
+    class DeniedClient:
+        def get_object(self, **arguments: Any) -> Any:
+            raise ClientError({"Error": {"Code": "AccessDenied", "Message": "Access Denied"}}, "GetObject")
+
+    read_latest_file = version_handler.make_reader(DeniedClient(), BUCKET)
+
+    with pytest.raises(OSError):
+        read_latest_file()

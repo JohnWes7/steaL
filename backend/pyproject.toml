@@ -27,6 +27,6 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# 两个 Lambda 的入口文件不在包里，测试从各自的目录导入（文件名互不相同，不会冲突）。
-# The two Lambdas' entry files live outside the package; tests import them from their folders (names never clash).
-pythonpath = ["functions/sale_events_api", "functions/sale_events_refresh"]
+# 各 Lambda 的入口文件不在包里，测试从各自的目录导入（文件名互不相同，不会冲突）。
+# Each Lambda's entry files live outside the package; tests import them from their folders (names never clash).
+pythonpath = ["functions/sale_events_api", "functions/sale_events_refresh", "functions/app_version_api"]
