@@ -172,12 +172,19 @@ Models      ITAD / Steam / Chat Completions 的 Codable DTO、SwiftData 模型�
 
 ## 运行
 
-App 还没有发布，计划先发 GitHub Release，再上 Google Play。目前请从源码编译。
+### 下载（Android）
+
+从 [GitHub Releases](https://github.com/JohnWes7/steaL/releases/latest) 下载 APK；GitHub 慢或打不开时用
+[国内镜像](https://d3sc3e54fl401h.cloudfront.net/app-releases/steaL-latest.apk)。需要 Android 7.0 及以上。
+每个 Release 页上有 APK 的 SHA-256，可以核对下载的文件。App 启动时和在设置里都会检查更新，以后的版本会在 App 里提示。
+Google Play 之后再上；iOS 没有可下载的安装包。
+
+### 从源码编译
 
 折扣和价格要用 IsThereAnyDeal 的 API key，在 [isthereanydeal.com/apps](https://isthereanydeal.com/apps/my/) 申请。
 没有 key 两端也能编译，但折扣和价格会加载失败。促销日历用已部署的 steaL 后端，不用配置。
 
-### Android
+#### Android
 
 **环境要求**：较新的 Android Studio。第一次构建时 Gradle 会自动下载它要的 JDK（Temurin 25）。
 
@@ -204,7 +211,7 @@ App 还没有发布，计划先发 GitHub Release，再上 Google Play。目前�
 ./gradlew :shared:connectedAndroidDeviceTest    # Room 数据库测试（要手机或模拟器）
 ```
 
-### iOS
+#### iOS
 
 **环境要求**：Xcode 26，带 iOS 26.5 SDK。
 
@@ -223,7 +230,7 @@ App 还没有发布，计划先发 GitHub Release，再上 Google Play。目前�
 3. **Firebase（可选）**：`iosApp/steaL/GoogleService-Info.plist` 指向作者的 Firebase 项目。想用自己的，就新建一个 Firebase 项目，开启 Email/Password 登录和 Firestore，再替换这个文件。愿望单存在 `users/{uid}/wishlist/{appID}`。
 4. 在 iOS 26.5 模拟器或真机上运行。
 
-### 后端
+#### 后端
 
 用 App 不需要自己跑后端。要改后端请看 [`backend/README.md`](backend/README.md)：本地刷新、本地接口、测试、用 Terraform 部署都在里面。
 接口契约是 [`api/openapi.yaml`](api/openapi.yaml)。

@@ -12,6 +12,8 @@ Each version lists its changes in English first, then in Chinese.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-06
+
 ### Added
 
 - Today's best Steam deals and free giveaways with a countdown on the Games tab.

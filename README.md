@@ -198,14 +198,21 @@ The diagram, the numbered flows and the design decisions behind them are explain
 
 ## Getting Started
 
-The app is not published yet. The plan is GitHub Releases first, then Google Play. For now, build it
-from source.
+### Download (Android)
+
+Download the APK from [GitHub Releases](https://github.com/JohnWes7/steaL/releases/latest). If GitHub is
+slow or blocked, use the [mirror for mainland China](https://d3sc3e54fl401h.cloudfront.net/app-releases/steaL-latest.apk)
+instead. Android 7.0 or later is required. Each Release page lists the APK's SHA-256 so you can check the
+download. The app checks for updates when it starts and from Settings, so later versions are offered inside
+the app. Google Play comes later; there is no iOS build to download.
+
+### Build from source
 
 You need an IsThereAnyDeal API key for deals and prices: get one at
 [isthereanydeal.com/apps](https://isthereanydeal.com/apps/my/). Both apps build without it, but deals and
 prices fail to load. The sale calendar uses the deployed steaL backend and needs no setup.
 
-### Android
+#### Android
 
 **Requirements:** a recent Android Studio. Gradle downloads the JDK it needs (Temurin 25) on first build.
 
@@ -233,7 +240,7 @@ any entry is missing, the release APK is left unsigned.
 ./gradlew :shared:connectedAndroidDeviceTest    # Room database tests (needs a device or emulator)
 ```
 
-### iOS
+#### iOS
 
 **Requirements:** Xcode 26 with the iOS 26.5 SDK.
 
@@ -254,7 +261,7 @@ any entry is missing, the release APK is left unsigned.
    file. The wishlist is stored at `users/{uid}/wishlist/{appID}`.
 4. Build and run on an iOS 26.5 simulator or device.
 
-### Backend
+#### Backend
 
 You don't need to run the backend to use the apps. To work on it, see [`backend/README.md`](backend/README.md)
 (in Chinese): it covers running a refresh locally, the local API server, tests and deploying with
