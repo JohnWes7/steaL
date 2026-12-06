@@ -7,10 +7,6 @@
 
 ![后端架构](architecture.png)
 
-> **现状。** 图上画的是目标架构。促销活动日历（①、④–⑦）和 GitHub Release 发版 workflow（⑨、⑩）已上线；
-> App 版本接口和 APK 国内镜像（②、⑧、⑪、⑫）部署了一部分：`steal-app-version-api` Lambda、发版 bucket、CloudFront（含 WAF 和
-> Free 套餐）、GitHub OIDC 角色已经建好，发版 workflow 的上传还在做。已部署了什么以 [`../README.md`](../README.md) 为准。
-
 ## 1. 总览
 
 AWS 上的东西都在香港（`ap-east-1`），离中国大陆近，全部由 [`../infra/`](../infra/) 的 Terraform 管理。
@@ -82,7 +78,7 @@ Android App 每次冷启动检查一次更新，设置页也能手动检查：
 
 CloudFront 通过 Origin Access Control 读私有 bucket，只能读 `*.apk`；bucket 一直开着 Block Public Access。
 distribution 用 CloudFront 的包月 **Free** 套餐：每月 100 GB、100 万次请求，超出也不收费（只可能变慢）；
-挂在上面的 WAF web ACL 包含在套餐里。
+套餐要求挂的 WAF web ACL 也包含在内，里面只有一条限速规则：同一个 IP 5 分钟超过 100 次就拦一阵。
 
 ## 4. 促销活动刷新（④–⑦）
 
@@ -113,10 +109,10 @@ distribution 用 CloudFront 的包月 **Free** 套餐：每月 100 GB、100 万�
   | 角色 | 能做什么 |
   |---|---|
   | `steal-sale-events-api` | 列出、读取 `sale-events/` |
-  | `steal-app-version-api` | 读 `app-releases/latest.json` |
+  | `steal-app-version-api` | 列出发版 bucket（这样文件不存在时才是 404）、读 `app-releases/latest.json` |
   | `steal-sale-events-refresh` | 读写 `sale-events/` |
   | Scheduler | 只能调 refresh Lambda |
-  | GitHub 发版角色 | 只能对 `app-releases/*` 做 `PutObject`；通过 GitHub OIDC 只信任本仓库的 `v*` tag |
+  | `steal-release-publisher` | 只能往 `app-releases/*` 上传（`PutObject`，失败时取消分段上传），不能读、删、列；通过 GitHub OIDC 只信任本仓库的 `v*` tag |
 
 - **密钥。** DeepSeek key 是 refresh Lambda 的环境变量（静态加密），由不提交的 `terraform.tfvars` 传给 Terraform。
   Terraform state 里有它，所以 state bucket 加密、开版本控制、私有。签名 keystore 只在 GitHub Actions 的 Secrets 里；

@@ -7,12 +7,6 @@ This document explains the backend architecture shown in [architecture.png](arch
 
 ![Backend architecture](architecture.png)
 
-> **Status.** The diagram shows the target architecture. The sale event calendar (①, ④–⑦) and the GitHub
-> Release workflow (⑨, ⑩) are live. The app version endpoint and the APK mirror (②, ⑧, ⑪, ⑫) are partly deployed:
-> the `steal-app-version-api` Lambda, the release bucket, CloudFront (with WAF and the Free plan) and the GitHub OIDC
-> role exist, while the release workflow's uploads are being built.
-> [`../README.md`](../README.md) lists what is deployed.
-
 ## 1. Overview
 
 Everything on AWS runs in Hong Kong (`ap-east-1`), close to users in mainland China, and is managed by Terraform in
@@ -89,7 +83,8 @@ the dialog would offer 1.2.0 but download 1.1.0, and the next launch would offer
 
 CloudFront reads the private bucket through Origin Access Control and only `*.apk` is readable; the bucket keeps Block
 Public Access on. The distribution is on CloudFront's flat-rate **Free** plan: 100 GB and 1 million requests a month,
-and going over it never costs money (the service may slow down instead). The plan includes the attached WAF web ACL.
+and going over it never costs money (the service may slow down instead). The WAF web ACL the plan requires is included
+too; it holds a single rate rule that blocks an IP for a while after more than 100 requests in 5 minutes.
 
 ## 4. Sale event refresh (④–⑦)
 
@@ -125,10 +120,10 @@ Tags with a `-` (such as `v0.1.1-test`) are pre-releases: they upload only their
   | Role | Can do |
   |---|---|
   | `steal-sale-events-api` | List and read `sale-events/` |
-  | `steal-app-version-api` | Read `app-releases/latest.json` |
+  | `steal-app-version-api` | List the release bucket (so a missing file can be a 404) and read `app-releases/latest.json` |
   | `steal-sale-events-refresh` | Read and write `sale-events/` |
   | Scheduler | Invoke the refresh Lambda only |
-  | GitHub release role | `PutObject` on `app-releases/*` only; trusted only for this repository's `v*` tags through GitHub OIDC |
+  | `steal-release-publisher` | Upload to `app-releases/*` only (`PutObject`, aborting failed multipart uploads), no reading, deleting or listing; trusted only for this repository's `v*` tags through GitHub OIDC |
 
 - **Secrets.** The DeepSeek key is a refresh Lambda environment variable (encrypted at rest), passed to Terraform from
   an uncommitted `terraform.tfvars`. Terraform state contains it, so the state bucket is encrypted, versioned and

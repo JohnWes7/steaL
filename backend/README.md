@@ -1,12 +1,21 @@
 # backend
 
-steaL 的「促销活动日历」后端：定期抓各商店官方公布的全站促销日期，用 DeepSeek 抄出日期，校验后存成 JSON，
-再由一个只读接口 `GET /v1/sale-events` 合并返回。已部署到 AWS 香港（见「部署」），本地也能完整跑一遍；
-业务代码不依赖任何云 SDK，AWS 专用的只有三个薄文件（见「目录」）。
+steaL 的自建后端，管两件事：
+
+- **促销活动日历**：定期抓各商店官方公布的全站促销日期，用 DeepSeek 抄出日期，校验后存成 JSON，
+  由只读接口 `GET /v1/sale-events` 合并返回。
+- **Android 检查更新的兜底和 APK 国内镜像**：发版 workflow 把 APK 和 `latest.json` 传到 S3，
+  `GET /v1/app/version` 原样返回 `latest.json`，APK 经 CloudFront 下载（见「发版」）。
+
+已部署到 AWS 香港（见「部署」），两个接口本地也能完整跑一遍；业务代码不依赖任何云 SDK，AWS 专用的只有四个薄文件（见「目录」）。
 
 架构图（服务、编号流程、安全、成本、设计决定）见 [`architecture/`](architecture/README.zh-CN.md)。
 
-调用方：iOS 的 `SaleEventsAPI`（Sales tab，`iosApp/steaL/Services/SaleEventsAPI.swift`）；Android 的 Sales 页用 shared 模块的 `SaleEventsApi`（`shared/src/commonMain/kotlin/io/github/johnwes7/steal/shared/services/SaleEventsApi.kt`，地址在 `androidApp` 的 `config/Config.kt`）。
+调用方：
+
+- `GET /v1/sale-events`：iOS 的 `SaleEventsAPI`（Sales tab，`iosApp/steaL/Services/SaleEventsAPI.swift`）；Android 的 Sales 页用 shared 模块的 `SaleEventsApi`（`shared/src/commonMain/kotlin/io/github/johnwes7/steal/shared/services/SaleEventsApi.kt`）。
+- `GET /v1/app/version`：只有 Android，shared 模块的 `AppUpdateApi`（`shared/src/commonMain/kotlin/io/github/johnwes7/steal/shared/services/AppUpdateApi.kt`）先问 GitHub 的 `releases/latest`，失败或 404 才调它。
+- Android 的后端地址在 `androidApp` 的 `config/Config.kt`。
 
 ## 运行
 
@@ -23,7 +32,7 @@ uv run python scripts/build_refresh_lambda.py          # 打包 refresh Lambda�
 ```
 
 `refresh_local.py` 还有 `--out <目录>`（默认 `.data/`）和 `--verbose`；`serve_local.py` 有 `--data` / `--host` / `--port`。
-本地的 `/v1/app/version` 读 `.data/app-releases/latest.json`（线上由发版 workflow 写，本地要自己放一份，格式见 [`architecture/`](architecture/README.zh-CN.md)「检查更新与下载 APK」）；没有这个文件时返回 404，同线上还没发过正式版。
+本地的 `/v1/app/version` 读 `.data/app-releases/latest.json`（线上由发版 workflow 写，本地要自己放一份，格式见下面「接口」）；没有这个文件时返回 404，同线上还没发过正式版。
 `.env` 里还可以填 `DEEPSEEK_MODEL` / `DEEPSEEK_BASE_URL`，默认值在 `extraction.py`（`deepseek-flash`、`https://api.deepseek.com`）。
 打包脚本平时不用手动跑：`terraform apply` 发现源码变了会自动调它。
 
@@ -128,7 +137,9 @@ GOG 没有提前公布的日程，官方新闻只在促销开始时发，也没�
 
 ## 接口
 
-`GET /v1/sale-events` 合并所有商店的文件，去掉已结束的，按开始时间排序：
+### `GET /v1/sale-events`
+
+合并所有商店的文件，去掉已结束的，按开始时间排序：
 
 ```json
 {
@@ -151,21 +162,51 @@ GOG 没有提前公布的日程，官方新闻只在促销开始时发，也没�
 - 时刻都是 UTC、整秒（不带小数秒，所有时刻一个格式），`end` 是结束的那一刻（不含）。
 - 成功响应带 `Cache-Control: public, max-age=3600`（数据每周才刷新一次）。
 - 还没有任何数据或读不到存储时返回 503，数据损坏返回 500，错误体是 RFC 9457 `application/problem+json`。
+
+### `GET /v1/app/version`
+
+原样返回发版 workflow 写进 S3 的 `app-releases/latest.json`（见「发版」）：
+
+```json
+{
+  "versionName": "1.0.0",
+  "notes": "### Added\n\n- …\n\n### 新增\n\n- …",
+  "downloadUrl": "https://d3sc3e54fl401h.cloudfront.net/app-releases/steaL-1.0.0.apk",
+  "releaseUrl": "https://github.com/JohnWes7/steaL/releases/tag/v1.0.0"
+}
+```
+
+- 四个字段都必填、都是字符串，和 App 的 DTO 对应。以后只能加字段，不能删或改名（老版本 App 一直在请求）；多出来的字段照样返回。
+- `notes` 是 `CHANGELOG.md` 里这个版本的那一段（和 GitHub Release 描述里 CHANGELOG 的部分一样），App 按界面语言只显示英文或中文那几块。
+- `downloadUrl` 指向**带版本号**的 APK，不用 `steaL-latest.apk`：固定名字的文件可能被 CDN 缓存成旧包，弹窗说新版本、下到的却是旧的，装上又弹。
+- 成功响应带 `Cache-Control: public, max-age=300`：发版后在 App 里手动检查，最多 5 分钟能看到新版本。
+- 还没发过正式版（没有 `latest.json`）返回 404；读不到存储返回 503；文件不是上面的格式返回 500（重跑发版 job 会重写）。
+  错误体同样是 RFC 9457 `application/problem+json`；App 把任何非 2xx 都当作这次检查失败。
+
+### 两个接口共用
+
 - 线上还有网关生成的错误（响应体是 `{"message": "..."}`，不是 problem+json）：超过限流（每秒 10 次、突发 20，整个 stage 共用）返回 429；
   Lambda 并发打满返回 503；其他路径返回 404。429 和 503 都应稍后重试。
 - 完整契约见仓库根的 [`api/openapi.yaml`](../api/openapi.yaml)（OpenAPI 3.1）：改了接口要一起改它。
+  目前只写了 `GET /v1/sale-events`；`GET /v1/app/version` 等格式稳定后再加。
 
 ## 部署（AWS）
 
 部署在 AWS 香港（`ap-east-1`），资源全部由 `infra/` 的 Terraform 管理：
 
-- **读**：API Gateway HTTP API（只有 `GET /v1/sale-events` 一条路由）→ `steal-sale-events-api` Lambda（python3.12、arm64、128 MB）只读 S3。
+- **读**：API Gateway HTTP API 两条路由，每条一个 Lambda（都是 python3.12、arm64、128 MB）：
+  `GET /v1/sale-events` → `steal-sale-events-api` 只读活动数据；`GET /v1/app/version` → `steal-app-version-api` 只读 `latest.json`。
 - **写**：EventBridge Scheduler 每个商店一个定时器，事件 `{"store": "..."}` → `steal-sale-events-refresh` Lambda（512 MB、超时 10 分钟）写 S3。
   执行失败不自动重试（每次都要调 DeepSeek，下一次定时会再跑）。
 - **存储**：私有 bucket `steal-sale-events-{账号 ID}`，布局同本地 `.data/`（`sale-events/{store}.json` 与 `sale-events/rejected/`）；
   开了版本控制，覆盖前的旧版本留 180 天。
-- **权限**：三个 IAM 角色分开：api 只读、refresh 读写 `sale-events/`、scheduler 只能调 refresh。
-- **失败通知**：还没有（SNS 邮件暂不做），失败只记在 CloudWatch Logs（两个函数的日志都留 30 天）。
+  发版用另一个私有 bucket `steal-app-releases-{账号 ID}`：`app-releases/` 下放 `latest.json` 和各版本的 APK；不开版本控制（写坏了重跑发版 job）。
+- **APK 下载**：CloudFront distribution 经 OAC（Origin Access Control）读私有的发版 bucket，bucket policy 只让它读 `app-releases/*.apk`，
+  `latest.json` 只能经接口拿。用 CloudFront 包月 **Free** 套餐（$0：每月 100 GB、100 万次请求，超出只会变慢、不收费），
+  套餐要求挂一个 WAF web ACL，里面只有一条限速规则（同一个 IP 5 分钟超过 100 次就拦一阵）；CLOUDFRONT 范围的 web ACL 建在 `us-east-1`。
+- **发版**：GitHub Actions 经 OIDC 扮演 `steal-release-publisher` 角色上传，GitHub 里不存 AWS key（见「发版」）。
+- **权限**：每件事一个 IAM 角色：两个 api 各只读自己的数据、refresh 读写 `sale-events/`、scheduler 只能调 refresh、发版角色只能往 `app-releases/` 写。
+- **失败通知**：还没有（SNS 邮件暂不做），失败只记在 CloudWatch Logs（各函数的日志都留 30 天）。
 
 ```sh
 aws login --profile steal                     # 会话最长 12 小时
@@ -183,7 +224,11 @@ macOS 和 Windows 都能跑 `terraform apply`：打包脚本是 Python、路径�
 所以两台机器打出来的包一样，换机器不会重新上传 Lambda。
 `.terraform.lock.hcl` 要提交（锁住 provider 的精确版本，已含 darwin_arm64 和 windows_amd64 的 hash）。
 
-已部署（2026-11-04）：`https://1gfwpsgqnc.execute-api.ap-east-1.amazonaws.com/v1/sale-events`。
+已部署的地址（`terraform output` 能看到全部）：
+
+- `GET /v1/sale-events`（2026-11-04）：`https://1gfwpsgqnc.execute-api.ap-east-1.amazonaws.com/v1/sale-events`
+- `GET /v1/app/version`（2026-12-06）：`https://1gfwpsgqnc.execute-api.ap-east-1.amazonaws.com/v1/app/version`
+- APK 下载（2026-12-06）：`https://d3sc3e54fl401h.cloudfront.net/app-releases/steaL-x.y.z.apk`
 
 手动刷新一个商店（`store` 可选 `steam` / `epic` / `itchio` / `gog`）：
 
@@ -207,6 +252,32 @@ curl -s https://1gfwpsgqnc.execute-api.ap-east-1.amazonaws.com/v1/sale-events
 EventBridge Scheduler 没有「立即运行」，手动测试就用上面的 `aws lambda invoke`。要停掉就把 `terraform.tfvars` 里的 `schedules_enabled` 改成 `false` 再 `terraform apply`。
 
 为了不绑定某一家云：`sale_events` 包、`api_core.py` 和 `version_core.py` 不依赖任何云 SDK，AWS 专用的只有 `functions/` 下的四个文件（`api_handler.py`、`version_handler.py`、`refresh_handler.py`、`s3_store.py`）。换云时只换它们和 Terraform。
+
+## 发版（Android APK）
+
+推 `v*` tag 时，仓库根的 [`.github/workflows/release.yml`](../.github/workflows/release.yml) 检查 tag、截出 `CHANGELOG.md` 里这个版本的那一段、
+编译 release APK，签名证书或 `versionName` 不对就失败。然后按顺序：
+
+1. 用 GitHub 的 OIDC token 换 `steal-release-publisher` 角色的临时凭证。角色只信任本仓库推的 `v*` tag，只能往 `app-releases/` 写（不能读、删、列）。
+2. 上传 `app-releases/steaL-x.y.z.apk`；正式版还覆盖 `steaL-latest.apk`，带 `Cache-Control: public, max-age=300`，CloudFront 最多 5 分钟换成新包。
+3. 发布 GitHub Release：APK、CHANGELOG 那一段，再加「Download / 下载」：这个版本的国内下载链接和 APK 的 SHA-256。
+4. 正式版**最后**写 `app-releases/latest.json`，所以它不会指向还没上传的 APK 或还没建好的 Release 页。
+
+带 `-` 的 tag（如 `v0.1.1-test`）是 pre-release：只传自己的 APK，不碰 `steaL-latest.apk` 和 `latest.json`，不会给任何人弹更新，
+可以拿来测上传和 Release 页。
+
+workflow 从三个 GitHub 仓库变量读 AWS 的值（Settings → Secrets and variables → Actions → **Variables**：都不敏感，所以不是 secret），
+值从 `terraform output` 抄；缺了任何一个，workflow 在编译前就失败：
+
+| 仓库变量 | 对应的 `terraform output` | 用途 |
+|---|---|---|
+| `AWS_RELEASE_ROLE_ARN` | `release_role_arn` | 要扮演的角色 |
+| `AWS_RELEASES_BUCKET` | `releases_bucket_name` | 上传到哪个 bucket |
+| `APP_DOWNLOAD_BASE_URL` | `app_download_base_url` | 拼 `downloadUrl` 和 Release 页上的国内下载链接 |
+
+以后换 CloudFront 域名或 bucket，只改这三个变量，不用改 workflow。
+
+给 README 用的固定下载链接是 `https://d3sc3e54fl401h.cloudfront.net/app-releases/steaL-latest.apk`，第一次正式版之后才有（之前返回 403）。
 
 ## 已知限制
 
