@@ -17,12 +17,14 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.metadata
 import androidx.navigation3.ui.NavDisplay
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -36,13 +38,17 @@ import io.github.johnwes7.steal.navigation.GameDetailRoute
 import io.github.johnwes7.steal.navigation.GamesRoute
 import io.github.johnwes7.steal.navigation.HotDealsRoute
 import io.github.johnwes7.steal.navigation.Navigator
+import io.github.johnwes7.steal.navigation.PageSlideDistance
 import io.github.johnwes7.steal.navigation.SalesRoute
 import io.github.johnwes7.steal.navigation.SearchRoute
 import io.github.johnwes7.steal.navigation.LanguageSettingsRoute
 import io.github.johnwes7.steal.navigation.RegionSettingsRoute
 import io.github.johnwes7.steal.navigation.SettingsRoute
+import io.github.johnwes7.steal.navigation.TabRootKey
 import io.github.johnwes7.steal.navigation.ThemeSettingsRoute
 import io.github.johnwes7.steal.navigation.WishlistRoute
+import io.github.johnwes7.steal.navigation.backTransition
+import io.github.johnwes7.steal.navigation.forwardTransition
 import io.github.johnwes7.steal.navigation.rememberNavigationState
 import io.github.johnwes7.steal.shared.di.AppContainer
 import io.github.johnwes7.steal.shared.services.createSettingsDataStore
@@ -82,7 +88,7 @@ fun MainTabView() {
     // Turns a back stack key into a screen: one branch per key type; add a line here for each new screen.
     val entryProvider: (NavKey) -> NavEntry<NavKey> = { key ->
         when (key) {
-            is GamesRoute -> NavEntry(key) {
+            is GamesRoute -> NavEntry(key, metadata = metadata { put(TabRootKey, true) }) {
                 GamesView(
                     onOpenGameDetail = { route -> navigator.navigate(route) },
                     onOpenHotDeals = { navigator.navigate(HotDealsRoute) },
@@ -103,14 +109,14 @@ fun MainTabView() {
                     onOpenGameDetail = { route -> navigator.navigate(route) },
                 )
             }
-            is SearchRoute -> NavEntry(key) {
+            is SearchRoute -> NavEntry(key, metadata = metadata { put(TabRootKey, true) }) {
                 SearchView(onOpenGameDetail = { route -> navigator.navigate(route) })
             }
-            is WishlistRoute -> NavEntry(key) {
+            is WishlistRoute -> NavEntry(key, metadata = metadata { put(TabRootKey, true) }) {
                 WishlistView(onOpenGameDetail = { route -> navigator.navigate(route) })
             }
-            is SalesRoute -> NavEntry(key) { SaleEventsView() }
-            is SettingsRoute -> NavEntry(key) {
+            is SalesRoute -> NavEntry(key, metadata = metadata { put(TabRootKey, true) }) { SaleEventsView() }
+            is SettingsRoute -> NavEntry(key, metadata = metadata { put(TabRootKey, true) }) {
                 SettingsView(
                     onOpenRegionSettings = { navigator.navigate(RegionSettingsRoute) },
                     onOpenThemeSettings = { navigator.navigate(ThemeSettingsRoute) },
@@ -155,6 +161,7 @@ fun MainTabView() {
         },
     ) { innerPadding ->
         val entries = navigationState.toDecoratedEntries(entryProvider)
+        val slideDistance = with(LocalDensity.current) { PageSlideDistance.roundToPx() }
         // 页面不垫高，由 PageScaffold 按 LocalTabBarHeight 在内容底部让出 tab 栏。
         // Pages aren't padded here; PageScaffold clears the tab bar at the bottom of the content using
         // LocalTabBarHeight.
@@ -165,6 +172,9 @@ fun MainTabView() {
                 modifier = Modifier
                     .fillMaxSize()
                     .hazeSource(hazeState),
+                transitionSpec = { forwardTransition(slideDistance) },
+                popTransitionSpec = { backTransition(slideDistance) },
+                predictivePopTransitionSpec = { _ -> backTransition(slideDistance) },
             )
         }
     }
