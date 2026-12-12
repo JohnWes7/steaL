@@ -64,6 +64,22 @@ class ItadGiveawaysTest {
     }
 
     /**
+     * ITAD 没整理过资料的游戏（`type` 是 `null`、`assets` 是空对象）也能解码：标题用游戏名，没有缩略图。
+     * A game ITAD has no details for (`type` is `null`, `assets` is an empty object) still decodes: the title is the
+     * game name and there is no thumbnail.
+     */
+    @Test
+    fun decodesUnclassifiedGame() {
+        val giveaways = appNetworkJson.decodeFromString<List<ItadGiveaway>>(UNCLASSIFIED_RESPONSE)
+
+        val horn = giveaways[0]
+        assertEquals(16901, horn.id)
+        assertNull(horn.games[0].type)
+        assertEquals("HORN", horn.displayTitle)
+        assertNull(horn.thumbnailUrl)
+    }
+
+    /**
      * 空数组是「现在没有免费游戏」，不是错误。
      * An empty array means "no giveaways right now", not an error.
      */
@@ -348,6 +364,40 @@ class ItadGiveawaysTest {
                 "drmFree": false,
                 "keys": [],
                 "platforms": []
+              }
+            ]
+          }
+        ]
+        """
+
+        /**
+         * 2026-12-12 同一请求的真实响应里的 HORN 那条：游戏的 `type` 是 `null`、`assets` 是空对象。
+         * The HORN entry from a real response to the same request on 2026-12-12: the game's `type` is `null` and its
+         * `assets` is an empty object.
+         */
+        const val UNCLASSIFIED_RESPONSE = """
+        [
+          {
+            "id": 16901,
+            "title": "HORN free on MOBILE from EGS",
+            "shop": { "id": 16, "name": "Epic Game Store" },
+            "url": "https://store.epicgames.com/purchase?offers=1-76861c87ef5e49f68f00ac63e809cbc4-201a9e8fe61f4f0fb6ba69624f9bee3b&epic_creator_id=585fd9faadb3406ab9a0475bc1d24125",
+            "details": "https://isthereanydeal.com/giveaways/16901/",
+            "isMature": false,
+            "publish": "2026-12-11T21:24:10+01:00",
+            "expiry": "2026-12-18T17:00:00+01:00",
+            "note": "🍎 https://store.epicgames.com/p/horn-ios-30b5a4\n\n🤖 https://store.epicgames.com/p/horn-android-5df7e3",
+            "games": [
+              {
+                "id": "018d937f-09f5-7033-ad85-6c56f07ea337",
+                "slug": "horn",
+                "title": "HORN",
+                "type": null,
+                "mature": false,
+                "assets": {},
+                "drmFree": false,
+                "keys": [ { "id": 16, "name": "Epic Game Store" } ],
+                "platforms": [ { "id": 4, "name": "Android" } ]
               }
             ]
           }

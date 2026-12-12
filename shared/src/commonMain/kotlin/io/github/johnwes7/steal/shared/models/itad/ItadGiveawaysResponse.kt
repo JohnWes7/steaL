@@ -215,10 +215,10 @@ data class ItadGiveawayGame(
     val title: String,
 
     /**
-     * 条目类型，如 `game`、`dlc`。
-     * The item type, such as `game` or `dlc`.
+     * 条目类型，如 `game`、`dlc`；ITAD 没整理过资料的条目是 `null`。
+     * The item type, such as `game` or `dlc`; `null` for entries ITAD has no details for.
      */
-    val type: String,
+    val type: String?,
 
     /**
      * 是否限制级内容。

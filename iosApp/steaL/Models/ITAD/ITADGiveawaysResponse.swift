@@ -51,8 +51,9 @@ struct ITADGiveawayGame: Codable, Hashable, Identifiable, Sendable {
     let slug: String
     /// 游戏标题 / Game title
     let title: String
-    /// 条目类型，如 `"game"`、`"dlc"` / Item type, e.g. `"game"`, `"dlc"`
-    let type: String
+    /// 条目类型，如 `"game"`、`"dlc"`；ITAD 没整理过资料的条目是 `nil`。
+    /// Item type, e.g. `"game"`, `"dlc"`; `nil` for entries ITAD has no details for.
+    let type: String?
     /// 是否限制级内容 / Whether the game is marked mature
     let mature: Bool
     /// 图片资源 / Image assets

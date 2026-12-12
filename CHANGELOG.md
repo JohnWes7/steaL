@@ -17,10 +17,18 @@ Each version lists its changes in English first, then in Chinese.
 - New, quicker page transitions: pages slide in a short distance when you open them and slide back when you return, and tabs fade.
 - On Android 14 and 15, the back gesture now previews the previous page as you swipe, as it already does on Android 16.
 
+### Fixed
+
+- Giveaways on the Games tab no longer fail with "Unexpected response" when one of them is a game IsThereAnyDeal has few details for.
+
 ### 改进
 
 - 新的页面切换动画，更快：打开页面时小幅滑入，返回时反方向滑回，切换 tab 时淡入淡出。
 - Android 14 和 15 上侧滑返回时，动画也会跟着手指预览上一页（Android 16 上原来就有）。
+
+### 修复
+
+- Games 页的「免费领取」里有 IsThereAnyDeal 资料不全的游戏时，整块显示「数据有误」、加载不出来。
 
 ## [1.0.0] - 2026-12-06
 
