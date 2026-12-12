@@ -253,6 +253,60 @@ class WishlistRepositoryTest {
     }
 
     /**
+     * 回写已知最低价时价格和地区两列一起换掉（别的地区的旧值也会被覆盖），其他字段不变。
+     * Writing back the known low replaces the price and region columns together (an old value from another region
+     * is overwritten too), leaving the other fields alone.
+     */
+    @Test
+    fun updateKnownLowReplacesPriceAndRegion() = runTest {
+        repository.add(
+            appID = 1,
+            name = "On sale",
+            headerImageURL = null,
+            itadID = "018d937f-21e1-728e-86d7-9acb3c59f2bb",
+            isComingSoon = false,
+            knownLow = WishlistItem.KnownPrice(amount = 4799, region = AppRegion.Europe),
+        )
+        val itemsBefore = repository.items.first()
+        val itemBefore = itemsBefore.single()
+
+        val newKnownLow = WishlistItem.KnownPrice(amount = 2999, region = AppRegion.Australia)
+        repository.updateKnownLow(appID = 1, knownLow = newKnownLow)
+
+        val itemsAfter = repository.items.first()
+        val itemAfter = itemsAfter.single()
+        val expectedItem = itemBefore.copy(knownLow = newKnownLow)
+
+        assertEquals(expectedItem, itemAfter)
+    }
+
+    /**
+     * 清空已知最低价后读回来是 `null`（两列都是 NULL），其他字段不变。
+     * Clearing the known low reads back as `null` (both columns NULL), leaving the other fields alone.
+     */
+    @Test
+    fun clearKnownLowReadsBackAsNull() = runTest {
+        repository.add(
+            appID = 1,
+            name = "Back to full price",
+            headerImageURL = null,
+            itadID = null,
+            isComingSoon = null,
+            knownLow = WishlistItem.KnownPrice(amount = 4799, region = AppRegion.Europe),
+        )
+        val itemsBefore = repository.items.first()
+        val itemBefore = itemsBefore.single()
+
+        repository.clearKnownLow(appID = 1)
+
+        val itemsAfter = repository.items.first()
+        val itemAfter = itemsAfter.single()
+        val expectedItem = itemBefore.copy(knownLow = null)
+
+        assertEquals(expectedItem, itemAfter)
+    }
+
+    /**
      * 回写一个已经移出的游戏什么也不做，不会把它重新加回来。
      * Writing back a game that has been removed does nothing and does not add it back.
      */
@@ -261,8 +315,11 @@ class WishlistRepositoryTest {
         addGame(appID = 1, name = "Removed")
         repository.remove(appID = 1)
 
+        val knownLow = WishlistItem.KnownPrice(amount = 2999, region = AppRegion.Australia)
         repository.updateItadID(appID = 1, itadID = "018d937f-21e1-728e-86d7-9acb3c59f2bb")
         repository.updateReleaseStatus(appID = 1, isComingSoon = false)
+        repository.updateKnownLow(appID = 1, knownLow = knownLow)
+        repository.clearKnownLow(appID = 1)
 
         assertEquals(emptyList(), currentAppIDs())
     }

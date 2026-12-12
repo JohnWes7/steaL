@@ -1,6 +1,7 @@
 package io.github.johnwes7.steal.shared.services
 
 import io.github.johnwes7.steal.shared.models.app.WishlistItem
+import io.github.johnwes7.steal.shared.models.settings.AppRegion
 import io.github.johnwes7.steal.shared.services.database.WishlistDao
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -72,6 +73,21 @@ internal class InMemoryWishlistDao : WishlistDao {
             rowsUpdating(currentRows, appID) { row ->
                 row.copy(isComingSoon = isComingSoon, releaseCheckedAt = checkedAt)
             }
+        }
+    }
+
+    override suspend fun updateKnownLow(appID: Int, amount: Int, region: AppRegion) {
+        startWrite()
+        val knownLow = WishlistItem.KnownPrice(amount = amount, region = region)
+        rows.update { currentRows ->
+            rowsUpdating(currentRows, appID) { row -> row.copy(knownLow = knownLow) }
+        }
+    }
+
+    override suspend fun clearKnownLow(appID: Int) {
+        startWrite()
+        rows.update { currentRows ->
+            rowsUpdating(currentRows, appID) { row -> row.copy(knownLow = null) }
         }
     }
 

@@ -102,6 +102,22 @@ class WishlistRepository(
     }
 
     /**
+     * 写回用户现在已经知道的最低价 [knownLow]；游戏已经被移出时什么也不做。
+     * Writes back [knownLow], the lowest price the user now knows about; does nothing when the game has been removed.
+     */
+    suspend fun updateKnownLow(appID: Int, knownLow: WishlistItem.KnownPrice) {
+        wishlistDao.updateKnownLow(appID = appID, amount = knownLow.amount, region = knownLow.region)
+    }
+
+    /**
+     * 清空已知最低价，下次打折还能提醒；游戏已经被移出时什么也不做。
+     * Clears the known low so the next sale can alert again; does nothing when the game has been removed.
+     */
+    suspend fun clearKnownLow(appID: Int) {
+        wishlistDao.clearKnownLow(appID = appID)
+    }
+
+    /**
      * 从一份愿望单取出所有 appID。
      * Collects every appID from a wishlist.
      */
