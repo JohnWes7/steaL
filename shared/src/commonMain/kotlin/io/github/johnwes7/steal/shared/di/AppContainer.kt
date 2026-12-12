@@ -11,6 +11,7 @@ import io.github.johnwes7.steal.shared.services.SaleEventsApi
 import io.github.johnwes7.steal.shared.services.SettingsRepository
 import io.github.johnwes7.steal.shared.services.SteamApi
 import io.github.johnwes7.steal.shared.services.SteamAppIDResolver
+import io.github.johnwes7.steal.shared.services.WishlistAlertChecker
 import io.github.johnwes7.steal.shared.services.WishlistRepository
 import io.github.johnwes7.steal.shared.services.createHttpClient
 import io.github.johnwes7.steal.shared.services.database.AppDatabase
@@ -111,6 +112,17 @@ class AppContainer(
      * Reads and writes the wishlist; ViewModels reach the local database only through it.
      */
     val wishlistRepository: WishlistRepository = WishlistRepository(wishlistDao = appDatabase.wishlistDao())
+
+    /**
+     * 检查愿望单的降价与发售，交给平台的后台定时任务。
+     * Checks the wishlist for price drops and releases, used by the platform's background periodic task.
+     */
+    val wishlistAlertChecker: WishlistAlertChecker = WishlistAlertChecker(
+        wishlistRepository = wishlistRepository,
+        itadApi = itadApi,
+        steamApi = steamApi,
+        settingsRepository = settingsRepository,
+    )
 
     /**
      * App 最外层 [RootViewModel] 的工厂，交给平台入口。
