@@ -1,5 +1,6 @@
 package io.github.johnwes7.steal.views
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.SegmentedListItem
@@ -28,16 +30,24 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.johnwes7.steal.LocalAppContainer
 import io.github.johnwes7.steal.R
 import io.github.johnwes7.steal.platform.LocalAppLanguageSetting
+import io.github.johnwes7.steal.platform.PRICE_DROP_CHANNEL_ID
+import io.github.johnwes7.steal.platform.RELEASE_CHANNEL_ID
+import io.github.johnwes7.steal.platform.WishlistNotificationStatus
+import io.github.johnwes7.steal.platform.openAppNotificationSettings
+import io.github.johnwes7.steal.platform.openNotificationChannelSettings
+import io.github.johnwes7.steal.platform.readWishlistNotificationStatus
 import io.github.johnwes7.steal.shared.models.settings.AppLanguage
 import io.github.johnwes7.steal.shared.models.settings.AppRegion
 import io.github.johnwes7.steal.shared.viewmodels.SettingsViewModel
@@ -53,10 +63,11 @@ import io.github.johnwes7.steal.views.theme.SteaLTheme
 
 /**
  * Settings tab 的根页面：设置的分组列表，点一行推入那一组的页面（或关于页）；「欢迎使用 steaL」一行弹出欢迎 sheet；
- * 「检查更新」一行手动检查，已是最新 / 失败用 Snackbar 提示，有新版本弹 [UpdateDialog]。
+ * 「检查更新」一行手动检查，已是最新 / 失败用 Snackbar 提示，有新版本弹 [UpdateDialog]；「通知」一组显示系统的通知状态，点了跳到系统设置。
  * The Settings tab's root screen: the list of setting groups, where tapping a row pushes that group's screen (or the
  * About screen); the "Welcome to steaL" row presents the welcome sheet; the "Check for updates" row checks by hand,
- * with a snackbar for up to date / failed and an [UpdateDialog] for a new version.
+ * with a snackbar for up to date / failed and an [UpdateDialog] for a new version; the Notifications group shows the
+ * system's notification state, and its rows open the system settings.
  *
  * 这一层只是外框（顶栏 + 毛玻璃），列表在 [SettingsContent]：以后设置入口挪到别处时只换外框。
  * This layer is only the frame (top bar and frosted glass); the list lives in [SettingsContent], so moving the
@@ -77,8 +88,18 @@ fun SettingsView(
     val updateCheckState by viewModel.updateCheckState.collectAsStateWithLifecycle()
     val language = LocalAppLanguageSetting.current.language
 
-    // 2. 外框；设置还没读到（第一次打开的一瞬间）时不画列表，免得摘要后出现、行高跳一下
-    // 2. The frame; no list until the settings arrive (a moment on first open), so the summaries don't pop in and
+    // 2. 通知状态：现读系统；用户可能去系统设置改完再回来，所以每次回到页面都重读
+    // 2. The notification state, read from the system; the user may change it in system settings and come back, so
+    //    read it again every time the screen resumes
+    val context = LocalContext.current
+    var notificationStatus by remember { mutableStateOf(readWishlistNotificationStatus(context = context)) }
+    LifecycleResumeEffect(context) {
+        notificationStatus = readWishlistNotificationStatus(context = context)
+        onPauseOrDispose {}
+    }
+
+    // 3. 外框；设置还没读到（第一次打开的一瞬间）时不画列表，免得摘要后出现、行高跳一下
+    // 3. The frame; no list until the settings arrive (a moment on first open), so the summaries don't pop in and
     //    change the row heights
     val listState = rememberLazyListState()
     var isShowingOnboarding by rememberSaveable { mutableStateOf(false) }
@@ -96,11 +117,19 @@ fun SettingsView(
                 language = language,
                 appVersionName = viewModel.appVersionName,
                 isCheckingForUpdates = updateCheckState is UpdateCheckState.Checking,
+                notificationStatus = notificationStatus,
                 listState = listState,
                 contentPadding = contentPadding,
                 onOpenRegionSettings = onOpenRegionSettings,
                 onOpenThemeSettings = onOpenThemeSettings,
                 onOpenLanguageSettings = onOpenLanguageSettings,
+                onOpenNotificationSettings = { openAppNotificationSettings(context = context) },
+                onOpenPriceDropSettings = {
+                    openNotificationChannelSettings(context = context, channelID = PRICE_DROP_CHANNEL_ID)
+                },
+                onOpenReleaseSettings = {
+                    openNotificationChannelSettings(context = context, channelID = RELEASE_CHANNEL_ID)
+                },
                 onOpenOnboarding = { isShowingOnboarding = true },
                 onOpenAbout = onOpenAbout,
                 onCheckForUpdates = { viewModel.checkForUpdates() },
@@ -108,14 +137,14 @@ fun SettingsView(
         }
     }
 
-    // 3. 再看一遍欢迎页：只是关掉，不改「看过了」的标记
-    // 3. The welcome sheet again: just closes, without touching the "seen" flag
+    // 4. 再看一遍欢迎页：只是关掉，不改「看过了」的标记
+    // 4. The welcome sheet again: just closes, without touching the "seen" flag
     if (isShowingOnboarding) {
         OnboardingSheet(onDismiss = { isShowingOnboarding = false })
     }
 
-    // 4. 检查更新的结果：已是最新 / 失败弹 Snackbar，消失后再告诉 ViewModel 显示过了；点了 Retry 再查一次
-    // 4. The update check's result: a snackbar for up to date / failed, telling the view model once it is gone;
+    // 5. 检查更新的结果：已是最新 / 失败弹 Snackbar，消失后再告诉 ViewModel 显示过了；点了 Retry 再查一次
+    // 5. The update check's result: a snackbar for up to date / failed, telling the view model once it is gone;
     //    Retry checks again
     val upToDateMessage = stringResource(R.string.update_up_to_date)
     val checkFailedMessage = stringResource(R.string.update_check_failed)
@@ -140,8 +169,8 @@ fun SettingsView(
         }
     }
 
-    // 5. 有新版本：弹窗，「下载」在浏览器里打开
-    // 5. A new version: the dialog, with "Download" opening in the browser
+    // 6. 有新版本：弹窗，「下载」在浏览器里打开
+    // 6. A new version: the dialog, with "Download" opening in the browser
     val uriHandler = LocalUriHandler.current
     val currentUpdateCheckState = updateCheckState
     if (currentUpdateCheckState is UpdateCheckState.Available) {
@@ -158,15 +187,19 @@ fun SettingsView(
 }
 
 /**
- * 设置的分组列表：「偏好设置」和「关于」两组，每行是一张圆角分段卡片（圆形图标 + 标题 + 摘要），标题和打开的页面标题一致。
- * The list of setting groups, "Preferences" and "About": each row is a rounded segmented card (circular icon, title
- * and summary) whose title matches the title of what it opens.
+ * 设置的分组列表：「偏好设置」「通知」「关于」三组，每行是一张圆角分段卡片（圆形图标 + 标题 + 摘要），标题和打开的页面标题一致。
+ * The list of setting groups, "Preferences", "Notifications" and "About": each row is a rounded segmented card
+ * (circular icon, title and summary) whose title matches the title of what it opens.
  *
  * 「Region & currency」行的摘要是当前的 [region]；「Language」行的摘要是当前选的 [language]（`null` = 跟随系统）；
  * 「Check for updates」行的摘要是当前版本 [appVersionName]，[isCheckingForUpdates] 时右边转圈。
  * The "Region & currency" row's summary is the current [region]; the "Language" row's summary is the current
  * [language] (`null` follows the system); the "Check for updates" row's summary is the running version
  * [appVersionName], with a spinner on the right while [isCheckingForUpdates].
+ *
+ * 「通知」一组按 [notificationStatus] 写开 / 关；App 的通知关着时两个渠道行禁用、摘要换成原因；Android 7.x 没有渠道，只剩第一行。
+ * The Notifications group says on or off from [notificationStatus]; while the app's notifications are off the two
+ * channel rows are disabled with the reason as their summary; Android 7.x has no channels, leaving only the first row.
  */
 @Composable
 fun SettingsContent(
@@ -174,11 +207,15 @@ fun SettingsContent(
     language: AppLanguage?,
     appVersionName: String,
     isCheckingForUpdates: Boolean,
+    notificationStatus: WishlistNotificationStatus,
     listState: LazyListState,
     contentPadding: PaddingValues,
     onOpenRegionSettings: () -> Unit,
     onOpenThemeSettings: () -> Unit,
     onOpenLanguageSettings: () -> Unit,
+    onOpenNotificationSettings: () -> Unit,
+    onOpenPriceDropSettings: () -> Unit,
+    onOpenReleaseSettings: () -> Unit,
     onOpenOnboarding: () -> Unit,
     onOpenAbout: () -> Unit,
     onCheckForUpdates: () -> Unit,
@@ -234,6 +271,20 @@ fun SettingsContent(
             }
         }
 
+        // 通知：App 的通知和两个渠道，点了都跳到系统设置
+        // Notifications: the app's notifications and the two channels, each opening the system settings
+        item {
+            SettingsSectionHeader(title = stringResource(R.string.settings_section_notifications))
+
+            NotificationSettingsGroup(
+                status = notificationStatus,
+                onOpenNotificationSettings = onOpenNotificationSettings,
+                onOpenPriceDropSettings = onOpenPriceDropSettings,
+                onOpenReleaseSettings = onOpenReleaseSettings,
+                modifier = groupModifier,
+            )
+        }
+
         // 关于：再看一遍欢迎页、关于页、检查更新
         // About: the welcome screen again, the About screen, checking for updates
         item {
@@ -287,6 +338,116 @@ fun SettingsContent(
 }
 
 /**
+ * 「通知」一组的行：App 的通知一行，8.0+ 再加降价、发售两个渠道行。
+ * The Notifications group's rows: one for the app's notifications, plus the price-drop and release channel rows on
+ * 8.0 and later.
+ */
+@Composable
+private fun NotificationSettingsGroup(
+    status: WishlistNotificationStatus,
+    onOpenNotificationSettings: () -> Unit,
+    onOpenPriceDropSettings: () -> Unit,
+    onOpenReleaseSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // 7.x 没有渠道，两个渠道都是 null，只显示第一行
+    // Android 7.x has no channels, so both are null and only the first row shows
+    val isPriceDropChannelOn = status.isPriceDropChannelOn
+    val isReleaseChannelOn = status.isReleaseChannelOn
+    val hasChannels = isPriceDropChannelOn != null && isReleaseChannelOn != null
+    val rowCount = if (hasChannels) 3 else 1
+
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+        NotificationSettingsItem(
+            title = stringResource(R.string.settings_allow_notifications),
+            summary = onOffText(isOn = status.areNotificationsEnabled),
+            iconRes = R.drawable.notifications_24px,
+            index = 0,
+            count = rowCount,
+            enabled = true,
+            onClick = onOpenNotificationSettings,
+        )
+
+        if (isPriceDropChannelOn != null && isReleaseChannelOn != null) {
+            NotificationSettingsItem(
+                title = stringResource(R.string.notification_channel_price_drop),
+                summary = channelSummary(status = status, isChannelOn = isPriceDropChannelOn),
+                iconRes = R.drawable.trending_down_24px,
+                index = 1,
+                count = rowCount,
+                enabled = status.areNotificationsEnabled,
+                onClick = onOpenPriceDropSettings,
+            )
+            NotificationSettingsItem(
+                title = stringResource(R.string.notification_channel_release),
+                summary = channelSummary(status = status, isChannelOn = isReleaseChannelOn),
+                iconRes = R.drawable.calendar_month_24px,
+                index = 2,
+                count = rowCount,
+                enabled = status.areNotificationsEnabled,
+                onClick = onOpenReleaseSettings,
+            )
+        }
+    }
+}
+
+/**
+ * 「通知」一组的一行：点了离开 App 去系统设置，所以右边是 `open_in_new`；[enabled] 为 `false` 时变淡、点不了。
+ * A row in the Notifications group: a tap leaves the app for system settings, hence `open_in_new` on the right;
+ * dimmed and not tappable when [enabled] is `false`.
+ */
+@Composable
+private fun NotificationSettingsItem(
+    title: String,
+    summary: String,
+    @DrawableRes iconRes: Int,
+    index: Int,
+    count: Int,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    SegmentedListItem(
+        onClick = onClick,
+        shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
+        colors = settingsItemColors(),
+        enabled = enabled,
+        verticalAlignment = Alignment.CenterVertically,
+        leadingContent = { SettingsIcon(painter = painterResource(iconRes)) },
+        trailingContent = {
+            Icon(painter = painterResource(R.drawable.open_in_new_24px), contentDescription = null)
+        },
+        supportingContent = { Text(text = summary) },
+    ) {
+        Text(text = title)
+    }
+}
+
+/**
+ * 渠道行的摘要：App 的通知关着时写原因（渠道开着也收不到），否则写这个渠道开 / 关。
+ * A channel row's summary: the reason while the app's notifications are off (nothing arrives even with the channel
+ * on), otherwise whether this channel is on.
+ */
+@Composable
+private fun channelSummary(status: WishlistNotificationStatus, isChannelOn: Boolean): String {
+    if (!status.areNotificationsEnabled) {
+        return stringResource(R.string.settings_notifications_off_reason)
+    }
+    return onOffText(isOn = isChannelOn)
+}
+
+/**
+ * 「已开启」或「已关闭」。
+ * "On" or "Off".
+ */
+@Composable
+private fun onOffText(isOn: Boolean): String {
+    if (isOn) {
+        return stringResource(R.string.settings_notifications_on)
+    }
+    return stringResource(R.string.settings_notifications_off)
+}
+
+/**
  * 「检查更新」行右边的转圈，和图标一样大。
  * The spinner on the right of the "Check for updates" row, the size of an icon.
  */
@@ -296,20 +457,67 @@ private fun UpdateCheckProgress() {
     LoadingIndicator(modifier = Modifier.size(24.dp))
 }
 
+/**
+ * 预览：通知开着、降价渠道开、发售渠道关。
+ * Preview: notifications on, the price-drop channel on, the release channel off.
+ */
 @Preview
 @Composable
 private fun SettingsContentPreview() {
+    val notificationStatus = WishlistNotificationStatus(
+        areNotificationsEnabled = true,
+        isPriceDropChannelOn = true,
+        isReleaseChannelOn = false,
+    )
     SteaLTheme(darkTheme = true) {
         SettingsContent(
             region = AppRegion.Australia,
             language = null,
             appVersionName = "1.0.0",
             isCheckingForUpdates = false,
+            notificationStatus = notificationStatus,
             listState = rememberLazyListState(),
             contentPadding = PaddingValues(0.dp),
             onOpenRegionSettings = {},
             onOpenThemeSettings = {},
             onOpenLanguageSettings = {},
+            onOpenNotificationSettings = {},
+            onOpenPriceDropSettings = {},
+            onOpenReleaseSettings = {},
+            onOpenOnboarding = {},
+            onOpenAbout = {},
+            onCheckForUpdates = {},
+        )
+    }
+}
+
+/**
+ * 预览：通知没开，两个渠道行禁用、写原因。
+ * Preview: notifications off, with both channel rows disabled and showing the reason.
+ */
+@Preview
+@Composable
+private fun SettingsContentNotificationsOffPreview() {
+    val notificationStatus = WishlistNotificationStatus(
+        areNotificationsEnabled = false,
+        isPriceDropChannelOn = true,
+        isReleaseChannelOn = true,
+    )
+    SteaLTheme(darkTheme = true) {
+        SettingsContent(
+            region = AppRegion.Australia,
+            language = null,
+            appVersionName = "1.0.0",
+            isCheckingForUpdates = false,
+            notificationStatus = notificationStatus,
+            listState = rememberLazyListState(),
+            contentPadding = PaddingValues(0.dp),
+            onOpenRegionSettings = {},
+            onOpenThemeSettings = {},
+            onOpenLanguageSettings = {},
+            onOpenNotificationSettings = {},
+            onOpenPriceDropSettings = {},
+            onOpenReleaseSettings = {},
             onOpenOnboarding = {},
             onOpenAbout = {},
             onCheckForUpdates = {},

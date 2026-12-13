@@ -3,10 +3,13 @@ package io.github.johnwes7.steal.platform
 import android.Manifest
 import android.app.Activity
 import android.app.PendingIntent
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.activity.result.ActivityResultLauncher
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationChannelCompat
@@ -15,6 +18,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import io.github.johnwes7.steal.MainActivity
 import io.github.johnwes7.steal.R
+import io.github.johnwes7.steal.shared.config.AppLog
 import io.github.johnwes7.steal.shared.models.app.WishlistAlert
 import io.github.johnwes7.steal.shared.services.WishlistAlertNotifier
 import io.github.johnwes7.steal.views.components.shared.currencyText
@@ -87,13 +91,136 @@ fun isWishlistAlertEnabled(context: Context, channelID: String): Boolean {
         return true
     }
 
-    // 3. 渠道：没建过的发不出去；用户关掉的重要程度是 NONE
-    // 3. The channel: one that doesn't exist can't show anything; one the user turned off has importance NONE
+    // 3. 再看这个渠道
+    // 3. Then this channel
+    return isChannelOn(notificationManager = notificationManager, channelID = channelID)
+}
+
+/**
+ * 设置页「通知」分组要显示的系统状态：App 的通知和两个渠道各自开没开。
+ * The system state the Notifications group in Settings shows: whether the app's notifications and each of the two
+ * channels are on.
+ *
+ * 两层分开记：App 的通知关着时渠道照样可能是开的，设置页据此禁用渠道那两行、写明原因。
+ * The two levels are kept apart: a channel can still be on while the app's notifications are off, which Settings
+ * uses to disable the two channel rows and say why.
+ */
+data class WishlistNotificationStatus(
+    /**
+     * App 的通知开没开：13+ 包括通知权限，以及系统设置里这个 App 的总开关。
+     * Whether the app's notifications are on: on 13+ this includes the permission, plus the app's master switch in
+     * system settings.
+     */
+    val areNotificationsEnabled: Boolean,
+    /**
+     * 降价提醒渠道开没开；Android 7.x 没有渠道，是 `null`。
+     * Whether the price-drop channel is on; `null` on Android 7.x, which has no channels.
+     */
+    val isPriceDropChannelOn: Boolean?,
+    /**
+     * 发售提醒渠道开没开；Android 7.x 没有渠道，是 `null`。
+     * Whether the release channel is on; `null` on Android 7.x, which has no channels.
+     */
+    val isReleaseChannelOn: Boolean?,
+)
+
+/**
+ * 现读系统，得到设置页要显示的 [WishlistNotificationStatus]。
+ * Reads the system now for the [WishlistNotificationStatus] that Settings shows.
+ *
+ * 用户随时可能在系统设置里改，所以设置页每次回到前台都重读。
+ * The user can change these in system settings at any time, so Settings reads again each time it comes back.
+ */
+fun readWishlistNotificationStatus(context: Context): WishlistNotificationStatus {
+    // 1. App 的通知
+    // 1. The app's notifications
+    val notificationManager = NotificationManagerCompat.from(context)
+    val areNotificationsEnabled = notificationManager.areNotificationsEnabled()
+
+    // 2. 7.x 没有渠道
+    // 2. Android 7.x has no channels
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+        return WishlistNotificationStatus(
+            areNotificationsEnabled = areNotificationsEnabled,
+            isPriceDropChannelOn = null,
+            isReleaseChannelOn = null,
+        )
+    }
+
+    // 3. 两个渠道各自的开关
+    // 3. Each channel's own switch
+    val isPriceDropChannelOn = isChannelOn(notificationManager = notificationManager, channelID = PRICE_DROP_CHANNEL_ID)
+    val isReleaseChannelOn = isChannelOn(notificationManager = notificationManager, channelID = RELEASE_CHANNEL_ID)
+    return WishlistNotificationStatus(
+        areNotificationsEnabled = areNotificationsEnabled,
+        isPriceDropChannelOn = isPriceDropChannelOn,
+        isReleaseChannelOn = isReleaseChannelOn,
+    )
+}
+
+/**
+ * 渠道本身开没开（不看 App 的总开关）：没建过的算关；用户关掉的重要程度是 NONE。只在 8.0+ 调。
+ * Whether the channel itself is on, ignoring the app's master switch: one never created counts as off, and one the
+ * user turned off has importance NONE. Only call on 8.0+.
+ */
+private fun isChannelOn(notificationManager: NotificationManagerCompat, channelID: String): Boolean {
     val channel = notificationManager.getNotificationChannelCompat(channelID)
     if (channel == null) {
         return false
     }
     return channel.importance != NotificationManagerCompat.IMPORTANCE_NONE
+}
+
+// MARK: - 打开系统设置 / Opening system settings
+
+/**
+ * 打开系统设置里本 App 的通知页；Android 7.x 没有这一页，打开 App 详情页。
+ * Opens this app's notification page in system settings; Android 7.x has no such page, so it opens the app's details
+ * page.
+ *
+ * 13+ 那一页的总开关就是通知权限：没问过、拒绝过的用户都在这里打开。手机上没有这个页面时只记日志。
+ * On 13+ that page's master switch is the notification permission, so users never asked or who denied it turn it on
+ * here. If the phone has no such page, this only logs.
+ */
+fun openAppNotificationSettings(context: Context) {
+    val packageName = context.packageName
+    val intent: Intent
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        intent.putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+    } else {
+        val packageUri = Uri.fromParts("package", packageName, null)
+        intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)
+    }
+    startSettingsActivity(context = context, intent = intent)
+}
+
+/**
+ * 打开系统设置里 [channelID] 这个通知渠道的页面；Android 7.x 没有渠道，什么也不做。
+ * Opens the page for the [channelID] notification channel in system settings; does nothing on Android 7.x, which has
+ * no channels.
+ */
+fun openNotificationChannelSettings(context: Context, channelID: String) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+        return
+    }
+    val intent = Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+    intent.putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+    intent.putExtra(Settings.EXTRA_CHANNEL_ID, channelID)
+    startSettingsActivity(context = context, intent = intent)
+}
+
+/**
+ * 打开系统设置的某一页；改过系统的手机可能没有这一页（`ActivityNotFoundException`），这时只记日志。
+ * Opens a system settings page; a modified system may lack it (`ActivityNotFoundException`), in which case this only
+ * logs.
+ */
+private fun startSettingsActivity(context: Context, intent: Intent) {
+    try {
+        context.startActivity(intent)
+    } catch (error: ActivityNotFoundException) {
+        AppLog.settings.e(error) { "打不开系统设置 / Can't open system settings: ${intent.action}" }
+    }
 }
 
 // MARK: - 通知权限 / Notification permission

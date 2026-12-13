@@ -160,6 +160,11 @@
     <!-- 设置 / Settings -->
     <string name="settings_section_preferences">偏好设置</string>
     <string name="settings_section_about">关于</string>
+    <string name="settings_section_notifications">通知</string>
+    <string name="settings_allow_notifications">允许通知</string>
+    <string name="settings_notifications_on">已开启</string>
+    <string name="settings_notifications_off">已关闭</string>
+    <string name="settings_notifications_off_reason">请先允许通知</string>
     <string name="settings_onboarding_summary">看看 steaL 能做什么</string>
     <string name="settings_theme_and_color">主题与色彩</string>
     <string name="settings_theme_and_color_summary">外观、调色板、毛玻璃</string>
