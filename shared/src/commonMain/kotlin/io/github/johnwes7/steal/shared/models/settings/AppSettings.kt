@@ -46,12 +46,23 @@ data class AppSettings(
      * It only affects the automatic check at launch; the manual check in Settings still offers this version.
      */
     val skippedUpdateVersion: String?,
+    /**
+     * 是否已经弹过系统的通知权限框；弹过就不再在收藏时弹。
+     * Whether the system notification permission dialog has been shown; once it has, adding to the wishlist no
+     * longer shows it.
+     *
+     * 只记「问过」，不记权限现在开没开（那个每次读系统）；没问过和被拒绝在系统那边分不出来，靠它区分。
+     * It records only that the question was asked, not whether the permission is on now (that is read from the
+     * system each time); the system can't tell "never asked" from "denied", so this flag does.
+     */
+    val hasRequestedNotificationPermission: Boolean,
 ) {
     companion object {
         /**
-         * 默认设置：深色、不用动态配色、Theme Builder 配色、毛玻璃开、地区澳大利亚、没看过欢迎页、没忽略过版本。
+         * 默认设置：深色、不用动态配色、Theme Builder 配色、毛玻璃开、地区澳大利亚、没看过欢迎页、没忽略过版本、
+         * 没请求过通知权限。
          * The default settings: dark, no dynamic color, the Theme Builder palette, frosted bars on, the Australia
-         * region, the welcome screen not yet seen, and no skipped version.
+         * region, the welcome screen not yet seen, no skipped version, and notification permission never requested.
          */
         val DEFAULT: AppSettings = AppSettings(
             theme = AppTheme.Dark,
@@ -61,6 +72,7 @@ data class AppSettings(
             region = AppRegion.Australia,
             hasCompletedOnboarding = false,
             skippedUpdateVersion = null,
+            hasRequestedNotificationPermission = false,
         )
     }
 }

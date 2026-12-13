@@ -149,6 +149,16 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { preferences -> preferences[SettingsKeys.SKIPPED_UPDATE_VERSION] = versionName }
     }
 
+    /**
+     * 记下系统的通知权限框已经弹过。
+     * Records that the system notification permission dialog has been shown.
+     */
+    suspend fun setHasRequestedNotificationPermission(hasRequested: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[SettingsKeys.HAS_REQUESTED_NOTIFICATION_PERMISSION] = hasRequested
+        }
+    }
+
     // MARK: - 读取 / Reading
 
     /**
@@ -191,8 +201,13 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         // 4. Skipped version: null when never saved
         val skippedUpdateVersion = preferences[SettingsKeys.SKIPPED_UPDATE_VERSION]
 
-        // 5. 合起来
-        // 5. Put them together
+        // 5. 通知权限标记
+        // 5. Notification permission flag
+        val storedPermissionRequest = preferences[SettingsKeys.HAS_REQUESTED_NOTIFICATION_PERMISSION]
+        val hasRequestedNotificationPermission = storedPermissionRequest ?: defaults.hasRequestedNotificationPermission
+
+        // 6. 合起来
+        // 6. Put them together
         return AppSettings(
             theme = theme,
             useDynamicColor = useDynamicColor,
@@ -201,6 +216,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             region = region,
             hasCompletedOnboarding = hasCompletedOnboarding,
             skippedUpdateVersion = skippedUpdateVersion,
+            hasRequestedNotificationPermission = hasRequestedNotificationPermission,
         )
     }
 }
@@ -223,4 +239,5 @@ private object SettingsKeys {
     val BAR_BLUR_NOISE_PERCENT = intPreferencesKey("bar_blur_noise_percent")
     val HAS_COMPLETED_ONBOARDING = booleanPreferencesKey("has_completed_onboarding")
     val SKIPPED_UPDATE_VERSION = stringPreferencesKey("skipped_update_version")
+    val HAS_REQUESTED_NOTIFICATION_PERMISSION = booleanPreferencesKey("has_requested_notification_permission")
 }
