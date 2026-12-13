@@ -1,0 +1,79 @@
+package io.github.johnwes7.steal.platform
+
+import android.content.Context
+import androidx.work.CoroutineWorker
+import androidx.work.WorkerParameters
+import io.github.johnwes7.steal.R
+import io.github.johnwes7.steal.SteaLApplication
+
+/**
+ * 愿望单降价 / 发售提醒的后台定时检查：由 WorkManager 到点叫醒，调 shared 的检查并传入 Android 的发通知方式。
+ * The background periodic check for wishlist price-drop and release alerts: WorkManager wakes it on schedule, and
+ * it runs the shared check with Android's way of posting notifications.
+ *
+ * 整个流程：
+ * ```
+ * WorkManager 到点叫醒
+ *   └► WishlistAlertWorker（这个类）
+ *        ├─ 读权限、两个渠道开没开 → 决定 checksPriceDrops / checksReleases
+ *        ├─ 建一个 WishlistNotifier(context)   ← Android 版的「发通知」
+ *        └─ appContainer.wishlistAlertChecker.run(…, notifier = 它)
+ *               └► checker（shared）：读愿望单 → 查价 / 查发售 → 判断
+ *                     └─ 要提醒时调 notifier.notify(alert)
+ *                           └► WishlistNotifier：NotificationManager 发出 Android 通知
+ *                     └─ 再回写已知最低价 / 发售状态
+ * ```
+ * The whole flow:
+ * ```
+ * WorkManager wakes it on schedule
+ *   └► WishlistAlertWorker (this class)
+ *        ├─ read the permission and both channels → decide checksPriceDrops / checksReleases
+ *        ├─ build a WishlistNotifier(context)   ← Android's way of posting notifications
+ *        └─ appContainer.wishlistAlertChecker.run(…, notifier = it)
+ *               └► checker (shared): read the wishlist → fetch prices / releases → decide
+ *                     └─ calls notifier.notify(alert) when an alert is due
+ *                           └► WishlistNotifier: NotificationManager posts the Android notification
+ *                     └─ then writes back the known low / release status
+ * ```
+ *
+ * 由 WorkManager 按类名建（默认工厂，要 public、构造参数固定），`SteaLApplication` 排周期任务。类名和包名存在
+ * WorkManager 的数据库里，改了已排好的任务会找不到这个类，不要改。
+ * WorkManager creates it by class name (the default factory, so it must be public with this exact constructor), and
+ * `SteaLApplication` schedules the periodic work. The class and package names are stored in WorkManager's database,
+ * so renaming either breaks work that is already scheduled.
+ */
+class WishlistAlertWorker(
+    appContext: Context,
+    params: WorkerParameters,
+) : CoroutineWorker(appContext, params) {
+
+    override suspend fun doWork(): Result {
+        val application = applicationContext as SteaLApplication
+
+        // 1. 看用户还收哪种提醒：权限 / 总开关 + 渠道；都不收就不发请求
+        // 1. See which alerts the user still wants: permission / master switch + channel; send no request for none
+        val checksPriceDrops = isWishlistAlertEnabled(context = applicationContext, channelID = PRICE_DROP_CHANNEL_ID)
+        val checksReleases = isWishlistAlertEnabled(context = applicationContext, channelID = RELEASE_CHANNEL_ID)
+        if (!checksPriceDrops && !checksReleases) {
+            return Result.success()
+        }
+
+        // 2. 换成 App 语言：通知文案、价格格式和 Steam 的语言都按界面实际显示的那份翻译
+        // 2. Switch to the app's language: notification text, price format and Steam's language all follow the
+        //    translation the UI actually shows
+        val localizedContext = application.localeController.wrapBaseContext(base = applicationContext)
+        val steamLanguage = localizedContext.getString(R.string.steam_api_language)
+        val notifier = WishlistNotifier(context = localizedContext)
+
+        // 3. 跑检查：失败都在 checker 里记日志、跳过，下一个周期再查，所以这里总是成功、不重试
+        // 3. Run the check: failures are logged and skipped inside the checker and the next period tries again, so
+        //    this always succeeds without retrying
+        application.appContainer.wishlistAlertChecker.run(
+            checksPriceDrops = checksPriceDrops,
+            checksReleases = checksReleases,
+            steamLanguage = steamLanguage,
+            notifier = notifier,
+        )
+        return Result.success()
+    }
+}
