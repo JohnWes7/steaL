@@ -1,5 +1,8 @@
 package io.github.johnwes7.steal.views
 
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,6 +42,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.johnwes7.steal.LocalAppContainer
 import io.github.johnwes7.steal.R
 import io.github.johnwes7.steal.navigation.GameDetailRoute
+import io.github.johnwes7.steal.platform.requestNotificationPermissionIfNeeded
 import io.github.johnwes7.steal.previews.previewAppDetails
 import io.github.johnwes7.steal.previews.previewGameInfo
 import io.github.johnwes7.steal.previews.previewPriceGame
@@ -120,8 +124,15 @@ fun GameDetailView(
         viewModel.loadIfNeeded(steamLanguage = steamLanguage)
     }
 
-    // 3. 状态和操作交给内容函数显示；离开 App 的网址在这一层打开
-    // 3. Hand the state and actions to the content function; URLs that leave the app are opened at this level
+    // 3. 第一次加入愿望单时请求通知权限：降价、发售提醒要它
+    // 3. Ask for the notification permission on the first wishlist add: price-drop and release alerts need it
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { _ -> }
+    val activity = LocalActivity.current
+
+    // 4. 状态和操作交给内容函数显示；离开 App 的网址在这一层打开
+    // 4. Hand the state and actions to the content function; URLs that leave the app are opened at this level
     val uriHandler = LocalUriHandler.current
     GameDetailContent(
         appID = appID,
@@ -131,7 +142,18 @@ fun GameDetailView(
         infoState = itadInfoState,
         isSaved = isSaved,
         onBack = onBack,
-        onToggleWishlist = { viewModel.toggleWishlist() },
+        onToggleWishlist = {
+            // 心形只在读到愿望单后显示，false 就是这次要加入；移出时不问
+            // The heart only shows once the wishlist is read, so false means this tap adds; removing doesn't ask
+            val isAdding = isSaved == false
+            viewModel.toggleWishlist()
+            if (isAdding) {
+                requestNotificationPermissionIfNeeded(
+                    activity = activity,
+                    launcher = notificationPermissionLauncher,
+                )
+            }
+        },
         onRetry = { viewModel.retry() },
         onRetryPrices = { viewModel.retryPrices() },
         onRetryInfo = { viewModel.retryInfo() },

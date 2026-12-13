@@ -1,11 +1,14 @@
 package io.github.johnwes7.steal.platform
 
 import android.Manifest
+import android.app.Activity
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.activity.result.ActivityResultLauncher
+import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -91,6 +94,53 @@ fun isWishlistAlertEnabled(context: Context, channelID: String): Boolean {
         return false
     }
     return channel.importance != NotificationManagerCompat.IMPORTANCE_NONE
+}
+
+// MARK: - 通知权限 / Notification permission
+
+/**
+ * 该问就弹系统的通知权限框：Android 13+、还没有权限、也没被拒绝过才弹，所以只会问一次。
+ * Shows the system notification permission dialog if the user should be asked: only on Android 13+, without the
+ * permission, and when it hasn't been denied before, so the user is asked once.
+ *
+ * 页面自己用 `rememberLauncherForActivityResult(RequestPermission())` 登记 [launcher]（结果不用处理），
+ * [activity] 取 `LocalActivity.current`，预览里是 `null`、什么也不做。拒绝过一次后不再弹，用户要开就去设置页跳到系统设置；
+ * 弹框时划掉没选的，下次还会弹。
+ * The screen registers [launcher] itself with `rememberLauncherForActivityResult(RequestPermission())` (its result
+ * needs no handling) and passes `LocalActivity.current` as [activity], which is `null` in previews, where nothing
+ * happens. Once denied it isn't shown again, and the user turns notifications on from Settings, which opens the
+ * system settings; a dialog dismissed without a choice shows again next time.
+ */
+fun requestNotificationPermissionIfNeeded(activity: Activity?, launcher: ActivityResultLauncher<String>) {
+    // 1. 13 以下通知不用申请；预览里没有 Activity
+    // 1. No runtime permission before 13; no activity in previews
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        return
+    }
+    if (activity == null) {
+        return
+    }
+
+    // 2. 已经有权限就不问
+    // 2. Don't ask when it is already granted
+    val permission = ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS)
+    if (permission == PackageManager.PERMISSION_GRANTED) {
+        return
+    }
+
+    // 3. 拒绝过一次（rationale 是 true）就不再问；没问过是 false
+    // 3. Don't ask again after one denial (the rationale is true); it is false when never asked
+    val wasDenied = ActivityCompat.shouldShowRequestPermissionRationale(
+        activity,
+        Manifest.permission.POST_NOTIFICATIONS,
+    )
+    if (wasDenied) {
+        return
+    }
+
+    // 4. 弹框：永久拒绝时系统不弹、直接返回，用户看不到
+    // 4. Show the dialog: when permanently denied the system returns at once without showing anything
+    launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
 }
 
 // MARK: - 发通知 / Posting notifications

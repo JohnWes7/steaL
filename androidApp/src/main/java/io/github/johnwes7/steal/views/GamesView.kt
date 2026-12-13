@@ -1,5 +1,8 @@
 package io.github.johnwes7.steal.views
 
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -48,6 +51,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.johnwes7.steal.LocalAppContainer
 import io.github.johnwes7.steal.R
 import io.github.johnwes7.steal.navigation.GameDetailRoute
+import io.github.johnwes7.steal.platform.requestNotificationPermissionIfNeeded
 import io.github.johnwes7.steal.previews.previewDealItems
 import io.github.johnwes7.steal.previews.previewGiveaways
 import io.github.johnwes7.steal.shared.config.AppLog
@@ -102,8 +106,15 @@ fun GamesView(
     val scope = rememberCoroutineScope()
     val resources = LocalResources.current
 
-    // 5. 状态和操作交给内容函数显示
-    // 5. Hand the state and actions to the content function
+    // 5. 第一次加入愿望单时请求通知权限：降价提醒要它
+    // 5. Ask for the notification permission on the first wishlist add: price-drop alerts need it
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { _ -> }
+    val activity = LocalActivity.current
+
+    // 6. 状态和操作交给内容函数显示
+    // 6. Hand the state and actions to the content function
     GamesContent(
         dealState = dealState,
         giveawaysState = giveawaysState,
@@ -122,7 +133,19 @@ fun GamesView(
                 onRetryAppIDs = { viewModel.retryAppIDs() },
             )
         },
-        onToggleWishlist = { item -> viewModel.toggleWishlist(item = item) },
+        onToggleWishlist = { item ->
+            // 是加入（不是移出）才问；appID 还没查到时 ViewModel 不做事，也不问
+            // Ask only when adding, not removing; with no appID yet the view model does nothing, so don't ask
+            val appID = item.steamAppID
+            val isAdding = appID != null && appID !in savedAppIDs
+            viewModel.toggleWishlist(item = item)
+            if (isAdding) {
+                requestNotificationPermissionIfNeeded(
+                    activity = activity,
+                    launcher = notificationPermissionLauncher,
+                )
+            }
+        },
         onOpenGiveaway = { giveaway -> openClaimPage(uriHandler = uriHandler, url = giveaway.url) },
         onRetryDeals = { viewModel.retryDeals() },
         onRetryGiveaways = { viewModel.retryGiveaways() },
