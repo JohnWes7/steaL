@@ -5,6 +5,8 @@ import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.staticCompositionLocalOf
 import io.github.johnwes7.steal.config.Config
 import io.github.johnwes7.steal.platform.AppLocaleController
+import io.github.johnwes7.steal.platform.createWishlistNotificationChannels
+import io.github.johnwes7.steal.platform.scheduleWishlistAlertWork
 import io.github.johnwes7.steal.shared.di.AppContainer
 import io.github.johnwes7.steal.shared.services.createSettingsDataStore
 import io.github.johnwes7.steal.shared.services.database.createAppDatabase
@@ -49,6 +51,13 @@ class SteaLApplication : Application() {
             settingsDataStore = createSettingsDataStore(context = this),
             appDatabase = createAppDatabase(context = this),
         )
+
+        // 愿望单提醒：渠道名按 App 语言写（12 及以下要包一层），再排周期检查；两者重复调用都安全
+        // Wishlist alerts: channel names follow the app language (wrapped on 12 and earlier), then schedule the
+        // periodic check; both are safe to call again
+        val localizedContext = localeController.wrapBaseContext(base = this)
+        createWishlistNotificationChannels(context = localizedContext)
+        scheduleWishlistAlertWork(context = this)
     }
 }
 

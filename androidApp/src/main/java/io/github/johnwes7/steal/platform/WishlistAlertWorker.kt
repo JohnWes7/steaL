@@ -1,10 +1,49 @@
 package io.github.johnwes7.steal.platform
 
 import android.content.Context
+import androidx.work.Constraints
 import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import io.github.johnwes7.steal.R
 import io.github.johnwes7.steal.SteaLApplication
+import java.util.concurrent.TimeUnit
+
+/**
+ * 周期任务的唯一名字：存在 WorkManager 的数据库里，改了会多排一份任务、旧的还在跑。
+ * The periodic work's unique name: stored in WorkManager's database, so renaming it schedules a second copy while
+ * the old one keeps running.
+ */
+private const val WISHLIST_ALERT_WORK_NAME = "wishlist_alert_check"
+
+/**
+ * 多久查一次（D2）。
+ * How often to check (D2).
+ */
+private const val CHECK_INTERVAL_HOURS = 12L
+
+/**
+ * 排好愿望单提醒的周期检查：每 12 小时一次，有网才跑。
+ * Schedules the periodic wishlist alert check: every 12 hours, only with a network connection.
+ *
+ * 每次启动都调：已经排好的任务按新设定更新（`UPDATE`），下次运行时间不重算；还没有就新排一个。
+ * Called on every launch: work that is already scheduled is updated to the new settings (`UPDATE`) without
+ * resetting its next run; otherwise new work is scheduled.
+ */
+fun scheduleWishlistAlertWork(context: Context) {
+    val constraints = Constraints.Builder()
+        .setRequiredNetworkType(NetworkType.CONNECTED)
+        .build()
+    val request = PeriodicWorkRequestBuilder<WishlistAlertWorker>(CHECK_INTERVAL_HOURS, TimeUnit.HOURS)
+        .setConstraints(constraints)
+        .build()
+
+    val workManager = WorkManager.getInstance(context)
+    workManager.enqueueUniquePeriodicWork(WISHLIST_ALERT_WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
+}
 
 /**
  * 愿望单降价 / 发售提醒的后台定时检查：由 WorkManager 到点叫醒，调 shared 的检查并传入 Android 的发通知方式。
