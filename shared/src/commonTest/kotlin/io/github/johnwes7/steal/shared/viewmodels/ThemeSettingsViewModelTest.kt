@@ -89,7 +89,6 @@ class ThemeSettingsViewModelTest {
             region = AppSettings.DEFAULT.region,
             hasCompletedOnboarding = AppSettings.DEFAULT.hasCompletedOnboarding,
             skippedUpdateVersion = AppSettings.DEFAULT.skippedUpdateVersion,
-            hasRequestedNotificationPermission = AppSettings.DEFAULT.hasRequestedNotificationPermission,
         )
         assertEquals(expected, viewModel.settings.value)
         assertEquals(expected, repository.settings.first())

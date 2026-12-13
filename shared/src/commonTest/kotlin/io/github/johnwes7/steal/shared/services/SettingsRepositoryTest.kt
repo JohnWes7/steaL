@@ -58,7 +58,6 @@ class SettingsRepositoryTest {
         repository.setRegion(AppRegion.Japan)
         repository.setHasCompletedOnboarding(true)
         repository.setSkippedUpdateVersion("1.2.0")
-        repository.setHasRequestedNotificationPermission(true)
         val settings = repository.settings.first()
 
         val expected = AppSettings(
@@ -69,7 +68,6 @@ class SettingsRepositoryTest {
             region = AppRegion.Japan,
             hasCompletedOnboarding = true,
             skippedUpdateVersion = "1.2.0",
-            hasRequestedNotificationPermission = true,
         )
         assertEquals(expected, settings)
     }
@@ -113,25 +111,6 @@ class SettingsRepositoryTest {
 
         assertEquals(false, olderSettings.hasCompletedOnboarding)
         assertEquals(true, seenSettings.hasCompletedOnboarding)
-    }
-
-    /**
-     * 通知权限标记存在 `has_requested_notification_permission` 这个 key 下；老用户的文件里没有它，读出来是没请求过。
-     * The notification permission flag lives under the `has_requested_notification_permission` key; existing users'
-     * files lack it, which reads as never requested.
-     */
-    @Test
-    fun notificationPermissionFlagUsesItsKey() = runTest {
-        val withoutFlag = preferencesOf(stringPreferencesKey("theme") to "Light")
-        val olderRepository = SettingsRepository(dataStore = InMemoryPreferencesDataStore(initial = withoutFlag))
-        val withFlag = preferencesOf(booleanPreferencesKey("has_requested_notification_permission") to true)
-        val askedRepository = SettingsRepository(dataStore = InMemoryPreferencesDataStore(initial = withFlag))
-
-        val olderSettings = olderRepository.settings.first()
-        val askedSettings = askedRepository.settings.first()
-
-        assertEquals(false, olderSettings.hasRequestedNotificationPermission)
-        assertEquals(true, askedSettings.hasRequestedNotificationPermission)
     }
 
     /**
