@@ -128,6 +128,17 @@
     <!-- 价格 / Prices -->
     <string name="price_free">免费</string>
 
+    <!-- 愿望单提醒的通知渠道 / Notification channels for wishlist alerts -->
+    <string name="notification_channel_price_drop">降价提醒</string>
+    <string name="notification_channel_price_drop_description">愿望单里的游戏打折或降得更多时提醒</string>
+    <string name="notification_channel_release">发售提醒</string>
+    <string name="notification_channel_release_description">愿望单里未发售的游戏发售时提醒</string>
+    <!-- 愿望单提醒的通知 / Wishlist alert notifications -->
+    <string name="notification_price_drop_title">降价了</string>
+    <string name="notification_price_drop_text">%1$s 现价 %2$s（-%3$d%%）</string>
+    <string name="notification_release_title">已发售</string>
+    <string name="notification_release_text">%1$s 现已发售</string>
+
     <!-- 通用操作 / Common actions -->
     <string name="action_back">返回</string>
     <string name="action_close">关闭</string>

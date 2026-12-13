@@ -20,14 +20,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import io.github.johnwes7.steal.R
 import io.github.johnwes7.steal.shared.models.itad.ItadPrice
 import io.github.johnwes7.steal.views.theme.SteaLTheme
+import java.util.Locale
 
 /**
- * 把 [price] 按系统语言格式化成带货币的文字，金额为 0 时是「Free」。
- * Formats [price] with its currency for the system locale; "Free" when the amount is zero.
- *
- * 小数位跟着货币走（日元、韩元没有小数），符号跟着语言走（英文澳区是 `A$`，澳洲英语是 `$`）。
- * Fraction digits follow the currency (none for yen or won) and the symbol follows the locale (`A$` in US English,
- * `$` in Australian English).
+ * 把 [price] 按当前界面语言格式化成带货币的文字，金额为 0 时是「Free」。
+ * Formats [price] with its currency for the current UI locale; "Free" when the amount is zero.
  */
 @Composable
 fun formattedPrice(price: ItadPrice): String {
@@ -35,21 +32,31 @@ fun formattedPrice(price: ItadPrice): String {
         return stringResource(R.string.price_free)
     }
 
-    // 1. 取当前语言：语言设置变了会跟着重组
-    // 1. Read the current locale: a language change recomposes
+    // 取当前语言：语言设置变了会跟着重组；同一个价格和语言只格式化一次
+    // Read the current locale: a language change recomposes; each price and locale is formatted once
     val locale = LocalConfiguration.current.locales[0]
-
-    // 2. 每种语言 + 货币建一次格式器：setCurrency 会改它自己，不能跨货币共用
-    // 2. Build one formatter per locale and currency: setCurrency mutates it, so it can't be shared across currencies
-    val formatter = remember(locale, price.currency) {
-        val numberFormat = NumberFormat.getCurrencyInstance(locale)
-        numberFormat.currency = Currency.getInstance(price.currency)
-        numberFormat
+    val text = remember(locale, price) {
+        currencyText(price = price, locale = locale)
     }
+    return text
+}
 
-    // 3. 格式化
-    // 3. Format
-    return formatter.format(price.amount)
+/**
+ * 把 [price] 的金额按 [locale] 格式化成带货币的文字，不管金额是不是 0；不在 Compose 里（如发通知）用它。
+ * Formats [price]'s amount with its currency for [locale], zero included; for use outside Compose (such as
+ * notifications).
+ *
+ * 小数位跟着货币走（日元、韩元没有小数），符号跟着语言走（英文澳区是 `A$`，澳洲英语是 `$`）。
+ * Fraction digits follow the currency (none for yen or won) and the symbol follows the locale (`A$` in US English,
+ * `$` in Australian English).
+ */
+fun currencyText(price: ItadPrice, locale: Locale): String {
+    // setCurrency 会改格式器自己，所以每次建一个新的，不跨货币共用
+    // setCurrency mutates the formatter, so build a fresh one each time rather than share it across currencies
+    val formatter = NumberFormat.getCurrencyInstance(locale)
+    formatter.currency = Currency.getInstance(price.currency)
+    val text = formatter.format(price.amount)
+    return text
 }
 
 /**

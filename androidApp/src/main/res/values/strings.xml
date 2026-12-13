@@ -159,6 +159,17 @@
     <!-- 价格 / Prices -->
     <string name="price_free">Free</string>
 
+    <!-- 愿望单提醒的通知渠道：名字和说明显示在系统的通知设置里 / Notification channels for wishlist alerts: the name and description show in the system's notification settings -->
+    <string name="notification_channel_price_drop">Price drops</string>
+    <string name="notification_channel_price_drop_description">When a game on your wishlist goes on sale or drops further</string>
+    <string name="notification_channel_release">Game releases</string>
+    <string name="notification_channel_release_description">When an upcoming game on your wishlist comes out</string>
+    <!-- 愿望单提醒的通知：%1$s 是游戏名，%2$s 是现价，%3$d 是折扣百分比 / Wishlist alert notifications: %1$s is the game's title, %2$s the current price, %3$d the discount percentage -->
+    <string name="notification_price_drop_title">Price drop</string>
+    <string name="notification_price_drop_text">%1$s is now %2$s (-%3$d%%)</string>
+    <string name="notification_release_title">Now available</string>
+    <string name="notification_release_text">%1$s is out now</string>
+
     <!-- 通用操作 / Common actions -->
     <string name="action_back">Back</string>
     <string name="action_close">Close</string>
