@@ -52,9 +52,9 @@ class SteaLApplication : Application() {
             appDatabase = createAppDatabase(context = this),
         )
 
-        // 愿望单提醒：渠道名按 App 语言写（12 及以下要包一层），再排周期检查；两者重复调用都安全
-        // Wishlist alerts: channel names follow the app language (wrapped on 12 and earlier), then schedule the
-        // periodic check; both are safe to call again
+        // 愿望单提醒：换成 App 语言包一次、下面都用它（渠道名按它写），再排周期检查；两者重复调用都安全
+        // Wishlist alerts: wrap once in the app's language and use it below (channel names follow it), then schedule
+        // the periodic check; both are safe to call again
         val localizedContext = localeController.wrapBaseContext(base = this)
         createWishlistNotificationChannels(context = localizedContext)
         scheduleWishlistAlertWork(context = this)

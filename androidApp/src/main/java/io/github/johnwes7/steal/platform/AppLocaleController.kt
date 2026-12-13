@@ -143,10 +143,13 @@ class AppLocaleController(context: Context) {
      * Returns [base] switched to the app's language; returns it unchanged on Android 13 and later or when following
      * the system.
      *
-     * 在 Activity 的 `attachBaseContext` 里调用。也会改进程的默认 `Locale`，让 `Locale.getDefault()` 和 13 以上一样
-     * 跟着 App 的语言。
-     * Call it from an Activity's `attachBaseContext`. It also changes the process's default `Locale`, so
-     * `Locale.getDefault()` follows the app's language as it does on 13 and later.
+     * 要按 App 语言读资源的入口各在开头包一次、之后都用它：Activity 的 `attachBaseContext`、`Application.onCreate`、
+     * Worker 的 `doWork`。每次都读最新的设置，所以不能包一次存起来跨语言切换用。也会改进程的默认 `Locale`，让
+     * `Locale.getDefault()` 和 13 以上一样跟着 App 的语言。
+     * Each entry point that reads resources in the app's language wraps once at its start and uses the result from
+     * then on: an Activity's `attachBaseContext`, `Application.onCreate` and a worker's `doWork`. It reads the latest
+     * setting every time, so don't keep a wrapped context across language changes. It also changes the process's
+     * default `Locale`, so `Locale.getDefault()` follows the app's language as it does on 13 and later.
      */
     fun wrapBaseContext(base: Context): Context {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

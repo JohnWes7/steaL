@@ -87,25 +87,27 @@ class WishlistAlertWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
+        // 1. 换成 App 语言，下面都用它：通知文案、价格格式和 Steam 的语言都按界面实际显示的那份翻译
+        // 1. Switch to the app's language and use it below: notification text, price format and Steam's language
+        //    all follow the translation the UI actually shows
         val application = applicationContext as SteaLApplication
+        val localizedContext = application.localeController.wrapBaseContext(base = applicationContext)
 
-        // 1. 看用户还收哪种提醒：权限 / 总开关 + 渠道；都不收就不发请求
-        // 1. See which alerts the user still wants: permission / master switch + channel; send no request for none
-        val checksPriceDrops = isWishlistAlertEnabled(context = applicationContext, channelID = PRICE_DROP_CHANNEL_ID)
-        val checksReleases = isWishlistAlertEnabled(context = applicationContext, channelID = RELEASE_CHANNEL_ID)
+        // 2. 看用户还收哪种提醒：权限 / 总开关 + 渠道；都不收就不发请求
+        // 2. See which alerts the user still wants: permission / master switch + channel; send no request for none
+        val checksPriceDrops = isWishlistAlertEnabled(context = localizedContext, channelID = PRICE_DROP_CHANNEL_ID)
+        val checksReleases = isWishlistAlertEnabled(context = localizedContext, channelID = RELEASE_CHANNEL_ID)
         if (!checksPriceDrops && !checksReleases) {
             return Result.success()
         }
 
-        // 2. 换成 App 语言：通知文案、价格格式和 Steam 的语言都按界面实际显示的那份翻译
-        // 2. Switch to the app's language: notification text, price format and Steam's language all follow the
-        //    translation the UI actually shows
-        val localizedContext = application.localeController.wrapBaseContext(base = applicationContext)
+        // 3. 准备检查要用的语言和发通知方式
+        // 3. Prepare the language and the notifier for the check
         val steamLanguage = localizedContext.getString(R.string.steam_api_language)
         val notifier = WishlistNotifier(context = localizedContext)
 
-        // 3. 跑检查：失败都在 checker 里记日志、跳过，下一个周期再查，所以这里总是成功、不重试
-        // 3. Run the check: failures are logged and skipped inside the checker and the next period tries again, so
+        // 4. 跑检查：失败都在 checker 里记日志、跳过，下一个周期再查，所以这里总是成功、不重试
+        // 4. Run the check: failures are logged and skipped inside the checker and the next period tries again, so
         //    this always succeeds without retrying
         application.appContainer.wishlistAlertChecker.run(
             checksPriceDrops = checksPriceDrops,
