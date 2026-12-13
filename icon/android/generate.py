@@ -1,6 +1,6 @@
-"""生成 Android 图标：自适应图标的三层（background / foreground / monochrome）、Android 7.x 的位图。
-输出 icon/android/ 下的 SVG（看效果用）、androidApp 的 VectorDrawable（res/drawable/ic_launcher_*.xml）
-和 res/mipmap-*dpi/ic_launcher.png（用本机 Chrome 无界面模式渲染，要装 Google Chrome）。
+"""生成 Android 图标：自适应图标的三层（background / foreground / monochrome）、Android 7.x 的位图、通知小图标。
+输出 icon/android/ 下的 SVG（看效果用）、androidApp 的 VectorDrawable（res/drawable/ic_launcher_*.xml、
+ic_notification.xml）和 res/mipmap-*dpi/ic_launcher.png（用本机 Chrome 无界面模式渲染，要装 Google Chrome）。
 
 几何数据抄自 icon/layers/*.svg（1024 画布），加上 icon.json 里蒸汽上移的 25pt；
 输出画布是 108×108（单位 = dp），图形整体缩放到中间直径 60dp 的圆里（官方安全区是 66dp）。
@@ -33,6 +33,11 @@ CENTER_DP = CANVAS_DP / 2
 # 图形外接圆的半径。官方上限是 33（图形不超过中间 66×66dp）；
 # 用 30 是和 iOS 图标里图形占的比例一样（外接圆约占可见宽度的 82%）。
 SAFE_RADIUS_DP = 30
+
+# 通知小图标（状态栏和通知里的小图标）：24dp 画布，系统只看形状、自己上色，所以用单色层的白色剪影；
+# 图形外接圆的直径 20dp，即 Material 系统图标 24dp 里中间 20dp 的 live area。
+NOTIFICATION_CANVAS_DP = 24
+NOTIFICATION_RADIUS_DP = 10
 
 BACKGROUND_TOP = "#2A3F5A"
 BACKGROUND_BOTTOM = "#121C28"
@@ -147,16 +152,17 @@ def enclosing_circle():
 
 
 class Fit:
-    """1024 画布 → 108dp 画布：图形的最小外接圆对齐到中心、半径 = radius_dp。"""
+    """1024 画布 → canvas_dp 画布（默认 108dp）：图形的最小外接圆对齐到中心、半径 = radius_dp。"""
 
-    def __init__(self, radius_dp=SAFE_RADIUS_DP):
+    def __init__(self, radius_dp=SAFE_RADIUS_DP, canvas_dp=CANVAS_DP):
         center, radius = enclosing_circle()
         self.center = center
         self.scale = radius_dp / radius
+        self.center_dp = canvas_dp / 2
 
     def point(self, point):
-        x = (point[0] - self.center[0]) * self.scale + CENTER_DP
-        y = (point[1] - self.center[1]) * self.scale + CENTER_DP
+        x = (point[0] - self.center[0]) * self.scale + self.center_dp
+        y = (point[1] - self.center[1]) * self.scale + self.center_dp
         return (x, y)
 
     def length(self, value):
@@ -320,16 +326,16 @@ def svg_shape(shape):
     return "  <path " + " ".join(attributes) + "/>"
 
 
-def svg_document(body):
+def svg_document(body, canvas_dp=CANVAS_DP):
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {CANVAS_DP} {CANVAS_DP}" '
-        f'width="{CANVAS_DP}" height="{CANVAS_DP}">\n{body}</svg>\n'
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {canvas_dp} {canvas_dp}" '
+        f'width="{canvas_dp}" height="{canvas_dp}">\n{body}</svg>\n'
     )
 
 
-def svg_shapes(shapes):
+def svg_shapes(shapes, canvas_dp=CANVAS_DP):
     lines = [svg_shape(shape) for shape in shapes]
-    return svg_document("\n".join(lines) + "\n")
+    return svg_document("\n".join(lines) + "\n", canvas_dp)
 
 
 def svg_background():
@@ -370,24 +376,24 @@ def vector_shape(shape):
     return f"    <path\n        {joined} />"
 
 
-def vector_document(body, uses_aapt=False):
+def vector_document(body, uses_aapt=False, canvas_dp=CANVAS_DP):
     aapt = '\n    xmlns:aapt="http://schemas.android.com/aapt"' if uses_aapt else ""
     return (
         '<?xml version="1.0" encoding="utf-8"?>\n'
         f'{GENERATED_NOTE}\n'
         f'<vector xmlns:android="http://schemas.android.com/apk/res/android"{aapt}\n'
-        f'    android:width="{CANVAS_DP}dp"\n'
-        f'    android:height="{CANVAS_DP}dp"\n'
-        f'    android:viewportWidth="{CANVAS_DP}"\n'
-        f'    android:viewportHeight="{CANVAS_DP}">\n'
+        f'    android:width="{canvas_dp}dp"\n'
+        f'    android:height="{canvas_dp}dp"\n'
+        f'    android:viewportWidth="{canvas_dp}"\n'
+        f'    android:viewportHeight="{canvas_dp}">\n'
         f'{body}'
         '</vector>\n'
     )
 
 
-def vector_shapes(shapes):
+def vector_shapes(shapes, canvas_dp=CANVAS_DP):
     lines = [vector_shape(shape) for shape in shapes]
-    return vector_document("\n".join(lines) + "\n")
+    return vector_document("\n".join(lines) + "\n", canvas_dp=canvas_dp)
 
 
 def vector_background():
@@ -462,6 +468,19 @@ def legacy_outputs(foreground):
         print(f"wrote {output.relative_to(REPO_ROOT)}")
 
 
+# --- 通知小图标 ---
+
+def notification_outputs():
+    """单色层的剪影缩到 24dp 画布：SVG（看效果用）和 res/drawable/ic_notification.xml。"""
+    fit = Fit(radius_dp=NOTIFICATION_RADIUS_DP, canvas_dp=NOTIFICATION_CANVAS_DP)
+    shapes = monochrome_shapes(fit)
+    outputs = {
+        OUTPUT_DIR / "notification.svg": svg_shapes(shapes, canvas_dp=NOTIFICATION_CANVAS_DP),
+        DRAWABLE_DIR / "ic_notification.xml": vector_shapes(shapes, canvas_dp=NOTIFICATION_CANVAS_DP),
+    }
+    return outputs
+
+
 def main():
     fit = Fit()
     foreground = foreground_shapes(fit)
@@ -475,6 +494,7 @@ def main():
         DRAWABLE_DIR / "ic_launcher_monochrome.xml": vector_shapes(monochrome),
         OUTPUT_DIR / "legacy.svg": legacy_svg(foreground, 192),
     }
+    outputs.update(notification_outputs())
     for path, text in outputs.items():
         path.write_text(text)
         print(f"wrote {path.relative_to(REPO_ROOT)}")

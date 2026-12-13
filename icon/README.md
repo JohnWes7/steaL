@@ -10,12 +10,13 @@ icon/
     3-percent.svg    % 号（深绿 #14301C 描边，用图形画、不依赖字体）
   AppIcon.icon/    Icon Composer 文档包（iOS），和 iosApp/steaL/AppIcon.icon 保持一致
   preview.svg      带背景和圆角的平面合成图，只用来看布局，不是最终效果
-  android/         Android 自适应图标的三层（由 generate.py 生成，不要手改）
+  android/         Android 自适应图标的三层和通知小图标（由 generate.py 生成，不要手改）
     generate.py      python3 icon/android/generate.py：同时写这里的 SVG 和
-                     androidApp/src/main/res/drawable/ic_launcher_{background,foreground,monochrome}.xml
+                     androidApp/src/main/res/drawable/ic_launcher_{background,foreground,monochrome}.xml、ic_notification.xml
     background.svg   铺满 108dp 的渐变
     foreground.svg   蒸汽 + 标签 + %，缩放到中间直径 60dp 的圆（安全区是 66dp）
     monochrome.svg   主题图标用的单色层：白色剪影，绳孔和 % 号挖空
+    notification.svg 通知小图标：单色层的剪影缩到 24dp 画布（外接圆直径 20dp）
     legacy.svg       Android 7.x 用的圆角方位图（背景 + 前景），generate.py 用 Chrome 渲染成 mipmap-*dpi/ic_launcher.png
 ```
 
@@ -50,6 +51,8 @@ Android 不用 Icon Composer 的渲染结果（Liquid Glass 和 iOS 圆角会画
   标签的绳孔、单色层里的 % 号都是 evenodd 的子路径；% 号的斜杠挖空用圆头胶囊的轮廓。
 - Android 7.x（minSdk 24）没有自适应图标，用 `mipmap-*dpi/ic_launcher.png`（48dp 在 5 种密度下的像素）。位图由本机 **Google Chrome 无界面模式**渲染（透明底）；`qlmanage` 会把透明处填白，不能用。
 - `SAFE_RADIUS_DP` 是图形外接圆的半径（dp）：33 = 用满安全区；现在是 30，和 iOS 图标里图形占的比例一样（2026-11-23 用户从两种大小里选的）。
+- 通知小图标 `res/drawable/ic_notification.xml`：系统只看形状（状态栏里单色显示），所以直接用单色层的白色剪影，缩到 24dp 画布、外接圆直径 20dp（Material 系统图标 24dp 里中间 20dp 的 live area，[Material icons](https://m1.material.io/style/icons.html)）。只想重新生成它、不重画 7.x 位图时，在仓库根跑：
+  `python3 -X utf8 -c "import sys; sys.path.insert(0, 'icon/android'); import generate; [p.write_text(t, encoding='utf8') for p, t in generate.notification_outputs().items()]"`
 
 ## 命令行渲染（不用开 Icon Composer）
 
