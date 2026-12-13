@@ -12,6 +12,12 @@ Each version lists its changes in English first, then in Chinese.
 
 ## [Unreleased]
 
+### Added
+
+- Price-drop and release alerts for your wishlist: steaL checks about every 12 hours and notifies you when a saved game goes on sale or drops further, or when an upcoming game comes out.
+- A Notifications section in Settings shows whether notifications, price drops and releases are on, and opens the system settings to change them.
+- The first time you add a game to your wishlist, steaL asks for permission to send notifications (Android 13 and later).
+
 ### Changed
 
 - New, quicker page transitions: pages slide in a short distance when you open them and slide back when you return, and tabs fade.
@@ -20,6 +26,12 @@ Each version lists its changes in English first, then in Chinese.
 ### Fixed
 
 - Giveaways on the Games tab no longer fail with "Unexpected response" when one of them is a game IsThereAnyDeal has few details for.
+
+### 新增
+
+- 愿望单降价 / 发售提醒：大约每 12 小时检查一次，收藏的游戏打折或降得更多、未发售的游戏发售时发通知。
+- 设置页新增「通知」：显示通知、降价提醒、发售提醒有没有打开，点击后会跳转到系统设置修改。
+- 第一次把游戏加入愿望单时，会请求发送通知的权限（Android 13 及以上）。
 
 ### 改进
 
