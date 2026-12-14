@@ -167,7 +167,7 @@
     <string name="settings_notifications_off_reason">请先允许通知</string>
     <string name="settings_background_run">后台运行</string>
     <string name="settings_background_run_unrestricted">不限制</string>
-    <string name="settings_background_run_optimized">已优化，部分手机会推迟提醒，建议设为不限制</string>
+    <string name="settings_background_run_optimized">可能受限，部分手机会推迟或停止提醒，建议设为不限制</string>
     <string name="settings_background_run_restricted">已受限，提醒无法在后台检查</string>
     <string name="settings_onboarding_summary">看看 steaL 能做什么</string>
     <string name="settings_theme_and_color">主题与色彩</string>

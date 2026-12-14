@@ -310,8 +310,10 @@ enum class BackgroundRunStatus {
     Unrestricted,
 
     /**
-     * 优化（默认）：系统按使用情况推迟后台检查，有的手机推迟很久。
-     * Optimized (the default): the system defers background checks by usage, for a long time on some phones.
+     * 优化（默认）：系统按使用情况推迟后台检查，有的手机推迟很久。厂商自己的更严的选项（如小米「禁止后台运行」）
+     * 系统接口看不出来，也读成这一档。
+     * Optimized (the default): the system defers background checks by usage, for a long time on some phones. Stricter
+     * vendor options (such as Xiaomi's "no background activity") are invisible to the system APIs and read as this too.
      */
     Optimized,
 

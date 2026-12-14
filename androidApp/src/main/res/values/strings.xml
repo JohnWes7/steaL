@@ -198,7 +198,7 @@
     <string name="settings_notifications_off_reason">Allow notifications first</string>
     <string name="settings_background_run">Run in background</string>
     <string name="settings_background_run_unrestricted">Unrestricted</string>
-    <string name="settings_background_run_optimized">Optimized. Some phones delay alerts, so set it to unrestricted</string>
+    <string name="settings_background_run_optimized">May be limited. Some phones delay or stop alerts, so set it to unrestricted</string>
     <string name="settings_background_run_restricted">Restricted. Alerts can\'t be checked in the background</string>
     <string name="settings_onboarding_summary">See what steaL can do</string>
     <string name="settings_theme_and_color">Theme &amp; color</string>
