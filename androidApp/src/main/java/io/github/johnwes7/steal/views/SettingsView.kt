@@ -36,8 +36,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.johnwes7.steal.LocalAppContainer
 import io.github.johnwes7.steal.R
@@ -63,6 +65,15 @@ import io.github.johnwes7.steal.views.components.shared.PageScaffold
 import io.github.johnwes7.steal.views.components.shared.UpdateDialog
 import io.github.johnwes7.steal.views.components.shared.openUpdateDownload
 import io.github.johnwes7.steal.views.theme.SteaLTheme
+import kotlinx.coroutines.delay
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
+/**
+ * 设置页在前台时，多久重读一次系统的通知状态和后台运行限制。
+ * How often Settings reads the system's notification state and background restriction again while it is resumed.
+ */
+private val SYSTEM_STATUS_REFRESH_INTERVAL: Duration = 1.seconds
 
 /**
  * Settings tab 的根页面：设置的分组列表，点一行推入那一组的页面（或关于页）；「欢迎使用 steaL」一行弹出欢迎 sheet；
@@ -91,16 +102,24 @@ fun SettingsView(
     val updateCheckState by viewModel.updateCheckState.collectAsStateWithLifecycle()
     val language = LocalAppLanguageSetting.current.language
 
-    // 2. 通知状态和后台运行限制：现读系统；用户可能去系统设置改完再回来，所以每次回到页面都重读
-    // 2. The notification state and background restriction, read from the system; the user may change them in system
-    //    settings and come back, so read them again every time the screen resumes
+    // 2. 通知状态和后台运行限制：现读系统；页面在前台时每秒重读，离开前台就停
+    // 2. The notification state and background restriction, read from the system; read again every second while the
+    //    screen is resumed, stopping when it leaves
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     var notificationStatus by remember { mutableStateOf(readWishlistNotificationStatus(context = context)) }
     var backgroundRunStatus by remember { mutableStateOf(readBackgroundRunStatus(context = context)) }
-    LifecycleResumeEffect(context) {
-        notificationStatus = readWishlistNotificationStatus(context = context)
-        backgroundRunStatus = readBackgroundRunStatus(context = context)
-        onPauseOrDispose {}
+    LaunchedEffect(context, lifecycleOwner) {
+        // 只在回到页面时读一次不够：有的手机（如小米）改完省电策略要过一两秒才写进系统，用户马上返回就读到旧值。
+        // Reading once on resume isn't enough: some phones (such as Xiaomi) take a second or two to apply a battery
+        // saver change, so a quick return would read the old value.
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                notificationStatus = readWishlistNotificationStatus(context = context)
+                backgroundRunStatus = readBackgroundRunStatus(context = context)
+                delay(SYSTEM_STATUS_REFRESH_INTERVAL)
+            }
+        }
     }
 
     // 3. 外框；设置还没读到（第一次打开的一瞬间）时不画列表，免得摘要后出现、行高跳一下
