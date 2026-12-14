@@ -12,6 +12,8 @@ Each version lists its changes in English first, then in Chinese.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-14
+
 ### Added
 
 - Price-drop and release alerts for your wishlist: steaL checks about every 12 hours and notifies you when a saved game goes on sale or drops further, or when an upcoming game comes out.
