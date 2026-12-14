@@ -17,6 +17,7 @@ Each version lists its changes in English first, then in Chinese.
 - Price-drop and release alerts for your wishlist: steaL checks about every 12 hours and notifies you when a saved game goes on sale or drops further, or when an upcoming game comes out.
 - A Notifications section in Settings shows whether notifications, price drops and releases are on, and opens the system settings to change them.
 - The first time you add a game to your wishlist, steaL asks for permission to send notifications (Android 13 and later).
+- A "Run in background" row in Settings shows whether the system limits steaL in the background, which can delay alerts on some phones, and opens the page to set it to unrestricted (on Xiaomi phones, the app's battery saver page).
 
 ### Changed
 
@@ -32,6 +33,7 @@ Each version lists its changes in English first, then in Chinese.
 - 愿望单降价 / 发售提醒：大约每 12 小时检查一次，收藏的游戏打折或降得更多、未发售的游戏发售时发通知。
 - 设置页新增「通知」：显示通知、降价提醒、发售提醒有没有打开，点击后会跳转到系统设置修改。
 - 第一次把游戏加入愿望单时，会请求发送通知的权限（Android 13 及以上）。
+- 设置页新增「后台运行」：显示系统有没有限制 steaL 在后台运行（部分手机会因此推迟提醒），点击后跳转到设为「不限制」的页面（小米手机直接打开本应用的「省电策略」）。
 
 ### 改进
 

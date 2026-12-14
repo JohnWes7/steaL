@@ -41,12 +41,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.johnwes7.steal.LocalAppContainer
 import io.github.johnwes7.steal.R
+import io.github.johnwes7.steal.platform.BackgroundRunStatus
 import io.github.johnwes7.steal.platform.LocalAppLanguageSetting
 import io.github.johnwes7.steal.platform.PRICE_DROP_CHANNEL_ID
 import io.github.johnwes7.steal.platform.RELEASE_CHANNEL_ID
 import io.github.johnwes7.steal.platform.WishlistNotificationStatus
 import io.github.johnwes7.steal.platform.openAppNotificationSettings
+import io.github.johnwes7.steal.platform.openBackgroundRunSettings
 import io.github.johnwes7.steal.platform.openNotificationChannelSettings
+import io.github.johnwes7.steal.platform.readBackgroundRunStatus
 import io.github.johnwes7.steal.platform.readWishlistNotificationStatus
 import io.github.johnwes7.steal.shared.models.settings.AppLanguage
 import io.github.johnwes7.steal.shared.models.settings.AppRegion
@@ -63,11 +66,11 @@ import io.github.johnwes7.steal.views.theme.SteaLTheme
 
 /**
  * Settings tab 的根页面：设置的分组列表，点一行推入那一组的页面（或关于页）；「欢迎使用 steaL」一行弹出欢迎 sheet；
- * 「检查更新」一行手动检查，已是最新 / 失败用 Snackbar 提示，有新版本弹 [UpdateDialog]；「通知」一组显示系统的通知状态，点了跳到系统设置。
+ * 「检查更新」一行手动检查，已是最新 / 失败用 Snackbar 提示，有新版本弹 [UpdateDialog]；「通知」一组显示系统的通知状态和后台运行限制，点了跳到系统设置。
  * The Settings tab's root screen: the list of setting groups, where tapping a row pushes that group's screen (or the
  * About screen); the "Welcome to steaL" row presents the welcome sheet; the "Check for updates" row checks by hand,
  * with a snackbar for up to date / failed and an [UpdateDialog] for a new version; the Notifications group shows the
- * system's notification state, and its rows open the system settings.
+ * system's notification state and background restriction, and its rows open the system settings.
  *
  * 这一层只是外框（顶栏 + 毛玻璃），列表在 [SettingsContent]：以后设置入口挪到别处时只换外框。
  * This layer is only the frame (top bar and frosted glass); the list lives in [SettingsContent], so moving the
@@ -88,13 +91,15 @@ fun SettingsView(
     val updateCheckState by viewModel.updateCheckState.collectAsStateWithLifecycle()
     val language = LocalAppLanguageSetting.current.language
 
-    // 2. 通知状态：现读系统；用户可能去系统设置改完再回来，所以每次回到页面都重读
-    // 2. The notification state, read from the system; the user may change it in system settings and come back, so
-    //    read it again every time the screen resumes
+    // 2. 通知状态和后台运行限制：现读系统；用户可能去系统设置改完再回来，所以每次回到页面都重读
+    // 2. The notification state and background restriction, read from the system; the user may change them in system
+    //    settings and come back, so read them again every time the screen resumes
     val context = LocalContext.current
     var notificationStatus by remember { mutableStateOf(readWishlistNotificationStatus(context = context)) }
+    var backgroundRunStatus by remember { mutableStateOf(readBackgroundRunStatus(context = context)) }
     LifecycleResumeEffect(context) {
         notificationStatus = readWishlistNotificationStatus(context = context)
+        backgroundRunStatus = readBackgroundRunStatus(context = context)
         onPauseOrDispose {}
     }
 
@@ -118,6 +123,7 @@ fun SettingsView(
                 appVersionName = viewModel.appVersionName,
                 isCheckingForUpdates = updateCheckState is UpdateCheckState.Checking,
                 notificationStatus = notificationStatus,
+                backgroundRunStatus = backgroundRunStatus,
                 listState = listState,
                 contentPadding = contentPadding,
                 onOpenRegionSettings = onOpenRegionSettings,
@@ -130,6 +136,7 @@ fun SettingsView(
                 onOpenReleaseSettings = {
                     openNotificationChannelSettings(context = context, channelID = RELEASE_CHANNEL_ID)
                 },
+                onOpenBackgroundRunSettings = { openBackgroundRunSettings(context = context) },
                 onOpenOnboarding = { isShowingOnboarding = true },
                 onOpenAbout = onOpenAbout,
                 onCheckForUpdates = { viewModel.checkForUpdates() },
@@ -197,9 +204,12 @@ fun SettingsView(
  * [language] (`null` follows the system); the "Check for updates" row's summary is the running version
  * [appVersionName], with a spinner on the right while [isCheckingForUpdates].
  *
- * 「通知」一组按 [notificationStatus] 写开 / 关；App 的通知关着时两个渠道行禁用、摘要换成原因；Android 7.x 没有渠道，只剩第一行。
+ * 「通知」一组按 [notificationStatus] 写开 / 关；App 的通知关着时两个渠道行禁用、摘要换成原因；Android 7.x 没有渠道，
+ * 没有这两行。最后一行「后台运行」按 [backgroundRunStatus] 写三档之一，不随通知开关禁用。
  * The Notifications group says on or off from [notificationStatus]; while the app's notifications are off the two
- * channel rows are disabled with the reason as their summary; Android 7.x has no channels, leaving only the first row.
+ * channel rows are disabled with the reason as their summary; Android 7.x has no channels and so no such rows. The
+ * last row, "Run in background", states one of three levels from [backgroundRunStatus] and is never disabled by the
+ * notification switch.
  */
 @Composable
 fun SettingsContent(
@@ -208,6 +218,7 @@ fun SettingsContent(
     appVersionName: String,
     isCheckingForUpdates: Boolean,
     notificationStatus: WishlistNotificationStatus,
+    backgroundRunStatus: BackgroundRunStatus,
     listState: LazyListState,
     contentPadding: PaddingValues,
     onOpenRegionSettings: () -> Unit,
@@ -216,6 +227,7 @@ fun SettingsContent(
     onOpenNotificationSettings: () -> Unit,
     onOpenPriceDropSettings: () -> Unit,
     onOpenReleaseSettings: () -> Unit,
+    onOpenBackgroundRunSettings: () -> Unit,
     onOpenOnboarding: () -> Unit,
     onOpenAbout: () -> Unit,
     onCheckForUpdates: () -> Unit,
@@ -271,16 +283,19 @@ fun SettingsContent(
             }
         }
 
-        // 通知：App 的通知和两个渠道，点了都跳到系统设置
-        // Notifications: the app's notifications and the two channels, each opening the system settings
+        // 通知：App 的通知、两个渠道和后台运行，点了都跳到系统设置
+        // Notifications: the app's notifications, the two channels and background running, each opening the system
+        // settings
         item {
             SettingsSectionHeader(title = stringResource(R.string.settings_section_notifications))
 
             NotificationSettingsGroup(
                 status = notificationStatus,
+                backgroundRunStatus = backgroundRunStatus,
                 onOpenNotificationSettings = onOpenNotificationSettings,
                 onOpenPriceDropSettings = onOpenPriceDropSettings,
                 onOpenReleaseSettings = onOpenReleaseSettings,
+                onOpenBackgroundRunSettings = onOpenBackgroundRunSettings,
                 modifier = groupModifier,
             )
         }
@@ -338,24 +353,26 @@ fun SettingsContent(
 }
 
 /**
- * 「通知」一组的行：App 的通知一行，8.0+ 再加降价、发售两个渠道行。
+ * 「通知」一组的行：App 的通知一行，8.0+ 再加降价、发售两个渠道行，最后是「后台运行」一行。
  * The Notifications group's rows: one for the app's notifications, plus the price-drop and release channel rows on
- * 8.0 and later.
+ * 8.0 and later, and the "Run in background" row last.
  */
 @Composable
 private fun NotificationSettingsGroup(
     status: WishlistNotificationStatus,
+    backgroundRunStatus: BackgroundRunStatus,
     onOpenNotificationSettings: () -> Unit,
     onOpenPriceDropSettings: () -> Unit,
     onOpenReleaseSettings: () -> Unit,
+    onOpenBackgroundRunSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // 7.x 没有渠道，两个渠道都是 null，只显示第一行
-    // Android 7.x has no channels, so both are null and only the first row shows
+    // 7.x 没有渠道，两个渠道都是 null，渠道两行不显示
+    // Android 7.x has no channels, so both are null and the two channel rows don't show
     val isPriceDropChannelOn = status.isPriceDropChannelOn
     val isReleaseChannelOn = status.isReleaseChannelOn
     val hasChannels = isPriceDropChannelOn != null && isReleaseChannelOn != null
-    val rowCount = if (hasChannels) 3 else 1
+    val rowCount = if (hasChannels) 4 else 2
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
         NotificationSettingsItem(
@@ -388,6 +405,19 @@ private fun NotificationSettingsGroup(
                 onClick = onOpenReleaseSettings,
             )
         }
+
+        // 后台检查被推迟、不跑时，通知开着也收不到提醒，但它和通知开关无关，所以不禁用。
+        // Alerts don't arrive when background checks are delayed or blocked, even with notifications on, but this is
+        // independent of the notification switch, so it is never disabled.
+        NotificationSettingsItem(
+            title = stringResource(R.string.settings_background_run),
+            summary = backgroundRunSummary(status = backgroundRunStatus),
+            iconRes = R.drawable.battery_saver_24px,
+            index = rowCount - 1,
+            count = rowCount,
+            enabled = true,
+            onClick = onOpenBackgroundRunSettings,
+        )
     }
 }
 
@@ -436,6 +466,21 @@ private fun channelSummary(status: WishlistNotificationStatus, isChannelOn: Bool
 }
 
 /**
+ * 「后台运行」行的摘要：三档各一句，没放开时说会怎样、建议怎么设。
+ * The "Run in background" row's summary: one line per level, saying what happens and what to set when it isn't
+ * unrestricted.
+ */
+@Composable
+private fun backgroundRunSummary(status: BackgroundRunStatus): String {
+    val summaryRes = when (status) {
+        BackgroundRunStatus.Unrestricted -> R.string.settings_background_run_unrestricted
+        BackgroundRunStatus.Optimized -> R.string.settings_background_run_optimized
+        BackgroundRunStatus.Restricted -> R.string.settings_background_run_restricted
+    }
+    return stringResource(summaryRes)
+}
+
+/**
  * 「已开启」或「已关闭」。
  * "On" or "Off".
  */
@@ -458,8 +503,9 @@ private fun UpdateCheckProgress() {
 }
 
 /**
- * 预览：通知开着、降价渠道开、发售渠道关。
- * Preview: notifications on, the price-drop channel on, the release channel off.
+ * 预览：通知开着、降价渠道开、发售渠道关，后台运行是默认的优化。
+ * Preview: notifications on, the price-drop channel on, the release channel off, background running at the default
+ * optimized level.
  */
 @Preview
 @Composable
@@ -469,6 +515,7 @@ private fun SettingsContentPreview() {
         isPriceDropChannelOn = true,
         isReleaseChannelOn = false,
     )
+    val backgroundRunStatus = BackgroundRunStatus.Optimized
     SteaLTheme(darkTheme = true) {
         SettingsContent(
             region = AppRegion.Australia,
@@ -476,6 +523,7 @@ private fun SettingsContentPreview() {
             appVersionName = "1.0.0",
             isCheckingForUpdates = false,
             notificationStatus = notificationStatus,
+            backgroundRunStatus = backgroundRunStatus,
             listState = rememberLazyListState(),
             contentPadding = PaddingValues(0.dp),
             onOpenRegionSettings = {},
@@ -484,6 +532,7 @@ private fun SettingsContentPreview() {
             onOpenNotificationSettings = {},
             onOpenPriceDropSettings = {},
             onOpenReleaseSettings = {},
+            onOpenBackgroundRunSettings = {},
             onOpenOnboarding = {},
             onOpenAbout = {},
             onCheckForUpdates = {},
@@ -492,8 +541,9 @@ private fun SettingsContentPreview() {
 }
 
 /**
- * 预览：通知没开，两个渠道行禁用、写原因。
- * Preview: notifications off, with both channel rows disabled and showing the reason.
+ * 预览：通知没开，两个渠道行禁用、写原因；后台运行受限，这一行照样能点。
+ * Preview: notifications off, with both channel rows disabled and showing the reason; background running restricted,
+ * with that row still tappable.
  */
 @Preview
 @Composable
@@ -503,6 +553,7 @@ private fun SettingsContentNotificationsOffPreview() {
         isPriceDropChannelOn = true,
         isReleaseChannelOn = true,
     )
+    val backgroundRunStatus = BackgroundRunStatus.Restricted
     SteaLTheme(darkTheme = true) {
         SettingsContent(
             region = AppRegion.Australia,
@@ -510,6 +561,7 @@ private fun SettingsContentNotificationsOffPreview() {
             appVersionName = "1.0.0",
             isCheckingForUpdates = false,
             notificationStatus = notificationStatus,
+            backgroundRunStatus = backgroundRunStatus,
             listState = rememberLazyListState(),
             contentPadding = PaddingValues(0.dp),
             onOpenRegionSettings = {},
@@ -518,9 +570,41 @@ private fun SettingsContentNotificationsOffPreview() {
             onOpenNotificationSettings = {},
             onOpenPriceDropSettings = {},
             onOpenReleaseSettings = {},
+            onOpenBackgroundRunSettings = {},
             onOpenOnboarding = {},
             onOpenAbout = {},
             onCheckForUpdates = {},
         )
+    }
+}
+
+/**
+ * 预览：「通知」一组在后台运行三档下的样子，从上到下是不限制、优化、受限。
+ * Preview: the Notifications group at each background level, from top to bottom unrestricted, optimized and
+ * restricted.
+ */
+@Preview
+@Composable
+private fun NotificationSettingsGroupBackgroundRunPreview() {
+    val notificationStatus = WishlistNotificationStatus(
+        areNotificationsEnabled = true,
+        isPriceDropChannelOn = true,
+        isReleaseChannelOn = true,
+    )
+    val backgroundRunStatuses = BackgroundRunStatus.entries
+    SteaLTheme(darkTheme = true) {
+        Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            for (backgroundRunStatus in backgroundRunStatuses) {
+                NotificationSettingsGroup(
+                    status = notificationStatus,
+                    backgroundRunStatus = backgroundRunStatus,
+                    onOpenNotificationSettings = {},
+                    onOpenPriceDropSettings = {},
+                    onOpenReleaseSettings = {},
+                    onOpenBackgroundRunSettings = {},
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+        }
     }
 }
