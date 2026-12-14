@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.ActivityManager
 import android.app.PendingIntent
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -213,15 +214,85 @@ fun openNotificationChannelSettings(context: Context, channelID: String) {
 }
 
 /**
- * 打开系统设置的某一页；改过系统的手机可能没有这一页（`ActivityNotFoundException`），这时只记日志。
- * Opens a system settings page; a modified system may lack it (`ActivityNotFoundException`), in which case this only
- * logs.
+ * 打开系统设置里能改本 App 后台运行限制的页面，按顺序试，打开一个就停：
+ * 小米的「省电策略」页 → 系统的电池优化列表 → 本 App 的详情页。都打不开时只记日志。
+ * Opens a system settings page where this app's background restriction can be changed, trying in order and stopping
+ * at the first that opens: Xiaomi's battery saver page → the system's battery optimization list → this app's details
+ * page. If none opens, this only logs.
+ *
+ * 小米上系统的列表设的「无限制」会被小米自己的页面覆盖回去，所以小米先去它自己的页面；那一页没有公开的 action，
+ * 只能按组件名打开，系统改版改了名字就退回系统的列表。
+ * On Xiaomi a "no restrictions" set in the system list gets overwritten by Xiaomi's own page, so Xiaomi phones go to
+ * that page first; it has no public action and is opened by component name, falling back to the system list if an
+ * update renames it.
  */
-private fun startSettingsActivity(context: Context, intent: Intent) {
+fun openBackgroundRunSettings(context: Context) {
+    val packageName = context.packageName
+    val packageUri = Uri.fromParts("package", packageName, null)
+
+    // 1. 小米：「省电策略」页，直接是本 App 的
+    // 1. Xiaomi: the battery saver page, already for this app
+    val isXiaomi = Build.MANUFACTURER.equals(XIAOMI_MANUFACTURER, ignoreCase = true)
+    if (isXiaomi) {
+        val xiaomiIntent = Intent()
+        xiaomiIntent.component = ComponentName(XIAOMI_SECURITY_CENTER_PACKAGE, XIAOMI_POWER_DETAIL_ACTIVITY)
+        xiaomiIntent.data = packageUri
+        val didOpenXiaomiPage = startSettingsActivity(context = context, intent = xiaomiIntent)
+        if (didOpenXiaomiPage) {
+            return
+        }
+    }
+
+    // 2. 系统的电池优化列表：所有 App，用户要自己找到 steaL
+    // 2. The system's battery optimization list: all apps, so the user finds steaL there
+    val optimizationListIntent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+    val didOpenList = startSettingsActivity(context = context, intent = optimizationListIntent)
+    if (didOpenList) {
+        return
+    }
+
+    // 3. 本 App 的详情页：电池设置在它里面
+    // 3. This app's details page, which holds the battery setting
+    val detailsIntent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)
+    startSettingsActivity(context = context, intent = detailsIntent)
+}
+
+/**
+ * `Build.MANUFACTURER` 在小米、Redmi、POCO 手机上都是这个值。
+ * The `Build.MANUFACTURER` value on Xiaomi, Redmi and POCO phones.
+ */
+private const val XIAOMI_MANUFACTURER = "Xiaomi"
+
+/**
+ * 小米「手机管家」的包名，「省电策略」页在它里面。
+ * The package of Xiaomi's Security app, which holds the battery saver page.
+ */
+private const val XIAOMI_SECURITY_CENTER_PACKAGE = "com.miui.securitycenter"
+
+/**
+ * 小米「电量详情」页（里面是这个 App 的「省电策略」）的类名，`package:` 数据指定是哪个 App。
+ * The class of Xiaomi's battery details page, which holds the app's battery saver setting; `package:` data picks the
+ * app.
+ */
+private const val XIAOMI_POWER_DETAIL_ACTIVITY = "com.miui.powercenter.legacypowerrank.PowerDetailActivity"
+
+/**
+ * 打开系统设置的某一页，返回打开了没有；改过系统的手机可能没有这一页（`ActivityNotFoundException`），
+ * 别的 App 的页面也可能不让打开（`SecurityException`），这两种都只记日志、返回 `false`。
+ * Opens a system settings page and returns whether it opened; a modified system may lack the page
+ * (`ActivityNotFoundException`) and another app's page may refuse to open (`SecurityException`), both of which only
+ * log and return `false`.
+ */
+private fun startSettingsActivity(context: Context, intent: Intent): Boolean {
     try {
         context.startActivity(intent)
+        return true
     } catch (error: ActivityNotFoundException) {
-        AppLog.settings.e(error) { "打不开系统设置 / Can't open system settings: ${intent.action}" }
+        AppLog.settings.e(error) { "打不开系统设置 / Can't open system settings: $intent" }
+        return false
+    } catch (error: SecurityException) {
+        AppLog.settings.e(error) { "不让打开系统设置 / Not allowed to open system settings: $intent" }
+        return false
     }
 }
 
