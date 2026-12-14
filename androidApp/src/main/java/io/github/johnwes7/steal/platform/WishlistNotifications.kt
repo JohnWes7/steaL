@@ -2,6 +2,7 @@ package io.github.johnwes7.steal.platform
 
 import android.Manifest
 import android.app.Activity
+import android.app.ActivityManager
 import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -9,6 +10,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.result.ActivityResultLauncher
 import androidx.core.app.ActivityCompat
@@ -221,6 +223,66 @@ private fun startSettingsActivity(context: Context, intent: Intent) {
     } catch (error: ActivityNotFoundException) {
         AppLog.settings.e(error) { "打不开系统设置 / Can't open system settings: ${intent.action}" }
     }
+}
+
+// MARK: - 后台运行 / Background running
+
+/**
+ * 系统对本 App 后台运行的限制，对应 Android 12+「电池使用」的三档。
+ * How much the system restricts this app in the background, matching the three battery-usage options on Android 12+.
+ */
+enum class BackgroundRunStatus {
+    /**
+     * 不限制：在系统的省电白名单里，后台检查按时跑。
+     * Unrestricted: on the system's power allowlist, so background checks run on time.
+     */
+    Unrestricted,
+
+    /**
+     * 优化（默认）：系统按使用情况推迟后台检查，有的手机推迟很久。
+     * Optimized (the default): the system defers background checks by usage, for a long time on some phones.
+     */
+    Optimized,
+
+    /**
+     * 受限：用户限制了本 App 的后台活动，后台检查基本不跑。
+     * Restricted: the user has restricted this app's background activity, so background checks barely run.
+     */
+    Restricted,
+}
+
+/**
+ * 现读系统，得到本 App 现在是 [BackgroundRunStatus] 的哪一档。
+ * Reads the system now for this app's current [BackgroundRunStatus].
+ *
+ * 用户随时可能在系统设置里改，所以设置页每次回到前台都重读。厂商自己的省电页（如小米「省电策略」）选「无限制」时
+ * 也会把 App 加进系统的省电白名单，所以同样读成 [BackgroundRunStatus.Unrestricted]。
+ * The user can change it in system settings at any time, so Settings reads it again each time it comes back. Vendor
+ * power pages (such as Xiaomi's battery saver) also put the app on the system's power allowlist when set to no
+ * restrictions, so that reads as [BackgroundRunStatus.Unrestricted] too.
+ */
+fun readBackgroundRunStatus(context: Context): BackgroundRunStatus {
+    // 1. 受限：9.0 起才有；最严的一档先判断
+    // 1. Restricted: only on 9.0+; the strictest option is checked first
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        val activityManager = context.getSystemService(ActivityManager::class.java)
+        val isRestricted = activityManager.isBackgroundRestricted
+        if (isRestricted) {
+            return BackgroundRunStatus.Restricted
+        }
+    }
+
+    // 2. 不限制：在省电白名单里
+    // 2. Unrestricted: on the power allowlist
+    val powerManager = context.getSystemService(PowerManager::class.java)
+    val isIgnoringOptimizations = powerManager.isIgnoringBatteryOptimizations(context.packageName)
+    if (isIgnoringOptimizations) {
+        return BackgroundRunStatus.Unrestricted
+    }
+
+    // 3. 两样都不是就是默认的优化
+    // 3. Neither means the default, optimized
+    return BackgroundRunStatus.Optimized
 }
 
 // MARK: - 通知权限 / Notification permission
