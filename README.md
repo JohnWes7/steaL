@@ -70,7 +70,7 @@ This repository holds everything:
 | Store sale calendar | ✅ | ✅ |
 | Steam store search | ✅ | ✅ |
 | Wishlist | ✅ On device, no account | ✅ Synced, needs an account |
-| Price-drop and release alerts | — | ✅ |
+| Price-drop and release alerts | ✅ | ✅ |
 | AI purchase advice | — | ✅ |
 | Optional account | — | ✅ |
 | 7 store regions and currencies | ✅ | ✅ |
@@ -86,7 +86,8 @@ This repository holds everything:
 - **Search** across the Steam store.
 - **Wishlist.** Save games with the heart button and filter them by *On sale*, *Lowest* and *Upcoming*.
   - Android keeps the wishlist in a local database. No account is needed and nothing is uploaded.
-    Pull down to refresh prices.
+    Pull down to refresh prices. steaL also checks about every 12 hours in the background and notifies
+    you when a saved game drops in price or is released.
   - iOS syncs the wishlist through Firestore after you sign in, and sends local notifications when
     prices drop or games are released.
 - **AI purchase advice (iOS).** Tap ✨ on a game page to get a **Buy / Wait / Skip** verdict, with reasons
@@ -307,7 +308,9 @@ gradle/, gradlew         Gradle wrapper and version catalog (the Gradle root is 
 
 **Android**
 
-- No AI advice, account or price alerts yet.
+- No AI advice or account yet.
+- Some phones limit apps in the background, which can delay price-drop and release alerts. Settings shows
+  whether steaL is limited and opens the system page to change it.
 - The dark theme is the polished one; the light theme works but hasn't been fine-tuned.
 - The ITAD API key ships inside the app. The key is free; if it hits its rate limit, the plan is to let
   users add their own key.

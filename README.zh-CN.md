@@ -66,7 +66,7 @@ steaL 把 [IsThereAnyDeal](https://isthereanydeal.com) 的价格数据和 Steam 
 | 商店促销日历 | ✅ | ✅ |
 | 搜索 Steam 商店 | ✅ | ✅ |
 | 愿望单 | ✅ 存在本机，不用账号 | ✅ 云端同步，需要登录 |
-| 降价与发售提醒 | — | ✅ |
+| 降价与发售提醒 | ✅ | ✅ |
 | AI 购买建议 | — | ✅ |
 | 可选账号 | — | ✅ |
 | 7 个商店地区与货币 | ✅ | ✅ |
@@ -77,7 +77,7 @@ steaL 把 [IsThereAnyDeal](https://isthereanydeal.com) 的价格数据和 Steam 
 - **促销日历**：Sales 页按月列出 Steam、Epic Games Store、itch.io、GOG 正在进行和即将开始的全站促销，点开可看商店的原始公告。
 - **搜索**：搜索 Steam 商店。
 - **愿望单**：点心形收藏，可按 *On sale* / *Lowest* / *Upcoming* 筛选。
-  - Android 存在本地数据库，不用账号、不上传；下拉刷新价格。
+  - Android 存在本地数据库，不用账号、不上传；下拉刷新价格。后台大约每 12 小时检查一次，收藏的游戏降价或发售时发通知。
   - iOS 登录后经 Firestore 同步，降价和发售时发本地通知。
 - **AI 购买建议（iOS）**：在游戏页点 ✨，根据现价、史低和发售状态给出 **Buy / Wait / Skip** 结论和理由。
   支持任何兼容 OpenAI Chat Completions 的服务商；自己的 API key 存在 **Keychain**。
@@ -275,7 +275,8 @@ gradle/、gradlew         Gradle wrapper 与版本目录（Gradle 根就是仓�
 
 **Android**
 
-- 还没有 AI 建议、账号和价格提醒。
+- 还没有 AI 建议和账号。
+- 部分手机会限制 App 在后台运行，降价和发售提醒可能推迟；设置页会显示有没有被限制，并能跳转到系统页面修改。
 - 深色主题是调好的；浅色主题能用，但还没细调。
 - ITAD API key 打包在 App 里。这个 key 免费；如果达到调用上限，计划让用户填自己的 key。
 
