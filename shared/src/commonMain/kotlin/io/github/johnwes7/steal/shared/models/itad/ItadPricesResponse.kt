@@ -92,6 +92,16 @@ data class ItadPriceGame(
      */
     val isEmpty: Boolean
         get() = deals.isEmpty() && allTimeLow == null
+
+    /**
+     * 所有金额换成美元的副本，[rate] 见 [ItadPrice.inUsd]。
+     * A copy with every amount in US dollars; see [ItadPrice.inUsd] for [rate].
+     */
+    fun inUsd(rate: Double): ItadPriceGame {
+        val usdHistoryLow = historyLow.inUsd(rate)
+        val usdDeals = deals.map { deal -> deal.inUsd(rate) }
+        return copy(historyLow = usdHistoryLow, deals = usdDeals)
+    }
 }
 
 // MARK: - 历史低价 / Historical lows
@@ -123,7 +133,20 @@ data class ItadPriceHistory(
      * The lowest price in the last three months.
      */
     val m3: ItadPrice?,
-)
+) {
+
+    /**
+     * 所有金额换成美元的副本，[rate] 见 [ItadPrice.inUsd]。
+     * A copy with every amount in US dollars; see [ItadPrice.inUsd] for [rate].
+     */
+    fun inUsd(rate: Double): ItadPriceHistory {
+        return copy(
+            all = all?.inUsd(rate),
+            y1 = y1?.inUsd(rate),
+            m3 = m3?.inUsd(rate),
+        )
+    }
+}
 
 // MARK: - 单条报价 / One offer
 
@@ -229,4 +252,16 @@ data class ItadPriceDeal(
      */
     val isHistoricalLow: Boolean
         get() = flag == "H" || flag == "N"
+
+    /**
+     * 所有金额换成美元的副本，[rate] 见 [ItadPrice.inUsd]。
+     * A copy with every amount in US dollars; see [ItadPrice.inUsd] for [rate].
+     */
+    fun inUsd(rate: Double): ItadPriceDeal {
+        return copy(
+            price = price.inUsd(rate),
+            regular = regular.inUsd(rate),
+            storeLow = storeLow?.inUsd(rate),
+        )
+    }
 }

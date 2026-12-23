@@ -2,6 +2,7 @@ package io.github.johnwes7.steal.shared.models.itad
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlin.math.roundToInt
 
 // 根对象 / Root
 
@@ -28,7 +29,17 @@ data class ItadDealsResponse(
      * The deals on this page.
      */
     val list: List<ItadDeal>,
-)
+) {
+
+    /**
+     * 所有金额换成美元的副本，[rate] 见 [ItadPrice.inUsd]。
+     * A copy with every amount in US dollars; see [ItadPrice.inUsd] for [rate].
+     */
+    fun inUsd(rate: Double): ItadDealsResponse {
+        val usdList = list.map { item -> item.copy(deal = item.deal.inUsd(rate)) }
+        return copy(list = usdList)
+    }
+}
 
 // 列表项 / Deal item
 
@@ -282,6 +293,21 @@ data class ItadDealInfo(
             val allTimeLow = historyLow ?: return false
             return price.amountInt <= allTimeLow.amountInt
         }
+
+    /**
+     * 所有金额换成美元的副本，[rate] 见 [ItadPrice.inUsd]。
+     * A copy with every amount in US dollars; see [ItadPrice.inUsd] for [rate].
+     */
+    fun inUsd(rate: Double): ItadDealInfo {
+        return copy(
+            price = price.inUsd(rate),
+            regular = regular.inUsd(rate),
+            storeLow = storeLow?.inUsd(rate),
+            historyLow = historyLow?.inUsd(rate),
+            historyLow1y = historyLow1y?.inUsd(rate),
+            historyLow3m = historyLow3m?.inUsd(rate),
+        )
+    }
 }
 
 // 值类型 / Value types
@@ -359,4 +385,14 @@ data class ItadPrice(
      * The ISO 4217 currency code, such as `AUD`.
      */
     val currency: String,
-)
+) {
+
+    /**
+     * 换成美元的金额，四舍五入到美分；[rate] 是 1 美元等于多少这种货币。
+     * The amount in US dollars, rounded to the cent; [rate] is how much of this currency one US dollar is worth.
+     */
+    fun inUsd(rate: Double): ItadPrice {
+        val cents = (amountInt / rate).roundToInt()
+        return ItadPrice(amount = cents / 100.0, amountInt = cents, currency = "USD")
+    }
+}
