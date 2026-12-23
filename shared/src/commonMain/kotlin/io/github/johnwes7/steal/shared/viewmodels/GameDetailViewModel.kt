@@ -7,7 +7,10 @@ import io.github.johnwes7.steal.shared.models.app.LoadError
 import io.github.johnwes7.steal.shared.models.app.WishlistItem
 import io.github.johnwes7.steal.shared.models.itad.ItadGameInfoResponse
 import io.github.johnwes7.steal.shared.models.itad.ItadPriceGame
+import io.github.johnwes7.steal.shared.models.itad.ItadPriceHistory
+import io.github.johnwes7.steal.shared.models.itad.ItadShopRef
 import io.github.johnwes7.steal.shared.models.itad.game
+import io.github.johnwes7.steal.shared.models.itad.usdLows
 import io.github.johnwes7.steal.shared.models.settings.AppRegion
 import io.github.johnwes7.steal.shared.models.steam.SteamAppDetails
 import io.github.johnwes7.steal.shared.models.steam.SteamAppDetails.GameKind
@@ -17,6 +20,8 @@ import io.github.johnwes7.steal.shared.services.SteamApi
 import io.github.johnwes7.steal.shared.services.WishlistRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +33,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
 
 /**
  * 游戏详情页的状态：Steam 详情是硬门槛，ITAD 的比价和游戏信息各自加载，失败只少一块。
@@ -62,6 +68,7 @@ class GameDetailViewModel(
     private val itadApi: ItadApi,
     private val settingsRepository: SettingsRepository,
     private val wishlistRepository: WishlistRepository,
+    private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
     // MARK: - 状态类型 / State types
@@ -134,14 +141,16 @@ class GameDetailViewModel(
         data object Loading : PricesLoadState
 
         /**
-         * 比价到了，包括历史低价。
-         * The prices are in, historical lows included.
+         * 比价到了，包括历史低价；[hasSteamOnlyLows] 表示历史低价只统计了 Steam 的美元价格，不含其他商店。
+         * The prices are in, historical lows included; [hasSteamOnlyLows] means the lows only count Steam's US dollar
+         * prices and leave the other shops out.
          */
-        data class Loaded(val prices: ItadPriceGame) : PricesLoadState
+        data class Loaded(val prices: ItadPriceGame, val hasSteamOnlyLows: Boolean = false) : PricesLoadState
 
         /**
-         * 比价到了，但不显示历史低价（永久免费：它的历史低价是免费之前的价格）。
-         * The prices are in, minus the historical lows (free forever: its lows date from before it went free).
+         * 比价到了，但不显示历史低价：永久免费（它的历史低价是免费之前的价格），或美元史低没查到。
+         * The prices are in, minus the historical lows: free forever (its lows date from before it went free), or the
+         * US dollar lows could not be fetched.
          */
         data class LoadedWithoutHistory(val prices: ItadPriceGame) : PricesLoadState
 
@@ -609,14 +618,80 @@ class GameDetailViewModel(
         // 3. 查比价：响应是稀疏的，按 UUID 取
         // 3. Fetch the prices: the response is sparse, so look the game up by UUID
         try {
-            val priceGames = itadApi.fetchPrices(uuids = listOf(resolvedUUID), region = region)
-            val prices = priceGames.game(uuid = resolvedUUID)
-            _pricesState.value = PricesLoadState.from(prices = prices, kind = kind)
+            if (region.isChargedInUsd && kind.showsPriceHistory) {
+                _pricesState.value = fetchPricesWithSteamLows(uuid = resolvedUUID, region = region, kind = kind)
+            } else {
+                val priceGames = itadApi.fetchPrices(uuids = listOf(resolvedUUID), region = region)
+                val prices = priceGames.game(uuid = resolvedUUID)
+                _pricesState.value = PricesLoadState.from(prices = prices, kind = kind)
+            }
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {
             AppLog.gameDetail.e(error) { "比价加载失败 / Loading the prices failed: $appID" }
             _pricesState.value = PricesLoadState.Failed
+        }
+    }
+
+    /**
+     * 收美元的地区用：同时查比价和 Steam 的变价记录，历史低价换成从记录里算出的美元价。
+     * For regions charged in US dollars: fetches the prices and Steam's price changes together, replacing the
+     * historical lows with the US dollar ones worked out from the changes.
+     *
+     * 不用 ITAD 给的历史低价：里面混着 Steam 改收美元之前的当地货币价格，和其他商店的当地低价。
+     * ITAD's own lows are not used: they mix in local-currency prices from before Steam switched to US dollars, and
+     * other shops' local lows.
+     */
+    private suspend fun fetchPricesWithSteamLows(
+        uuid: String,
+        region: AppRegion,
+        kind: GameKind,
+    ): PricesLoadState = coroutineScope {
+        // 1. 同时查变价记录和比价
+        // 1. Fetch the price changes and the prices together
+        val pendingLows = async { fetchSteamUsdLows(uuid = uuid, region = region) }
+        val priceGames = itadApi.fetchPrices(uuids = listOf(uuid), region = region)
+        val prices = priceGames.game(uuid = uuid)
+        val steamLows = pendingLows.await()
+
+        // 2. 没有比价：和其他地区一样处理
+        // 2. No prices: settled the same way as in other regions
+        if (prices == null || prices.isEmpty) {
+            return@coroutineScope PricesLoadState.from(prices = null, kind = kind)
+        }
+
+        // 3. 史低没查到：只显示报价
+        // 3. The lows could not be fetched: show the offers alone
+        if (steamLows == null) {
+            return@coroutineScope PricesLoadState.LoadedWithoutHistory(prices = prices)
+        }
+
+        // 4. 换上美元史低
+        // 4. Swap in the US dollar lows
+        val pricesWithSteamLows = prices.copy(historyLow = steamLows)
+        PricesLoadState.Loaded(prices = pricesWithSteamLows, hasSteamOnlyLows = true)
+    }
+
+    /**
+     * Steam 在 [region] 的三档美元最低价；请求失败返回 `null`，只记日志，不连累比价。
+     * Steam's three US dollar lows in [region]; a failed request returns `null` and is only logged, so the prices still
+     * show.
+     */
+    private suspend fun fetchSteamUsdLows(uuid: String, region: AppRegion): ItadPriceHistory? {
+        try {
+            val changes = itadApi.fetchPriceHistory(
+                uuid = uuid,
+                shopID = ItadShopRef.STEAM_ID,
+                region = region,
+                since = STEAM_USD_SINCE,
+            )
+            val lows = changes.usdLows(now = clock.now())
+            return lows
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            AppLog.gameDetail.e(error) { "Steam 变价记录加载失败 / Loading Steam's price changes failed: $appID" }
+            return null
         }
     }
 
@@ -692,5 +767,15 @@ class GameDetailViewModel(
         val foundUUID = lookup.game?.id
         uuid = foundUUID
         return foundUUID
+    }
+
+    private companion object {
+
+        /**
+         * 变价记录从什么时候查起：Steam 在阿根廷和土耳其 2023 年 11 月改收美元，更早的都不是美元。
+         * How far back to read price changes: Steam switched Argentina and Turkey to US dollars in November 2023, so
+         * nothing earlier is in dollars.
+         */
+        const val STEAM_USD_SINCE = "2023-11-01T00:00:00Z"
     }
 }

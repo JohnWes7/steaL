@@ -1,11 +1,45 @@
 package io.github.johnwes7.steal.shared.models.itad
 
 import kotlinx.serialization.Serializable
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 
 // `GET https://api.isthereanydeal.com/games/history/v2?id=<UUID>&country=<CC>` 的响应顶层是 [ItadPriceChange] 的数组，
 // 从新到旧排，Service 直接解成 `List<ItadPriceChange>`。
 // The response root of `GET https://api.isthereanydeal.com/games/history/v2?id=<UUID>&country=<CC>` is an array of
 // [ItadPriceChange], newest first, decoded by the service straight into `List<ItadPriceChange>`.
+
+// MARK: - 美元史低 / US dollar lows
+
+/**
+ * 从一家商店的变价记录（从新到旧）算出截至 [now] 的三档美元最低价，其他货币的记录不算；某一档没有美元价格时是 `null`。
+ * Works out the three US dollar lows up to [now] from one shop's price changes, newest first, skipping changes in other
+ * currencies; a window without a US dollar price is `null`.
+ */
+fun List<ItadPriceChange>.usdLows(now: Instant): ItadPriceHistory {
+    return ItadPriceHistory(
+        all = usdLow(since = Instant.DISTANT_PAST),
+        y1 = usdLow(since = now - 365.days),
+        m3 = usdLow(since = now - 90.days),
+    )
+}
+
+private fun List<ItadPriceChange>.usdLow(since: Instant): ItadPrice? {
+    // 1. 取 since 之后的变价，加上 since 之前最近的一次：那个价格到 since 时还有效
+    // 1. Take the changes after since, plus the latest one before it, whose price was still in effect at since
+    val changesInWindow = filter { change -> Instant.parse(change.timestamp) > since }
+    val changeBeforeWindow = firstOrNull { change -> Instant.parse(change.timestamp) <= since }
+    val changesInEffect = changesInWindow + listOfNotNull(changeBeforeWindow)
+
+    // 2. 只留美元价格，取最低的
+    // 2. Keep only the US dollar prices and pick the lowest
+    val prices = changesInEffect.mapNotNull { change -> change.deal?.price }
+    val usdPrices = prices.filter { price -> price.currency == "USD" }
+    val lowestPrice = usdPrices.minByOrNull { price -> price.amountInt }
+    return lowestPrice
+}
+
+// MARK: - 变价记录 / Price changes
 
 /**
  * 一家商店的一次变价。

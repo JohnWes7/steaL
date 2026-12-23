@@ -116,10 +116,10 @@ fun PriceSectionView(
                     onToggleOffers = onToggleOffers,
                     onOfferClick = onOfferClick,
                 )
-                PriceHistory(prices = targetState.prices)
+                PriceHistory(prices = targetState.prices, hasSteamOnlyLows = targetState.hasSteamOnlyLows)
             }
-            // 永久免费：历史低价都是 0，不显示。
-            // Free forever: every historical low is zero, so they're left out.
+            // 永久免费，或美元史低没查到：只有报价。
+            // Free forever, or the US dollar lows could not be fetched: offers only.
             is PricesLoadState.LoadedWithoutHistory -> CurrentOffers(
                 prices = targetState.prices,
                 offerFilter = offerFilter,
@@ -381,9 +381,13 @@ private fun OfferShopName(name: String, isBest: Boolean) {
  * 三档历史低价（全部 / 一年 / 三个月），有几档显示几档，价格一样也不合并；一档都没有时一行说明。
  * The three historical lows (all time / one year / three months), each one that exists, even when the prices match;
  * a one-line note when there are none.
+ *
+ * [hasSteamOnlyLows] 时下面加一行说明，否则「全部」里别的商店比史低还便宜，看着像算错了。
+ * With [hasSteamOnlyLows] a line below says so; otherwise another shop's offer under "All" could be cheaper than the
+ * all-time low and look like a mistake.
  */
 @Composable
-private fun PriceHistory(prices: ItadPriceGame) {
+private fun PriceHistory(prices: ItadPriceGame, hasSteamOnlyLows: Boolean) {
     // 1. 有值的几档，颜色依次是 primary / secondary / 次要文字色
     // 1. The lows that exist, colored primary / secondary / muted in that order
     val history = prices.historyLow
@@ -415,6 +419,14 @@ private fun PriceHistory(prices: ItadPriceGame) {
             }
             HistoryRow(label = stringResource(low.labelRes), price = price, accent = low.accent)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+        if (hasSteamOnlyLows) {
+            Text(
+                text = stringResource(R.string.game_detail_history_steam_only),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 12.dp),
+            )
         }
     }
 }
@@ -473,6 +485,7 @@ private fun PriceSectionLoadedPreview() {
 private fun PriceSectionOtherStatesPreview() {
     val states = listOf(
         PricesLoadState.Loading,
+        PricesLoadState.Loaded(prices = previewPriceGame, hasSteamOnlyLows = true),
         PricesLoadState.LoadedWithoutHistory(prices = previewPriceGame),
         PricesLoadState.NotFound,
         PricesLoadState.Failed,

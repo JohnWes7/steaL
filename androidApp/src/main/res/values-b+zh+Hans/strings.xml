@@ -116,6 +116,7 @@
     <string name="game_detail_history_one_year">一年最低</string>
     <string name="game_detail_history_three_months">三个月最低</string>
     <string name="game_detail_history_empty">暂无历史价格</string>
+    <string name="game_detail_history_steam_only">只统计 Steam 的美元价格</string>
     <string name="game_detail_itad_not_found">IsThereAnyDeal 没有这款游戏的信息。</string>
     <string name="game_detail_itad_failed">信息加载失败。</string>
     <plurals name="game_detail_review_count">
