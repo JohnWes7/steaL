@@ -141,6 +141,14 @@ fun regionLabel(region: AppRegion): String {
         AppRegion.Japan -> R.string.region_name_japan
         AppRegion.Korea -> R.string.region_name_korea
         AppRegion.Europe -> R.string.region_name_europe
+        AppRegion.Canada -> R.string.region_name_canada
+        AppRegion.Brazil -> R.string.region_name_brazil
+        AppRegion.India -> R.string.region_name_india
+        AppRegion.Indonesia -> R.string.region_name_indonesia
+        AppRegion.NewZealand -> R.string.region_name_new_zealand
+        AppRegion.Philippines -> R.string.region_name_philippines
+        AppRegion.Poland -> R.string.region_name_poland
+        AppRegion.Taiwan -> R.string.region_name_taiwan
     }
     return stringResource(resourceId)
 }

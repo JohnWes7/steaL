@@ -207,6 +207,14 @@
     <string name="region_name_japan">日本</string>
     <string name="region_name_korea">韩国</string>
     <string name="region_name_europe">欧洲</string>
+    <string name="region_name_canada">加拿大</string>
+    <string name="region_name_brazil">巴西</string>
+    <string name="region_name_india">印度</string>
+    <string name="region_name_indonesia">印度尼西亚</string>
+    <string name="region_name_new_zealand">新西兰</string>
+    <string name="region_name_philippines">菲律宾</string>
+    <string name="region_name_poland">波兰</string>
+    <string name="region_name_taiwan">中国台湾</string>
 
     <!-- 语言 / Language -->
     <string name="settings_language">语言</string>
