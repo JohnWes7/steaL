@@ -73,7 +73,7 @@ This repository holds everything:
 | Price-drop and release alerts | ✅ | ✅ |
 | AI purchase advice | — | ✅ |
 | Optional account | — | ✅ |
-| 7 store regions and currencies | ✅ | ✅ |
+| 15 store regions and currencies | ✅ | ✅ |
 
 - **Deals and giveaways.** The Games tab shows today's best Steam deals and free giveaways with a
   countdown. Hot Deals is a paged grid that you can filter by genre.

@@ -48,6 +48,10 @@ enum AppTheme: String, Codable, CaseIterable, Identifiable {
 ///
 /// Steam 和第三方商店都按区定价。
 /// Steam and third-party shops both price by region.
+///
+/// 只加 ITAD 有当地价格的地区：别的国家代码 ITAD 也接受，但返回的是美国等其他地区的价格。
+/// Add only regions ITAD has local prices for: it accepts other country codes too, but answers with another region's
+/// prices, such as the US ones.
 enum AppRegion: String, Codable, CaseIterable, Identifiable {
     case australia
     case china
@@ -56,6 +60,14 @@ enum AppRegion: String, Codable, CaseIterable, Identifiable {
     case japan
     case korea
     case europe
+    case canada
+    case brazil
+    case india
+    case indonesia
+    case newZealand
+    case philippines
+    case poland
+    case taiwan
 
     /// 列表用的标识，就是 raw value。
     /// The identity for lists, which is the raw value.
@@ -72,6 +84,14 @@ enum AppRegion: String, Codable, CaseIterable, Identifiable {
         case .japan: return "Japan"
         case .korea: return "Korea"
         case .europe: return "Europe"
+        case .canada: return "Canada"
+        case .brazil: return "Brazil"
+        case .india: return "India"
+        case .indonesia: return "Indonesia"
+        case .newZealand: return "New Zealand"
+        case .philippines: return "Philippines"
+        case .poland: return "Poland"
+        case .taiwan: return "Taiwan"
         }
     }
 
@@ -85,9 +105,18 @@ enum AppRegion: String, Codable, CaseIterable, Identifiable {
         case .unitedKingdom: return "GB"
         case .japan: return "JP"
         case .korea: return "KR"
-        // EU 不是国家代码（ITAD 返回 400，Steam 退回美元），用德国代表欧元区。
-        // EU is not a country code (ITAD answers 400, Steam falls back to US dollars), so Germany stands in for the eurozone.
-        case .europe: return "DE"
+        // EU 不是国家代码（ITAD 返回 400，Steam 退回美元），用法国代表欧元区；不用德国，Steam 德国区会少一些游戏。
+        // EU is not a country code (ITAD answers 400, Steam falls back to US dollars), so France stands in for the
+        // eurozone; not Germany, whose Steam store lacks some games.
+        case .europe: return "FR"
+        case .canada: return "CA"
+        case .brazil: return "BR"
+        case .india: return "IN"
+        case .indonesia: return "ID"
+        case .newZealand: return "NZ"
+        case .philippines: return "PH"
+        case .poland: return "PL"
+        case .taiwan: return "TW"
         }
     }
 }

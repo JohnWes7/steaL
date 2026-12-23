@@ -12,6 +12,22 @@ Each version lists its changes in English first, then in Chinese.
 
 ## [Unreleased]
 
+### Added
+
+- 8 more store regions and currencies: Canada, Brazil, India, Indonesia, New Zealand, the Philippines, Poland and Taiwan.
+
+### Changed
+
+- The Europe region now uses the French Steam store instead of the German one, so games not sold in Germany show up too. Prices are still in euros.
+
+### 新增
+
+- 新增 8 个商店地区和货币：加拿大、巴西、印度、印度尼西亚、新西兰、菲律宾、波兰、中国台湾。
+
+### 改进
+
+- 「欧洲」地区改用 Steam 法国区，不再用德国区，在德国不销售的游戏现在也能看到。价格仍是欧元。
+
 ## [1.1.0] - 2026-12-14
 
 ### Added
