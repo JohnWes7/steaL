@@ -5,9 +5,11 @@ import io.github.johnwes7.steal.shared.models.itad.ItadDealsResponse
 import io.github.johnwes7.steal.shared.models.itad.ItadGameInfoResponse
 import io.github.johnwes7.steal.shared.models.itad.ItadGameLookupResponse
 import io.github.johnwes7.steal.shared.models.itad.ItadGiveaway
+import io.github.johnwes7.steal.shared.models.itad.ItadPriceChange
 import io.github.johnwes7.steal.shared.models.itad.ItadPriceGame
 import io.github.johnwes7.steal.shared.models.itad.ItadShopIDsResponse
 import io.github.johnwes7.steal.shared.models.itad.ItadShopRef
+import io.github.johnwes7.steal.shared.models.itad.game
 import io.github.johnwes7.steal.shared.models.settings.AppRegion
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -21,6 +23,8 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 
 /**
  * IsThereAnyDeal 的接口。
@@ -44,8 +48,25 @@ class ItadApi(
      * 请求成功但列表为空不是错误，返回空的 `list`。非 2xx 抛 [ItadApiException]；断网、超时、响应对不上 DTO 抛 Ktor 自己的异常。
      * An empty list from a successful request is not an error. A non-2xx status throws [ItadApiException];
      * lost connections, timeouts and bodies that do not match the DTOs throw Ktor's own exceptions.
+     *
+     * [AppRegion.isChargedInUsd] 的地区返回换成美元的价格，汇率算不出来时整次请求失败。
+     * Regions with [AppRegion.isChargedInUsd] get prices in US dollars; the whole call fails when the rate cannot be
+     * worked out.
      */
     suspend fun fetchDeals(request: ItadDealsRequest): ItadDealsResponse {
+        val region = AppRegion.entries.firstOrNull { region -> region.apiRegionCode == request.country }
+        if (region == null || !region.isChargedInUsd) {
+            return requestDeals(request)
+        }
+
+        return coroutineScope {
+            val rate = async { fetchUsdRate(region) }
+            val deals = requestDeals(request)
+            deals.inUsd(rate = rate.await())
+        }
+    }
+
+    private suspend fun requestDeals(request: ItadDealsRequest): ItadDealsResponse {
         val response = client.post("$BASE_URL/deals/v2") {
             header(API_KEY_HEADER, apiKey)
             contentType(ContentType.Application.Json)
@@ -168,12 +189,28 @@ class ItadApi(
      * empty [uuids] returns an empty list without a request, because the server rejects an empty array; at most 200
      * per call. A non-2xx status throws [ItadApiException]; lost connections, timeouts and decoding failures throw
      * Ktor's own exceptions.
+     *
+     * [AppRegion.isChargedInUsd] 的地区返回换成美元的价格，汇率算不出来时整次请求失败。
+     * Regions with [AppRegion.isChargedInUsd] get prices in US dollars; the whole call fails when the rate cannot be
+     * worked out.
      */
     suspend fun fetchPrices(uuids: List<String>, region: AppRegion): List<ItadPriceGame> {
         if (uuids.isEmpty()) {
             return emptyList()
         }
+        if (!region.isChargedInUsd) {
+            return requestPrices(uuids = uuids, region = region)
+        }
 
+        return coroutineScope {
+            val pendingRate = async { fetchUsdRate(region) }
+            val prices = requestPrices(uuids = uuids, region = region)
+            val rate = pendingRate.await()
+            prices.map { game -> game.inUsd(rate) }
+        }
+    }
+
+    private suspend fun requestPrices(uuids: List<String>, region: AppRegion): List<ItadPriceGame> {
         val response = client.post("$BASE_URL/games/prices/v3") {
             header(API_KEY_HEADER, apiKey)
             parameter("country", region.apiRegionCode)
@@ -185,6 +222,76 @@ class ItadApi(
 
         val prices: List<ItadPriceGame> = response.body()
         return prices
+    }
+
+    /**
+     * 取一个游戏在 [region] 的 [shopID] 商店从 [since]（ISO 8601）起的变价记录（`GET /games/history/v2`），从新到旧。
+     * Fetches one game's price changes at the shop [shopID] in [region] since [since] (ISO 8601)
+     * (`GET /games/history/v2`), newest first.
+     *
+     * 金额是商店实际收的货币，没有换算过。非 2xx 抛 [ItadApiException]；断网、超时、解码失败抛 Ktor 自己的异常。
+     * Amounts are in the currency the shop charges, not converted. A non-2xx status throws [ItadApiException]; lost
+     * connections, timeouts and decoding failures throw Ktor's own exceptions.
+     */
+    suspend fun fetchPriceHistory(
+        uuid: String,
+        shopID: Int,
+        region: AppRegion,
+        since: String,
+    ): List<ItadPriceChange> {
+        val response = client.get("$BASE_URL/games/history/v2") {
+            header(API_KEY_HEADER, apiKey)
+            parameter("id", uuid)
+            parameter("country", region.apiRegionCode)
+            parameter("shops", shopID)
+            parameter("since", since)
+        }
+        ensureSuccess(response)
+
+        val changes: List<ItadPriceChange> = response.body()
+        return changes
+    }
+
+    // MARK: - 汇率 / Exchange rate
+
+    /**
+     * 算出 ITAD 现在用的汇率：1 美元等于多少 [region] 的货币；算不出来抛 [ItadUsdRateException]。
+     * Works out the exchange rate ITAD is using now, as how much of [region]'s currency one US dollar is worth; throws
+     * [ItadUsdRateException] when it cannot.
+     *
+     * 同一款游戏的 Steam 原价，`history/v2` 给美元、`prices/v3` 给 ITAD 换算后的，两个相除。不用别处的汇率：和 ITAD
+     * 的差一点，换回来就会差一美分。
+     * It divides the same game's regular Steam price from `prices/v3`, converted by ITAD, by the US dollar one from
+     * `history/v2`. A rate from elsewhere differs slightly from ITAD's and would leave prices a cent off.
+     */
+    private suspend fun fetchUsdRate(region: AppRegion): Double = coroutineScope {
+        // 1. 同时查参照游戏的变价记录和换算后的价格
+        // 1. Fetch the reference game's price changes and converted price together
+        val pendingChanges = async {
+            fetchPriceHistory(
+                uuid = RATE_REFERENCE_UUID,
+                shopID = ItadShopRef.STEAM_ID,
+                region = region,
+                since = RATE_REFERENCE_SINCE,
+            )
+        }
+        val games = requestPrices(uuids = listOf(RATE_REFERENCE_UUID), region = region)
+
+        // 2. 取两边的 Steam 原价；变价记录只认美元的，最新的在最前
+        // 2. Take the regular Steam price from both; among the changes only US dollar ones count, newest first
+        val changes = pendingChanges.await()
+        val latestUsdChange = changes.firstOrNull { change -> change.deal?.regular?.currency == "USD" }
+        val usdPrice = latestUsdChange?.deal?.regular
+        val referenceGame = games.game(RATE_REFERENCE_UUID)
+        val steamOffer = referenceGame?.deals?.firstOrNull { deal -> deal.shop.id == ItadShopRef.STEAM_ID }
+        val convertedPrice = steamOffer?.regular
+        if (usdPrice == null || convertedPrice == null) {
+            throw ItadUsdRateException(region = region)
+        }
+
+        // 3. 相除
+        // 3. Divide them
+        convertedPrice.amountInt.toDouble() / usdPrice.amountInt
     }
 
     /**
@@ -212,6 +319,19 @@ class ItadApi(
          * The name of the header that carries the key.
          */
         const val API_KEY_HEADER: String = "ITAD-API-Key"
+
+        /**
+         * 算汇率用的参照游戏：Cyberpunk 2077。
+         * The reference game for the exchange rate: Cyberpunk 2077.
+         */
+        const val RATE_REFERENCE_UUID: String = "018d937f-2997-7131-b8b9-7c8af4825fa8"
+
+        /**
+         * 参照游戏的变价记录从什么时候查起；不传只给近三个月的，那段时间没变价就是空的。
+         * How far back to read the reference game's price changes; without it only the last three months come back,
+         * which is empty when the price did not change.
+         */
+        private const val RATE_REFERENCE_SINCE = "2026-01-01T00:00:00Z"
     }
 }
 
@@ -229,6 +349,15 @@ class ItadApiException(
     val statusCode: Int,
     val body: String,
 ) : Exception("ITAD request failed with HTTP $statusCode: ${body.take(MAX_BODY_IN_MESSAGE)}")
+
+/**
+ * [region] 的汇率算不出来：参照游戏没有美元的变价记录，或没有 Steam 报价。
+ * The exchange rate for [region] cannot be worked out: the reference game has no US dollar price change or no Steam
+ * offer.
+ */
+class ItadUsdRateException(
+    val region: AppRegion,
+) : Exception("No reference price to work out the US dollar rate for ${region.apiRegionCode}")
 
 /**
  * 异常消息里最多带多少字符的响应原文，避免日志被长响应刷屏。

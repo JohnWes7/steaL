@@ -3,6 +3,7 @@ package io.github.johnwes7.steal.shared.services
 import io.github.johnwes7.steal.shared.models.app.LoadError
 import io.github.johnwes7.steal.shared.models.itad.ItadDealsFilter
 import io.github.johnwes7.steal.shared.models.itad.ItadDealsRequest
+import io.github.johnwes7.steal.shared.models.itad.ItadPrice
 import io.github.johnwes7.steal.shared.models.itad.game
 import io.github.johnwes7.steal.shared.models.settings.AppRegion
 import io.ktor.client.HttpClient
@@ -349,6 +350,166 @@ class ItadApiTest {
         assertTrue(prices.isEmpty())
     }
 
+    // MARK: - 变价记录和换成美元 / Price changes and US dollars
+
+    /**
+     * 变价记录发 `GET /games/history/v2`，带游戏、地区、商店和起始时间；金额保持商店实际收的货币，`deal` 可以是 `null`。
+     * Price changes send `GET /games/history/v2` with the game, region, shop and start time; amounts stay in the
+     * currency the shop charges, and `deal` may be `null`.
+     */
+    @Test
+    fun fetchPriceHistorySendsExpectedRequest() = runTest {
+        var captured: HttpRequestData? = null
+        val api = makeApi { request ->
+            captured = request
+            respond(content = HISTORY_BODY, status = HttpStatusCode.OK, headers = JSON_HEADERS)
+        }
+
+        val changes = api.fetchPriceHistory(
+            uuid = STARDEW_VALLEY,
+            shopID = 61,
+            region = AppRegion.Turkey,
+            since = "2026-01-01T00:00:00Z",
+        )
+
+        val request = captured!!
+        assertEquals(HttpMethod.Get, request.method)
+        assertEquals("/games/history/v2", request.url.encodedPath)
+        assertEquals(STARDEW_VALLEY, request.url.parameters["id"])
+        assertEquals("TR", request.url.parameters["country"])
+        assertEquals("61", request.url.parameters["shops"])
+        assertEquals("2026-01-01T00:00:00Z", request.url.parameters["since"])
+        assertEquals(TEST_KEY, request.headers[ItadApi.API_KEY_HEADER])
+
+        assertEquals(2, changes.size)
+        assertNull(changes[0].deal)
+        assertEquals(ItadPrice(amount = 44.99, amountInt = 4499, currency = "USD"), changes[1].deal?.regular)
+    }
+
+    /**
+     * 土耳其的比价全部换成美元，和 Steam 实际收的一致；免费的还是 0，没有的史低还是 `null`。
+     * Turkey's prices all come back in US dollars, matching what Steam charges; free stays 0 and a missing low stays
+     * `null`.
+     */
+    @Test
+    fun fetchPricesConvertsToUsd() = runTest {
+        val api = makeUsdRegionApi()
+
+        val prices = api.fetchPrices(uuids = listOf(STARDEW_VALLEY), region = AppRegion.Turkey)
+
+        val game = prices.game(STARDEW_VALLEY)!!
+        assertEquals(ItadPrice(amount = 5.99, amountInt = 599, currency = "USD"), game.deals[0].regular)
+        assertEquals(ItadPrice(amount = 3.59, amountInt = 359, currency = "USD"), game.deals[0].price)
+        assertEquals(ItadPrice(amount = 0.23, amountInt = 23, currency = "USD"), game.deals[0].storeLow)
+        assertEquals(ItadPrice(amount = 0.0, amountInt = 0, currency = "USD"), game.deals[1].price)
+        assertEquals(ItadPrice(amount = 0.23, amountInt = 23, currency = "USD"), game.historyLow.all)
+        assertEquals(ItadPrice(amount = 0.98, amountInt = 98, currency = "USD"), game.historyLow.y1)
+        assertNull(game.historyLow.m3)
+    }
+
+    /**
+     * 优惠列表按请求里的国家代码认出土耳其，同样换成美元。
+     * The deals list recognises Turkey by the request's country code and is converted the same way.
+     */
+    @Test
+    fun fetchDealsConvertsToUsd() = runTest {
+        val api = makeUsdRegionApi()
+
+        val response = api.fetchDeals(homeRequest.copy(country = "TR"))
+
+        val deal = response.list.single().deal
+        assertEquals(ItadPrice(amount = 3.59, amountInt = 359, currency = "USD"), deal.price)
+        assertEquals(ItadPrice(amount = 5.99, amountInt = 599, currency = "USD"), deal.regular)
+        assertEquals(ItadPrice(amount = 0.23, amountInt = 23, currency = "USD"), deal.historyLow)
+        assertEquals(ItadPrice(amount = 0.98, amountInt = 98, currency = "USD"), deal.historyLow1y)
+        assertNull(deal.historyLow3m)
+    }
+
+    /**
+     * 只有阿根廷和土耳其要换算；其他地区只发一次请求，价格原样返回。
+     * Only Argentina and Turkey are converted; other regions send a single request and get prices as they are.
+     */
+    @Test
+    fun otherRegionsAreNotConverted() = runTest {
+        val usdRegions = AppRegion.entries.filter { region -> region.isChargedInUsd }
+        assertEquals(listOf(AppRegion.Argentina, AppRegion.Turkey), usdRegions)
+
+        val otherRegions = AppRegion.entries - usdRegions
+        for (region in otherRegions) {
+            var requestCount = 0
+            val api = makeApi { request ->
+                requestCount += 1
+                val body = if (request.url.encodedPath == "/deals/v2") DEALS_TRY_BODY else PRICES_BODY
+                respond(content = body, status = HttpStatusCode.OK, headers = JSON_HEADERS)
+            }
+
+            val prices = api.fetchPrices(uuids = listOf(ELDEN_RING), region = region)
+            val deals = api.fetchDeals(homeRequest.copy(country = region.apiRegionCode))
+
+            assertEquals(2, requestCount, "$region")
+            assertEquals("AUD", prices.game(ELDEN_RING)?.allTimeLow?.currency)
+            assertEquals("TRY", deals.list.single().deal.price.currency)
+        }
+    }
+
+    /**
+     * 算汇率的请求失败时，比价和优惠列表都整次失败，不返回没换算的价格。
+     * When a request for the rate fails, prices and deals both fail as a whole instead of returning unconverted prices.
+     */
+    @Test
+    fun failedRateRequestFailsTheWholeCall() = runTest {
+        val api = makeUsdRegionApi(historyStatus = HttpStatusCode.Forbidden, historyBody = FORBIDDEN_BODY)
+
+        val pricesError = assertFailsWith<ItadApiException> {
+            api.fetchPrices(uuids = listOf(STARDEW_VALLEY), region = AppRegion.Turkey)
+        }
+        val dealsError = assertFailsWith<ItadApiException> {
+            api.fetchDeals(homeRequest.copy(country = "TR"))
+        }
+
+        assertEquals(LoadError.Server(403), LoadError.from(pricesError))
+        assertEquals(LoadError.Server(403), LoadError.from(dealsError))
+    }
+
+    /**
+     * 参照游戏没有美元的变价记录时算不出汇率，抛 [ItadUsdRateException]，归成 `LoadError.Unknown`。
+     * Without a US dollar price change for the reference game there is no rate, which throws [ItadUsdRateException],
+     * normalised to `LoadError.Unknown`.
+     */
+    @Test
+    fun missingReferencePriceThrows() = runTest {
+        val api = makeUsdRegionApi(historyBody = "[]")
+
+        val error = assertFailsWith<ItadUsdRateException> {
+            api.fetchPrices(uuids = listOf(STARDEW_VALLEY), region = AppRegion.Turkey)
+        }
+
+        assertEquals(AppRegion.Turkey, error.region)
+        assertEquals(LoadError.Unknown, LoadError.from(error))
+    }
+
+    /**
+     * 扮演土耳其区的 ITAD：变价记录是美元，比价和优惠列表是里拉；[historyStatus] / [historyBody] 换掉变价记录的响应。
+     * Plays ITAD in Turkey: price changes in US dollars, prices and deals in lira; [historyStatus] and [historyBody]
+     * replace the price change response.
+     */
+    private fun makeUsdRegionApi(
+        historyStatus: HttpStatusCode = HttpStatusCode.OK,
+        historyBody: String = HISTORY_BODY,
+    ): ItadApi {
+        val api = makeApi { request ->
+            when (request.url.encodedPath) {
+                "/games/history/v2" -> {
+                    assertEquals(ItadApi.RATE_REFERENCE_UUID, request.url.parameters["id"])
+                    respond(content = historyBody, status = historyStatus, headers = JSON_HEADERS)
+                }
+                "/deals/v2" -> respond(content = DEALS_TRY_BODY, status = HttpStatusCode.OK, headers = JSON_HEADERS)
+                else -> respond(content = PRICES_TRY_BODY, status = HttpStatusCode.OK, headers = JSON_HEADERS)
+            }
+        }
+        return api
+    }
+
     /**
      * 三个接口非 2xx 都抛 [ItadApiException]（如 `info/v2` 传错 ID 时的 400）。
      * All three endpoints throw [ItadApiException] on a non-2xx (such as `info/v2`'s 400 for a wrong ID).
@@ -399,11 +560,37 @@ class ItadApiTest {
         const val PRICES_BODY =
             """[{"id":"018d937f-590c-728b-ac35-38bcff85f086","historyLow":{"all":{"amount":45.53,"amountInt":4553,"currency":"AUD"},"y1":null,"m3":null},"deals":[]}]"""
 
+        /**
+         * 参照游戏 Cyberpunk 2077 在土耳其 Steam 的变价记录：最新一条没有报价，前一条是美元（2026-12-21 的真实价格）。
+         * The reference game Cyberpunk 2077's changes on Steam in Turkey: the newest has no offer, the one before is in
+         * US dollars (real prices from 2026-12-21).
+         */
+        const val HISTORY_BODY =
+            """[{"timestamp":"2026-12-18T19:21:04+01:00","shop":{"id":61,"name":"Steam"},"deal":null},{"timestamp":"2026-12-17T19:21:04+01:00","shop":{"id":61,"name":"Steam"},"deal":{"price":{"amount":13.49,"amountInt":1349,"currency":"USD"},"regular":{"amount":44.99,"amountInt":4499,"currency":"USD"},"cut":70}}]"""
+
+        /**
+         * 土耳其的比价响应：参照游戏，和 Stardew Valley 的 Steam 报价、一条免费报价（金额按 2026-12-21 的真实汇率）。
+         * A prices response for Turkey: the reference game, plus Stardew Valley's Steam offer and a free one (amounts at
+         * the real rate of 2026-12-21).
+         */
+        const val PRICES_TRY_BODY =
+            """[{"id":"018d937f-2997-7131-b8b9-7c8af4825fa8","historyLow":{"all":null,"y1":null,"m3":null},"deals":[{"shop":{"id":61,"name":"Steam"},"price":{"amount":693.93,"amountInt":69393,"currency":"TRY"},"regular":{"amount":2314.3,"amountInt":231430,"currency":"TRY"},"cut":70,"voucher":null,"storeLow":null,"flag":null,"drm":[],"platforms":[],"timestamp":"2026-12-17T19:21:04+01:00","expiry":null,"url":"https://itad.link/a/"}]},{"id":"018d937e-f835-710c-b95b-928e277b187e","historyLow":{"all":{"amount":12,"amountInt":1200,"currency":"TRY"},"y1":{"amount":50.33,"amountInt":5033,"currency":"TRY"},"m3":null},"deals":[{"shop":{"id":61,"name":"Steam"},"price":{"amount":184.67,"amountInt":18467,"currency":"TRY"},"regular":{"amount":308.13,"amountInt":30813,"currency":"TRY"},"cut":40,"voucher":null,"storeLow":{"amount":12,"amountInt":1200,"currency":"TRY"},"flag":null,"drm":[],"platforms":[],"timestamp":"2026-12-17T19:21:04+01:00","expiry":null,"url":"https://itad.link/b/"},{"shop":{"id":16,"name":"Epic Game Store"},"price":{"amount":0,"amountInt":0,"currency":"TRY"},"regular":{"amount":308.13,"amountInt":30813,"currency":"TRY"},"cut":100,"voucher":null,"storeLow":null,"flag":null,"drm":[],"platforms":[],"timestamp":"2026-12-17T19:21:04+01:00","expiry":null,"url":"https://itad.link/c/"}]}]"""
+
+        /**
+         * 土耳其的优惠列表响应，只有 Stardew Valley 一条。
+         * A deals response for Turkey with only Stardew Valley.
+         */
+        const val DEALS_TRY_BODY =
+            """{"nextOffset":null,"hasMore":false,"list":[{"id":"018d937e-f835-710c-b95b-928e277b187e","slug":"stardew-valley","title":"Stardew Valley","type":"game","mature":false,"assets":{},"deal":{"shop":{"id":61,"name":"Steam"},"price":{"amount":184.67,"amountInt":18467,"currency":"TRY"},"regular":{"amount":308.13,"amountInt":30813,"currency":"TRY"},"cut":40,"voucher":null,"storeLow":{"amount":12,"amountInt":1200,"currency":"TRY"},"historyLow":{"amount":12,"amountInt":1200,"currency":"TRY"},"historyLow_1y":{"amount":50.33,"amountInt":5033,"currency":"TRY"},"historyLow_3m":null,"flag":null,"drm":[],"platforms":[],"timestamp":"2026-12-17T19:21:04+01:00","expiry":null,"url":"https://itad.link/b/"}}]}"""
+
         /** 400 的响应原文（形状不重要）/ A 400 reply (its shape does not matter). */
         const val BAD_REQUEST_BODY = """{"status_code":400,"reason_phrase":"Bad Request"}"""
 
         /** ELDEN RING 的 ITAD UUID / ELDEN RING's ITAD UUID. */
         const val ELDEN_RING = "018d937f-590c-728b-ac35-38bcff85f086"
+
+        /** Stardew Valley 的 ITAD UUID / Stardew Valley's ITAD UUID. */
+        const val STARDEW_VALLEY = "018d937e-f835-710c-b95b-928e277b187e"
 
         /** ITAD 没收录的假 UUID / A made-up UUID ITAD does not track. */
         const val UNKNOWN_UUID = "00000000-0000-0000-0000-000000000000"
