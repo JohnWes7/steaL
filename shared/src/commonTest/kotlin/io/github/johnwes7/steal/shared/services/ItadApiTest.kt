@@ -300,9 +300,9 @@ class ItadApiTest {
     }
 
     /**
-     * 比价发 `POST /games/prices/v3?country=<代码>&deals=false`（Europe 是 `DE`），请求体是 UUID 数组；
+     * 比价发 `POST /games/prices/v3?country=<代码>&deals=false`（Europe 是 `FR`），请求体是 UUID 数组；
      * 响应是稀疏的，没有价格的 UUID 取不到。
-     * Prices send `POST /games/prices/v3?country=<code>&deals=false` (`DE` for Europe) with an array of UUIDs as the
+     * Prices send `POST /games/prices/v3?country=<code>&deals=false` (`FR` for Europe) with an array of UUIDs as the
      * body; the response is sparse, so a UUID without prices is not found.
      */
     @Test
@@ -318,7 +318,7 @@ class ItadApiTest {
         val request = captured!!
         assertEquals(HttpMethod.Post, request.method)
         assertEquals("/games/prices/v3", request.url.encodedPath)
-        assertEquals("DE", request.url.parameters["country"])
+        assertEquals("FR", request.url.parameters["country"])
         assertEquals("false", request.url.parameters["deals"])
         assertNull(request.url.parameters["key"])
         assertEquals(TEST_KEY, request.headers[ItadApi.API_KEY_HEADER])

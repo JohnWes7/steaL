@@ -125,8 +125,8 @@ class SteamApiTest {
     // MARK: - 详情 / Details
 
     /**
-     * 详情请求发到 `GET /api/appdetails`，带一个 appID、地区代码（Europe 是 `DE`）和 `l=`，不带 `filters`。
-     * The details request goes to `GET /api/appdetails` with one appID, the region code (`DE` for Europe) and
+     * 详情请求发到 `GET /api/appdetails`，带一个 appID、地区代码（Europe 是 `FR`）和 `l=`，不带 `filters`。
+     * The details request goes to `GET /api/appdetails` with one appID, the region code (`FR` for Europe) and
      * `l=`, and no `filters`.
      */
     @Test
@@ -144,7 +144,7 @@ class SteamApiTest {
         assertEquals("store.steampowered.com", request.url.host)
         assertEquals("/api/appdetails", request.url.encodedPath)
         assertEquals("1245620", request.url.parameters["appids"])
-        assertEquals("DE", request.url.parameters["cc"])
+        assertEquals("FR", request.url.parameters["cc"])
         assertEquals("schinese", request.url.parameters["l"])
         assertNull(request.url.parameters["filters"])
     }
@@ -244,8 +244,8 @@ class SteamApiTest {
     // MARK: - 搜索 / Search
 
     /**
-     * 搜索请求发到 `GET /api/storesearch`，`term` 去掉首尾空白，带地区代码（Europe 是 `DE`）和 `l=`。
-     * The search request goes to `GET /api/storesearch` with `term` trimmed, the region code (`DE` for Europe)
+     * 搜索请求发到 `GET /api/storesearch`，`term` 去掉首尾空白，带地区代码（Europe 是 `FR`）和 `l=`。
+     * The search request goes to `GET /api/storesearch` with `term` trimmed, the region code (`FR` for Europe)
      * and `l=`.
      */
     @Test
@@ -263,7 +263,7 @@ class SteamApiTest {
         assertEquals("store.steampowered.com", request.url.host)
         assertEquals("/api/storesearch", request.url.encodedPath)
         assertEquals("elden ring", request.url.parameters["term"])
-        assertEquals("DE", request.url.parameters["cc"])
+        assertEquals("FR", request.url.parameters["cc"])
         assertEquals("schinese", request.url.parameters["l"])
     }
 
