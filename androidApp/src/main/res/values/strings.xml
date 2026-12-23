@@ -250,6 +250,8 @@
     <string name="region_name_philippines">Philippines</string>
     <string name="region_name_poland">Poland</string>
     <string name="region_name_taiwan">Taiwan</string>
+    <string name="region_name_argentina">Argentina (USD)</string>
+    <string name="region_name_turkey">Turkey (USD)</string>
 
     <!-- 语言 / Language -->
     <string name="settings_language">Language</string>

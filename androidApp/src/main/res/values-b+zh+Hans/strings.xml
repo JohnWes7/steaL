@@ -215,6 +215,8 @@
     <string name="region_name_philippines">菲律宾</string>
     <string name="region_name_poland">波兰</string>
     <string name="region_name_taiwan">中国台湾</string>
+    <string name="region_name_argentina">阿根廷（美元）</string>
+    <string name="region_name_turkey">土耳其（美元）</string>
 
     <!-- 语言 / Language -->
     <string name="settings_language">语言</string>
