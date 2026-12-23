@@ -2,9 +2,15 @@ package io.github.johnwes7.steal.shared.viewmodels
 
 import io.github.johnwes7.steal.shared.models.app.LoadError
 import io.github.johnwes7.steal.shared.models.app.WishlistItem
+import io.github.johnwes7.steal.shared.models.itad.ItadPrice
+import io.github.johnwes7.steal.shared.models.itad.ItadPriceGame
+import io.github.johnwes7.steal.shared.models.itad.ItadPriceHistory
 import io.github.johnwes7.steal.shared.models.settings.AppRegion
 import io.github.johnwes7.steal.shared.models.settings.AppTheme
 import io.github.johnwes7.steal.shared.models.steam.SteamAppDetails
+import io.github.johnwes7.steal.shared.models.steam.SteamAppDetails.GameKind
+import io.github.johnwes7.steal.shared.services.GamePrices
+import io.github.johnwes7.steal.shared.services.GamePricesFetcher
 import io.github.johnwes7.steal.shared.services.InMemoryPreferencesDataStore
 import io.github.johnwes7.steal.shared.services.InMemoryWishlistDao
 import io.github.johnwes7.steal.shared.services.ItadApi
@@ -20,7 +26,6 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
-import io.ktor.client.engine.mock.toByteArray
 import io.ktor.client.plugins.cache.storage.CacheStorage
 import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.HttpResponseData
@@ -43,13 +48,10 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 /**
  * [GameDetailViewModel] 的状态测试：一个假引擎同时扮演 Steam 和 ITAD，按路径回答，不联网。
@@ -191,6 +193,28 @@ class GameDetailViewModelTest {
         assertTrue(prices is PricesLoadState.LoadedWithoutHistory)
     }
 
+    /**
+     * 历史低价的来源决定状态：ITAD 给的照常显示，只算 Steam 的多一个标记，没有能用的就不带历史低价。
+     * The source of the historical lows decides the state: ITAD's show as usual, Steam-only ones carry a flag, and
+     * unusable ones leave the lows out.
+     */
+    @Test
+    fun lowsSourceDecidesPricesState() {
+        val low = ItadPrice(amount = 2.99, amountInt = 299, currency = "USD")
+        val lows = ItadPriceHistory(all = low, y1 = null, m3 = null)
+        val prices = ItadPriceGame(id = GAME_UUID, historyLow = lows, deals = emptyList())
+        val states = GamePrices.LowsSource.entries.associateWith { source ->
+            PricesLoadState.from(gamePrices = GamePrices(prices = prices, lowsSource = source), kind = GameKind.Paid)
+        }
+
+        assertEquals(PricesLoadState.Loaded(prices = prices), states[GamePrices.LowsSource.AllShops])
+        assertEquals(
+            PricesLoadState.Loaded(prices = prices, hasSteamOnlyLows = true),
+            states[GamePrices.LowsSource.SteamOnly],
+        )
+        assertEquals(PricesLoadState.LoadedWithoutHistory(prices = prices), states[GamePrices.LowsSource.Unavailable])
+    }
+
     // MARK: - 查不到与失败 / Misses and failures
 
     /**
@@ -303,98 +327,6 @@ class GameDetailViewModelTest {
         assertEquals(1, servers.lookupRequestCount.value)
         assertEquals(1, servers.infoRequestCount.value)
         assertEquals(listOf("AU", "AU"), servers.pricesCountries.value)
-    }
-
-    // MARK: - 收美元的地区 / Regions charged in US dollars
-
-    /**
-     * 土耳其：历史低价换成从 Steam 变价记录算出的美元价，变价记录只查一次。
-     * Turkey: the historical lows become the US dollar ones worked out from Steam's price changes, requested once.
-     */
-    @Test
-    fun usdRegionUsesSteamLows() = runTest {
-        val servers = FakeServers()
-        val viewModel = servers.makeViewModel(uuid = GAME_UUID, settingsRepository = turkeySettings())
-
-        viewModel.loadIfNeeded(steamLanguage = "english")
-
-        val state = viewModel.itadPricesState.first { state -> state is PricesLoadState.Loaded }
-        assertTrue(state is PricesLoadState.Loaded)
-        assertTrue(state.hasSteamOnlyLows)
-        val lows = state.prices.historyLow
-        assertEquals(299, lows.all?.amountInt)
-        assertEquals(299, lows.y1?.amountInt)
-        assertEquals(359, lows.m3?.amountInt)
-        assertEquals("USD", lows.all?.currency)
-        assertEquals(listOf("TR/61"), servers.historyRequests.value)
-    }
-
-    /**
-     * 变价记录查失败：报价照样显示，只是没有历史低价。
-     * The price changes fail: the offers still show, only without the historical lows.
-     */
-    @Test
-    fun failedSteamLowsKeepOffers() = runTest {
-        val servers = FakeServers()
-        servers.historyStatus = HttpStatusCode.InternalServerError
-        servers.pricesDeals = STEAM_SALE_DEALS
-        val viewModel = servers.makeViewModel(uuid = GAME_UUID, settingsRepository = turkeySettings())
-
-        viewModel.loadIfNeeded(steamLanguage = "english")
-
-        val state = viewModel.itadPricesState.first { state -> state is PricesLoadState.LoadedWithoutHistory }
-        assertTrue(state is PricesLoadState.LoadedWithoutHistory)
-        assertEquals(2, state.prices.deals.size)
-    }
-
-    /**
-     * 没有比价时和其他地区一样是「没有找到」，不管变价记录里有没有价格。
-     * Without prices it is "not found" as in other regions, whatever the price changes hold.
-     */
-    @Test
-    fun usdRegionWithoutPricesIsNotFound() = runTest {
-        val servers = FakeServers()
-        servers.hasPrices = false
-        val viewModel = servers.makeViewModel(uuid = GAME_UUID, settingsRepository = turkeySettings())
-
-        viewModel.loadIfNeeded(steamLanguage = "english")
-
-        viewModel.itadPricesState.first { state -> state == PricesLoadState.NotFound }
-    }
-
-    /**
-     * 不需要美元史低时不查变价记录：其他地区，和土耳其的永久免费游戏。
-     * The price changes are not requested when the US dollar lows are not needed: other regions, and free-forever games
-     * in Turkey.
-     */
-    @Test
-    fun priceChangesOnlyRequestedWhenNeeded() = runTest {
-        val australiaServers = FakeServers()
-        val australiaViewModel = australiaServers.makeViewModel(uuid = GAME_UUID)
-        australiaViewModel.loadIfNeeded(steamLanguage = "english")
-        val australiaState = australiaViewModel.itadPricesState.first { state -> state is PricesLoadState.Loaded }
-        assertTrue(australiaState is PricesLoadState.Loaded)
-        assertFalse(australiaState.hasSteamOnlyLows)
-        assertEquals(999, australiaState.prices.allTimeLow?.amountInt)
-
-        val freeServers = FakeServers()
-        freeServers.detailsData = FREE_FOREVER_DATA
-        val freeViewModel = freeServers.makeViewModel(uuid = GAME_UUID, settingsRepository = turkeySettings())
-        freeViewModel.loadIfNeeded(steamLanguage = "english")
-        freeViewModel.itadPricesState.first { state -> state is PricesLoadState.LoadedWithoutHistory }
-
-        assertEquals(emptyList(), australiaServers.historyRequests.value)
-        assertEquals(emptyList(), freeServers.historyRequests.value)
-    }
-
-    /**
-     * 地区已经选了土耳其的设置。
-     * Settings with Turkey already picked as the region.
-     */
-    private suspend fun turkeySettings(): SettingsRepository {
-        val settings = SettingsRepository(dataStore = InMemoryPreferencesDataStore())
-        settings.setRegion(AppRegion.Turkey)
-        return settings
     }
 
     // MARK: - 地区和语言 / Region and language
@@ -655,14 +587,6 @@ class GameDetailViewModelTest {
     // MARK: - 假服务器 / Fake servers
 
     /**
-     * 固定在 2026-12-23 的时钟，和变价记录的样例对应。
-     * A clock stopped at 2026-12-23, matching the sample price changes.
-     */
-    private object FixedClock : Clock {
-        override fun now(): Instant = Instant.parse("2026-12-23T00:00:00Z")
-    }
-
-    /**
      * 一次测试里的假 Steam 和 ITAD：按设好的内容和状态码回答，记下收到的请求，还能用闸门卡住请求。
      * The fake Steam and ITAD for one test: answers with the configured content and status codes, records the
      * requests it receives, and can hold a request at a gate.
@@ -697,9 +621,6 @@ class GameDetailViewModelTest {
         /** 比价里的报价（JSON 数组）/ The offers in the prices (a JSON array). */
         var pricesDeals: String = "[]"
 
-        /** 这款游戏的变价记录接口的状态码 / The status code for this game's price changes. */
-        var historyStatus: HttpStatusCode = HttpStatusCode.OK
-
         /** 按地区代码卡住比价请求的闸门 / Gates holding prices requests, by region code. */
         val pricesGates = mutableMapOf<String, CompletableDeferred<Unit>>()
 
@@ -714,9 +635,6 @@ class GameDetailViewModelTest {
 
         /** 在闸门上被取消的比价请求的地区 / The region of each prices request cancelled at its gate. */
         val cancelledPricesCountries = MutableStateFlow<List<String>>(emptyList())
-
-        /** 收到的这款游戏的变价记录请求，「地区/商店」，按顺序 / Price change requests for this game as "region/shop", in order. */
-        val historyRequests = MutableStateFlow<List<String>>(emptyList())
 
         /** 收到的信息请求数 / The number of info requests received. */
         val infoRequestCount = MutableStateFlow(0)
@@ -735,15 +653,16 @@ class GameDetailViewModelTest {
             val client = HttpClient(engine) {
                 installAppPlugins(logsRequests = false, cacheStorage = CacheStorage.Unlimited())
             }
+            val itadApi = ItadApi(client = client, apiKey = "test-key")
             return GameDetailViewModel(
                 appID = APP_ID,
                 uuid = uuid,
                 initialTitle = TITLE,
                 steamApi = SteamApi(client = client),
-                itadApi = ItadApi(client = client, apiKey = "test-key"),
+                itadApi = itadApi,
+                gamePricesFetcher = GamePricesFetcher(itadApi = itadApi),
                 settingsRepository = settingsRepository,
                 wishlistRepository = WishlistRepository(wishlistDao = wishlistDao),
-                clock = FixedClock,
             )
         }
 
@@ -761,9 +680,6 @@ class GameDetailViewModelTest {
             }
             if (path == "/games/prices/v3") {
                 return answerPrices(request)
-            }
-            if (path == "/games/history/v2") {
-                return answerHistory(request)
             }
             if (path == "/games/info/v2") {
                 infoRequestCount.update { count -> count + 1 }
@@ -800,28 +716,7 @@ class GameDetailViewModelTest {
             return respond(content = body, status = HttpStatusCode.OK, headers = JSON_HEADERS)
         }
 
-        private fun MockRequestHandleScope.answerHistory(request: HttpRequestData): HttpResponseData {
-            // 算汇率用的参照游戏：总是成功，不记
-            // The reference game for the exchange rate: always succeeds and is not recorded
-            val uuid = request.url.parameters["id"]
-            if (uuid == ItadApi.RATE_REFERENCE_UUID) {
-                return respond(content = REFERENCE_HISTORY, status = HttpStatusCode.OK, headers = JSON_HEADERS)
-            }
-
-            val country = request.url.parameters["country"]
-            val shop = request.url.parameters["shops"]
-            historyRequests.update { requests -> requests + "$country/$shop" }
-            return respond(content = GAME_HISTORY, status = historyStatus, headers = JSON_HEADERS)
-        }
-
         private suspend fun MockRequestHandleScope.answerPrices(request: HttpRequestData): HttpResponseData {
-            // 算汇率用的参照游戏：总是成功，不记
-            // The reference game for the exchange rate: always succeeds and is not recorded
-            val sentBody = request.body.toByteArray().decodeToString()
-            if (ItadApi.RATE_REFERENCE_UUID in sentBody) {
-                return respond(content = REFERENCE_PRICES, status = HttpStatusCode.OK, headers = JSON_HEADERS)
-            }
-
             val country = request.url.parameters["country"].orEmpty()
             pricesCountries.update { countries -> countries + country }
 
@@ -885,42 +780,6 @@ class GameDetailViewModelTest {
              "regular":{"amount":9.99,"amountInt":999,"currency":"AUD"},"cut":70,"voucher":null,"storeLow":null,
              "flag":null,"drm":[{"id":1000,"name":"GOG"}],"platforms":[],"timestamp":"2026-11-27T00:00:00+00:00",
              "expiry":null,"url":"https://example.com/gog"}
-        ]"""
-
-        /** 参照游戏的变价记录：10 美元 / The reference game's price changes: 10 US dollars. */
-        const val REFERENCE_HISTORY = """[
-            {"timestamp":"2026-12-01T00:00:00Z","shop":{"id":61,"name":"Steam"},
-             "deal":{"price":{"amount":10,"amountInt":1000,"currency":"USD"},
-                     "regular":{"amount":10,"amountInt":1000,"currency":"USD"},"cut":0}}
-        ]"""
-
-        /** 参照游戏的比价：500 里拉，汇率就是 50 / The reference game's prices: 500 lira, so the rate is 50. */
-        const val REFERENCE_PRICES = """[
-            {"id":"${ItadApi.RATE_REFERENCE_UUID}","historyLow":{"all":null,"y1":null,"m3":null},"deals":[
-                {"shop":{"id":61,"name":"Steam"},"price":{"amount":500,"amountInt":50000,"currency":"TRY"},
-                 "regular":{"amount":500,"amountInt":50000,"currency":"TRY"},"cut":0,"voucher":null,"storeLow":null,
-                 "flag":null,"drm":[],"platforms":[],"timestamp":"2026-12-01T00:00:00Z","expiry":null,
-                 "url":"https://example.com/reference"}
-            ]}
-        ]"""
-
-        /**
-         * 这款游戏在土耳其 Steam 的变价记录：现价 3.59 美元，5 月最低 2.99，更早是里拉。
-         * This game's price changes on Steam in Turkey: 3.59 US dollars now, a 2.99 low in May, and lira before that.
-         */
-        const val GAME_HISTORY = """[
-            {"timestamp":"2026-12-17T19:21:04+01:00","shop":{"id":61,"name":"Steam"},
-             "deal":{"price":{"amount":3.59,"amountInt":359,"currency":"USD"},
-                     "regular":{"amount":5.99,"amountInt":599,"currency":"USD"},"cut":40}},
-            {"timestamp":"2026-05-21T19:17:07+02:00","shop":{"id":61,"name":"Steam"},
-             "deal":{"price":{"amount":5.99,"amountInt":599,"currency":"USD"},
-                     "regular":{"amount":5.99,"amountInt":599,"currency":"USD"},"cut":0}},
-            {"timestamp":"2026-05-14T19:18:22+02:00","shop":{"id":61,"name":"Steam"},
-             "deal":{"price":{"amount":2.99,"amountInt":299,"currency":"USD"},
-                     "regular":{"amount":5.99,"amountInt":599,"currency":"USD"},"cut":50}},
-            {"timestamp":"2023-11-01T01:00:00+01:00","shop":{"id":61,"name":"Steam"},
-             "deal":{"price":{"amount":24,"amountInt":2400,"currency":"TRY"},
-                     "regular":{"amount":24,"amountInt":2400,"currency":"TRY"},"cut":0}}
         ]"""
 
         /** 只有必填字段的游戏信息 / Game info with only the required fields. */

@@ -15,6 +15,7 @@ Each version lists its changes in English first, then in Chinese.
 ### Added
 
 - 8 more store regions and currencies: Canada, Brazil, India, Indonesia, New Zealand, the Philippines, Poland and Taiwan.
+- Argentina and Turkey as store regions, with prices in US dollars, the currency Steam charges there. The lowest prices on their game pages only count Steam prices in US dollars.
 
 ### Changed
 
@@ -23,6 +24,7 @@ Each version lists its changes in English first, then in Chinese.
 ### 新增
 
 - 新增 8 个商店地区和货币：加拿大、巴西、印度、印度尼西亚、新西兰、菲律宾、波兰、中国台湾。
+- 新增阿根廷和土耳其地区，价格按 Steam 实际收取的美元显示。这两个地区的游戏页里，历史最低价只统计 Steam 的美元价格。
 
 ### 改进
 

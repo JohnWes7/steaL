@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.johnwes7.steal.shared.services.AppUpdateApi
+import io.github.johnwes7.steal.shared.services.GamePricesFetcher
 import io.github.johnwes7.steal.shared.services.ItadApi
 import io.github.johnwes7.steal.shared.services.SaleEventsApi
 import io.github.johnwes7.steal.shared.services.SettingsRepository
@@ -88,6 +89,12 @@ class AppContainer(
      * Turns ITAD game UUIDs into Steam appIDs.
      */
     val steamAppIDResolver: SteamAppIDResolver = SteamAppIDResolver(itadApi = itadApi, steamApi = steamApi)
+
+    /**
+     * 取一个游戏的比价和按地区选对的历史低价，详情页用。
+     * Fetches one game's prices with the right historical lows for the region, for the game detail page.
+     */
+    val gamePricesFetcher: GamePricesFetcher = GamePricesFetcher(itadApi = itadApi)
 
     /**
      * 自建后端的促销活动接口。
@@ -198,6 +205,7 @@ class AppContainer(
                     initialTitle = title,
                     steamApi = steamApi,
                     itadApi = itadApi,
+                    gamePricesFetcher = gamePricesFetcher,
                     settingsRepository = settingsRepository,
                     wishlistRepository = wishlistRepository,
                 )
