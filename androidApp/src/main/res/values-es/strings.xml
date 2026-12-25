@@ -47,7 +47,7 @@
     <string name="giveaway_free_badge">GRATIS</string>
     <string name="giveaway_redeem_code">Canjear código</string>
     <string name="giveaway_ends_today">Hoy</string>
-    <string name="giveaway_days_left">Termina en %1$d d</string>
+    <string name="giveaway_days_left">En %1$d d</string>
 
     <!-- Search 页 / Search page -->
     <string name="search_placeholder">Buscar juegos de Steam</string>
