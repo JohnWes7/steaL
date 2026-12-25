@@ -1,0 +1,274 @@
+<resources>
+    <!-- 日语。只放要翻译的字符串，名字和 values/strings.xml 一一对应 / Japanese. Only translatable strings, with the same names as values/strings.xml -->
+
+    <!-- 底部导航栏，五个标签平分一行，要用短词：「ウィッシュリスト」放不下，这里用「ほしい物」 / Bottom navigation bar; five labels share one row, so keep them short: ウィッシュリスト doesn't fit, hence ほしい物 -->
+    <string name="tab_games">ゲーム</string>
+    <string name="tab_search">検索</string>
+    <string name="tab_wishlist">ほしい物</string>
+    <string name="tab_sales">セール</string>
+    <string name="tab_settings">設定</string>
+
+    <!-- 首页 Hot Deals / Home: Hot Deals -->
+    <string name="hot_deals_title">注目の割引</string>
+    <string name="hot_deals_open_label">注目の割引をすべて表示</string>
+    <string name="deals_loading">割引情報を読み込み中</string>
+    <string name="deals_empty_title">割引はありません</string>
+    <string name="deals_empty_message">現在、割引中のゲームはありません。しばらくしてからもう一度お試しください。</string>
+    <string name="deal_regular_price_description">元の価格 %1$s</string>
+    <string name="deal_quality_all_time_low">過去最安値</string>
+    <string name="deal_quality_three_month_low">3か月の最安値</string>
+    <string name="deal_not_on_steam">「%1$s」はSteamで販売されていません</string>
+    <string name="deal_steam_lookup_failed">Steamで「%1$s」を確認できませんでした</string>
+
+    <!-- Hot Deals 列表页 / Hot Deals list page -->
+    <string name="hot_deals_filter_label">ジャンルで絞り込む</string>
+    <string name="hot_deals_all_genres">すべてのジャンル</string>
+    <string name="hot_deals_load_more">さらに読み込む</string>
+    <string name="hot_deals_load_more_failed">読み込めませんでした。再試行</string>
+    <string name="hot_deals_genre_empty_title">%1$sの割引はありません</string>
+    <string name="hot_deals_genre_empty_message">現在、割引中の%1$sゲームはありません。</string>
+    <string name="hot_deals_show_all_genres">すべてのジャンルを表示</string>
+
+    <!-- 游戏类型，Hot Deals 页筛选用；用词同 Steam 日语 / Game genres for the Hot Deals filter, worded as in Steam's Japanese -->
+    <string name="genre_action">アクション</string>
+    <string name="genre_adventure">アドベンチャー</string>
+    <string name="genre_rpg">RPG</string>
+    <string name="genre_strategy">ストラテジー</string>
+    <string name="genre_simulation">シミュレーション</string>
+    <string name="genre_racing">レース</string>
+    <string name="genre_sports">スポーツ</string>
+    <string name="genre_horror">ホラー</string>
+    <string name="genre_indie">インディー</string>
+    <string name="genre_casual">カジュアル</string>
+
+    <!-- 首页 Giveaways / Home: Giveaways -->
+    <string name="giveaways_title">無料配布</string>
+    <string name="giveaways_empty">現在、無料配布はありません。また後でご確認ください。</string>
+    <string name="giveaway_free_badge">無料</string>
+    <string name="giveaway_redeem_code">コードを使う</string>
+    <string name="giveaway_ends_today">今日まで</string>
+    <string name="giveaway_days_left">あと%1$d日</string>
+
+    <!-- Search 页 / Search page -->
+    <string name="search_placeholder">Steamのゲームを検索</string>
+    <string name="search_idle_title">Steamストアを検索</string>
+    <string name="search_idle_message">ゲーム、DLC、サウンドトラックを名前で探せます。</string>
+    <string name="search_no_results_title">「%1$s」の検索結果はありません</string>
+    <string name="search_no_results_message">つづりを確認するか、別の言葉で検索してください。</string>
+
+    <!-- Wishlist 页；四个筛选按钮等宽、只有一行，要用短词 / Wishlist page; the four filter buttons share one row equally, so keep them short -->
+    <string name="wishlist_empty_title">まだゲームがありません</string>
+    <string name="wishlist_empty_message">ゲームのハートをタップすると、ここに保存されます。</string>
+    <string name="wishlist_no_price">価格なし</string>
+    <string name="wishlist_price_failed">価格を読み込めませんでした</string>
+    <string name="wishlist_filter_all">すべて</string>
+    <string name="wishlist_filter_on_sale">割引中</string>
+    <string name="wishlist_filter_all_time_low">最安値</string>
+    <string name="wishlist_filter_upcoming">発売前</string>
+    <string name="wishlist_on_sale_empty_title">割引中のゲームはありません</string>
+    <string name="wishlist_on_sale_empty_message">保存したゲームの中に、現在割引中のものはありません。</string>
+    <string name="wishlist_all_time_low_empty_title">過去最安値のゲームはありません</string>
+    <string name="wishlist_all_time_low_empty_message">保存したゲームの中に、今が過去最安値のものはありません。</string>
+    <string name="wishlist_upcoming_empty_title">発売前のゲームはありません</string>
+    <string name="wishlist_upcoming_empty_message">保存したゲームはすべて発売済みです。</string>
+
+    <!-- Sales 页 / Sales page -->
+    <string name="sale_events_happening_now">開催中</string>
+    <string name="sale_event_ends">%1$s終了</string>
+    <plurals name="sale_event_duration_days">
+        <item quantity="other">%d日間</item>
+    </plurals>
+    <string name="sale_events_empty_title">予定されているセールはありません</string>
+    <string name="sale_events_empty_message">各ストアのセールやフェスは、発表されるとここに表示されます。</string>
+    <string name="sale_events_disclaimer">セールの日程は各ストアの公式発表をもとにAIがまとめたもので、誤りが含まれる場合があります。イベントをタップすると元のページを確認できます。</string>
+
+    <!-- 游戏详情页 / Game detail page -->
+    <string name="game_detail_not_found_title">ゲームを表示できません</string>
+    <string name="game_detail_not_found_message">このゲームはお住まいの地域のSteamストアにないか、削除されています。</string>
+    <string name="game_detail_released">発売済み · %1$s</string>
+    <string name="game_detail_coming_soon">近日登場 · %1$s</string>
+    <string name="game_detail_section_about">ゲームの詳細</string>
+    <string name="game_detail_play_trailer">トレーラーを再生</string>
+    <string name="game_detail_more">もっと見る</string>
+    <string name="game_detail_show_less">閉じる</string>
+    <string name="game_detail_developer">開発元</string>
+    <string name="game_detail_publisher">パブリッシャー</string>
+    <string name="game_detail_categories">カテゴリー</string>
+    <string name="game_detail_platforms">プラットフォーム</string>
+    <string name="game_detail_section_demo">体験版</string>
+    <string name="game_detail_demo_fallback_name">%1$s 体験版</string>
+    <string name="game_detail_demo_subtitle">Steamのストアページを開きます</string>
+    <string name="game_detail_section_full_game">製品版</string>
+    <string name="game_detail_full_game_subtitle">このアプリで開きます</string>
+    <string name="game_detail_section_prices">価格</string>
+    <string name="game_detail_section_current_offers">現在の販売価格</string>
+    <string name="game_detail_offers_steam">Steam（%1$d）</string>
+    <string name="game_detail_offers_all">すべて（%1$d）</string>
+    <string name="game_detail_offers_empty">現在、販売情報はありません</string>
+    <string name="game_detail_offer_best">最安</string>
+    <string name="game_detail_offer_save">%1$d%%お得</string>
+    <string name="game_detail_offer_current_price">現在の価格</string>
+    <string name="game_detail_offer_drm_unavailable">DRM不明</string>
+    <string name="game_detail_prices_not_found">このゲームの価格は見つかりませんでした。</string>
+    <string name="game_detail_prices_failed">価格を読み込めませんでした。</string>
+    <string name="game_detail_section_price_history">価格の履歴</string>
+    <string name="game_detail_history_all_time">過去最安値</string>
+    <string name="game_detail_history_one_year">1年間の最安値</string>
+    <string name="game_detail_history_three_months">3か月の最安値</string>
+    <string name="game_detail_history_empty">価格の履歴はありません</string>
+    <string name="game_detail_history_steam_only">Steamの米ドル価格のみを集計しています</string>
+    <string name="game_detail_itad_not_found">IsThereAnyDealにこのゲームの情報はありません。</string>
+    <string name="game_detail_itad_failed">情報を読み込めませんでした。</string>
+    <plurals name="game_detail_review_count">
+        <item quantity="other">レビュー%1$s件</item>
+    </plurals>
+    <string name="game_detail_review_count_unavailable">レビュー数は不明です</string>
+    <string name="game_detail_players_online">オンラインのプレイヤー</string>
+    <string name="game_detail_itad_rank">ITADランキング</string>
+
+    <!-- 价格 / Prices -->
+    <string name="price_free">無料</string>
+
+    <!-- 愿望单提醒的通知渠道 / Notification channels for wishlist alerts -->
+    <string name="notification_channel_price_drop">値下げ</string>
+    <string name="notification_channel_price_drop_description">ウィッシュリストのゲームが割引されたとき、またはさらに値下がりしたとき</string>
+    <string name="notification_channel_release">ゲームの発売</string>
+    <string name="notification_channel_release_description">ウィッシュリストの発売前のゲームが発売されたとき</string>
+    <!-- 愿望单提醒的通知 / Wishlist alert notifications -->
+    <string name="notification_price_drop_title">値下げ</string>
+    <string name="notification_price_drop_text">%1$sが%2$sになりました（-%3$d%%）</string>
+    <string name="notification_release_title">発売されました</string>
+    <string name="notification_release_text">%1$sが発売されました</string>
+
+    <!-- 通用操作 / Common actions -->
+    <string name="action_back">戻る</string>
+    <string name="action_close">閉じる</string>
+    <string name="action_refresh">更新</string>
+    <string name="action_retry">再試行</string>
+    <string name="action_add_to_wishlist">ウィッシュリストに追加</string>
+    <string name="action_remove_from_wishlist">ウィッシュリストから削除</string>
+
+    <!-- 欢迎页 / Welcome screen -->
+    <string name="onboarding_title">steaLへようこそ</string>
+    <string name="onboarding_deals_title">割引を見つける</string>
+    <string name="onboarding_deals_message">「ゲーム」タブで、今日のおすすめのSteam割引と無料配布をチェックできます。</string>
+    <string name="onboarding_prices_title">価格を比べる</string>
+    <string name="onboarding_prices_message">ゲームを開くと、各ストアの価格と過去最安値を確認できます。</string>
+    <string name="onboarding_wishlist_title">ウィッシュリストを作る</string>
+    <string name="onboarding_wishlist_message">ハートをタップしてゲームを保存し、価格の動きをチェックできます。</string>
+    <string name="onboarding_continue">続ける</string>
+
+    <!-- 设置 / Settings -->
+    <string name="settings_section_preferences">環境設定</string>
+    <string name="settings_section_about">情報</string>
+    <string name="settings_section_notifications">通知</string>
+    <string name="settings_allow_notifications">通知を許可</string>
+    <string name="settings_notifications_on">オン</string>
+    <string name="settings_notifications_off">オフ</string>
+    <string name="settings_notifications_off_reason">先に通知を許可してください</string>
+    <string name="settings_background_run">バックグラウンドでの実行</string>
+    <string name="settings_background_run_unrestricted">制限なし</string>
+    <string name="settings_background_run_optimized">制限される場合があります。機種によっては通知が遅れたり届かなかったりするため、「制限なし」に設定してください</string>
+    <string name="settings_background_run_restricted">制限されています。バックグラウンドで通知を確認できません</string>
+    <string name="settings_onboarding_summary">steaLでできることを見る</string>
+    <string name="settings_theme_and_color">テーマと色</string>
+    <string name="settings_theme_and_color_summary">外観、カラーパレット、すりガラス</string>
+    <string name="settings_requires_android_12">Android 12以降が必要です</string>
+
+    <!-- 主题与色彩：外观 / Theme & color: appearance -->
+    <string name="settings_section_appearance">外観</string>
+    <string name="settings_theme">テーマ</string>
+    <string name="settings_theme_system">システム</string>
+    <string name="settings_theme_light">ライト</string>
+    <string name="settings_theme_dark">ダーク</string>
+    <string name="settings_dynamic_color">ダイナミックカラー</string>
+    <string name="settings_dynamic_color_summary">壁紙の色を使います</string>
+
+    <!-- 主题与色彩：调色板 / Theme & color: palette -->
+    <string name="settings_section_palette">カラーパレット</string>
+    <string name="settings_palette_unavailable">ダイナミックカラーがオンの間は使えません</string>
+    <string name="settings_palette_ios_gray">iOSグレー</string>
+
+    <!-- 主题与色彩：毛玻璃 / Theme & color: frosted glass -->
+    <string name="settings_section_frosted_glass">すりガラス</string>
+    <string name="settings_frosted_bars">すりガラスのバー</string>
+    <string name="settings_frosted_bars_summary">上部バーとナビゲーションバーの背後をぼかします</string>
+    <string name="settings_frosted_bars_off_hint">調整するには、すりガラスのバーをオンにしてください</string>
+    <string name="settings_blur_radius">ぼかしの半径</string>
+    <string name="settings_tint_opacity">重ねる色の不透明度</string>
+    <string name="settings_noise">ノイズ</string>
+    <string name="settings_reset_to_defaults">デフォルトに戻す</string>
+
+    <!-- 地区 / Region -->
+    <string name="settings_region">地域と通貨</string>
+    <string name="region_name_australia">オーストラリア</string>
+    <string name="region_name_china">中国</string>
+    <string name="region_name_united_states">アメリカ</string>
+    <string name="region_name_united_kingdom">イギリス</string>
+    <string name="region_name_japan">日本</string>
+    <string name="region_name_korea">韓国</string>
+    <string name="region_name_europe">ヨーロッパ</string>
+    <string name="region_name_canada">カナダ</string>
+    <string name="region_name_brazil">ブラジル</string>
+    <string name="region_name_india">インド</string>
+    <string name="region_name_indonesia">インドネシア</string>
+    <string name="region_name_new_zealand">ニュージーランド</string>
+    <string name="region_name_philippines">フィリピン</string>
+    <string name="region_name_poland">ポーランド</string>
+    <string name="region_name_taiwan">台湾</string>
+    <string name="region_name_argentina">アルゼンチン（米ドル）</string>
+    <string name="region_name_turkey">トルコ（米ドル）</string>
+
+    <!-- 语言 / Language -->
+    <string name="settings_language">言語</string>
+    <string name="settings_language_system_default">システムのデフォルト</string>
+    <!-- 不是界面文字：Steam 接口 l= 参数的语言代码 / Not UI text: the language code for Steam's l= parameter -->
+    <string name="steam_api_language">japanese</string>
+    <!-- 不是界面文字：更新说明显示哪种语言那一块；更新说明只写中英两份，这里看英文那块 / Not UI text: which language block of the release notes to show; they are only written in English and Chinese, so this shows the English block -->
+    <string name="release_notes_language">en</string>
+
+    <!-- 关于页 / About page -->
+    <string name="about_title">steaLについて</string>
+    <string name="about_summary">データの提供元、謝辞、開発者</string>
+    <string name="about_tagline">Steamのゲームを買う前に、最安値を見つけよう。</string>
+    <string name="about_section_data_sources">データの提供元</string>
+    <string name="about_itad_summary">価格、価格の履歴、割引、無料配布</string>
+    <string name="about_steam_summary">ゲームの詳細、スクリーンショット、トレーラー、検索</string>
+    <string name="about_store_sales">ストアのセール</string>
+    <string name="about_store_sales_summary">Steam、Epic Games Store、itch.io、GOGの公式発表をもとにAIがまとめているため、日程に誤りが含まれる場合があります。「セール」でイベントをタップすると、情報元を確認できます。</string>
+    <string name="about_data_sources_footer">価格データはIsThereAnyDeal APIから提供されています。steaLは独立したプロジェクトであり、IsThereAnyDeal、Valve、Epic Games、itch.io、GOGとは提携しておらず、承認も受けていません。価格は提供されたとおりに表示しており、いつでも変わる可能性があります。</string>
+    <string name="about_section_privacy">プライバシー</string>
+    <string name="about_no_tracking">広告なし、トラッキングなし</string>
+    <string name="about_no_tracking_summary">利用状況の分析も行いません。steaLが設定やウィッシュリストをアップロードすることはありません。</string>
+    <string name="about_section_acknowledgements">謝辞</string>
+    <string name="about_acknowledgements_footer">steaLに組み込まれている、ほかのプロジェクトのフォント、アイコン、コードです。</string>
+    <string name="about_section_developer">開発者</string>
+    <string name="about_developer">開発者</string>
+    <string name="about_course">科目</string>
+    <string name="about_contact">連絡先</string>
+    <string name="about_developer_footer">SteamおよびSteamロゴは、Valve Corporationの商標です。その他のストア名、ゲーム名、画像、トレーラーは、それぞれの所有者に帰属します。</string>
+
+    <!-- 检查更新 / Update check -->
+    <string name="update_available_title">アップデートがあります</string>
+    <string name="update_version">バージョン %1$s</string>
+    <string name="update_download">ダウンロード</string>
+    <string name="update_later">後で</string>
+    <string name="update_skip_version">スキップ</string>
+    <string name="update_notes_added">追加</string>
+    <string name="update_notes_changed">変更</string>
+    <string name="update_notes_fixed">修正</string>
+    <string name="update_notes_removed">削除</string>
+    <string name="settings_check_for_updates">アップデートを確認</string>
+    <string name="update_up_to_date">最新バージョンです</string>
+    <string name="update_check_failed">アップデートを確認できませんでした</string>
+
+    <!-- 加载失败 / Load failures -->
+    <string name="load_error_offline_title">オフラインです</string>
+    <string name="load_error_offline_message">インターネット接続を確認して、もう一度お試しください。</string>
+    <string name="load_error_server_title">サーバーを利用できません</string>
+    <string name="load_error_server_message">現在、サービスに問題が発生しています。しばらくしてからもう一度お試しください。</string>
+    <string name="load_error_decoding_title">予期しない応答です</string>
+    <string name="load_error_decoding_message">受信したデータを読み取れませんでした。後でもう一度お試しください。</string>
+    <string name="load_error_unknown_title">問題が発生しました</string>
+    <string name="load_error_unknown_message">読み込めませんでした。もう一度お試しください。</string>
+</resources>
