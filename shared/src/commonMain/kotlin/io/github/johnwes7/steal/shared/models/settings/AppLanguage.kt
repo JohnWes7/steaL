@@ -18,16 +18,4 @@ enum class AppLanguage(
     English(languageTag = "en"),
     SimplifiedChinese(languageTag = "zh-Hans"),
     TraditionalChinese(languageTag = "zh-Hant"),
-    ;
-
-    companion object {
-        /**
-         * 按语言标签找对应的语言；标签不在列表里（包括空字符串）返回 `null`。
-         * Finds the language with [languageTag]; returns `null` when the tag is not listed, including an empty one.
-         */
-        fun fromLanguageTag(languageTag: String): AppLanguage? {
-            val matchingLanguage = entries.firstOrNull { language -> language.languageTag == languageTag }
-            return matchingLanguage
-        }
-    }
 }

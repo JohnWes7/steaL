@@ -16,19 +16,29 @@ Each version lists its changes in English first, then in Chinese.
 
 - 8 more store regions and currencies: Canada, Brazil, India, Indonesia, New Zealand, the Philippines, Poland and Taiwan.
 - Argentina and Turkey as store regions, with prices in US dollars, the currency Steam charges there. The lowest prices on their game pages only count Steam prices in US dollars.
+- Traditional Chinese as an app language, also used for Steam content. If steaL follows the system language, phones set to Traditional Chinese switch to it automatically.
 
 ### Changed
 
 - The Europe region now uses the French Steam store instead of the German one, so games not sold in Germany show up too. Prices are still in euros.
 
+### Fixed
+
+- The Language page now shows the right choice after you pick a language with a region in the system settings, such as "English (United States)". It used to show "System default".
+
 ### 新增
 
 - 新增 8 个商店地区和货币：加拿大、巴西、印度、印度尼西亚、新西兰、菲律宾、波兰、中国台湾。
 - 新增阿根廷和土耳其地区，价格按 Steam 实际收取的美元显示。这两个地区的游戏页里，历史最低价只统计 Steam 的美元价格。
+- App 语言新增繁体中文，Steam 内容也跟着显示繁体中文。steaL 跟随系统语言时，系统是繁体中文的手机会自动切换过去。
 
 ### 改进
 
 - 「欧洲」地区改用 Steam 法国区，不再用德国区，在德国不销售的游戏现在也能看到。价格仍是欧元。
+
+### 修复
+
+- 在系统设置里给 steaL 选了带地区的语言（如「English (United States)」）后，「语言」页现在会选中对应的语言，以前显示成「系统默认」。
 
 ## [1.1.0] - 2026-12-14
 

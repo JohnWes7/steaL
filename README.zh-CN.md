@@ -83,7 +83,7 @@ steaL 把 [IsThereAnyDeal](https://isthereanydeal.com) 的价格数据和 Steam 
   支持任何兼容 OpenAI Chat Completions 的服务商；自己的 API key 存在 **Keychain**。
 - **账号（iOS）**：邮箱登录、找回密码、App 内删除账号；浏览不需要登录。
 - **个性化**：
-  - Android：App 语言（英文或简体中文，Steam 内容也跟着它）、浅色 / 深色 / 跟随系统、三套配色或取壁纸颜色的动态配色（Android 12+）、
+  - Android：App 语言（英文、简体中文或繁体中文，Steam 内容也跟着它）、浅色 / 深色 / 跟随系统、三套配色或取壁纸颜色的动态配色（Android 12+）、
     可调模糊程度的毛玻璃顶栏和导航栏。
   - iOS：Steam 内容可选英文或简体中文，浅色 / 深色 / 跟随系统主题。
 - **欢迎页和关于页**：两端都有，关于页列出数据来源和致谢。

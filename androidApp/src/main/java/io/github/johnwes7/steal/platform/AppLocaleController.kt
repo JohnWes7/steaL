@@ -14,6 +14,7 @@ import androidx.annotation.RequiresApi
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.compositionLocalOf
 import androidx.core.content.edit
+import androidx.core.os.LocaleListCompat
 import io.github.johnwes7.steal.shared.models.settings.AppLanguage
 import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,8 +63,8 @@ class AppLocaleController(context: Context) {
      * The language currently chosen for the app alone, `null` meaning following the system; updates whether it
      * changes in the app or in system settings.
      *
-     * 选的标签不在 [AppLanguage] 里（比如用 adb 设的）也是 `null`。
-     * Also `null` when the chosen tag is not one of [AppLanguage], for example one set through adb.
+     * 选的语言不在 [AppLanguage] 里（比如用 adb 设的）也是 `null`。
+     * Also `null` when the chosen language is not one of [AppLanguage], for example one set through adb.
      */
     val language: StateFlow<AppLanguage?>
 
@@ -191,7 +192,16 @@ class AppLocaleController(context: Context) {
         if (languageTag == null) {
             return null
         }
-        return AppLanguage.fromLanguageTag(languageTag)
+
+        // 系统设置里能选带地区的语言（如 zh-Hant-HK），所以只比较语言和文字，不要求标签完全相同。
+        // System settings offer languages with a region, such as zh-Hant-HK, so compare only the language and script
+        // instead of requiring identical tags.
+        val chosenLocale = Locale.forLanguageTag(languageTag)
+        val matchingLanguage = AppLanguage.entries.firstOrNull { language ->
+            val supportedLocale = Locale.forLanguageTag(language.languageTag)
+            LocaleListCompat.matchesLanguageAndScript(supportedLocale, chosenLocale)
+        }
+        return matchingLanguage
     }
 
     /**
