@@ -26,6 +26,7 @@ Each version lists its changes in English first, then in Chinese.
 ### Fixed
 
 - The Language page now shows the right choice after you pick a language with a region in the system settings, such as "English (United States)". It used to show "System default".
+- On the Wishlist page, the original price could be cut off on narrow screens or with large text, and look like a different price. It is now shown in full, above the current price.
 
 ### 新增
 
@@ -41,6 +42,7 @@ Each version lists its changes in English first, then in Chinese.
 ### 修复
 
 - 在系统设置里给 steaL 选了带地区的语言（如「English (United States)」）后，「语言」页现在会选中对应的语言，以前显示成「系统默认」。
+- 愿望单页的原价在窄屏或大字号下可能被切掉一截，看起来像另一个价格。现在原价完整显示在现价上面。
 
 ## [1.1.0] - 2026-12-14
 

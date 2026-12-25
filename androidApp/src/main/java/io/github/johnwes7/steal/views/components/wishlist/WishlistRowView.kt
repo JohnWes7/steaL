@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -157,35 +159,51 @@ private fun NameAndPrice(item: WishlistItem, price: PriceLoadState, modifier: Mo
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        PriceLine(price = price)
+        PriceArea(price = price)
     }
 }
 
 /**
  * 按价格状态显示：占位、价格、没价格、失败。
  * Shows the price state: a placeholder, the price, no price or a failure.
+ *
+ * 每种状态都至少占打折时两行价格的高度，价格回来时行高不跳，打折和不打折的行也一样高。
+ * Every state takes at least the height of the two price lines shown on sale, so the row height doesn't jump when the
+ * price lands, and rows on sale and at full price are equally tall.
  */
 @Composable
-private fun PriceLine(price: PriceLoadState) {
-    when (price) {
-        PriceLoadState.Loading -> PricePlaceholder()
-        is PriceLoadState.Loaded -> DealPrice(deal = price.deal)
-        PriceLoadState.NoPrice -> Text(
-            text = stringResource(R.string.wishlist_no_price),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        PriceLoadState.Failed -> PriceFailed()
+private fun PriceArea(price: PriceLoadState) {
+    val regularPriceLineHeight = MaterialTheme.typography.bodySmall.lineHeight
+    val currentPriceLineHeight = MaterialTheme.typography.titleSmall.lineHeight
+    val minHeight = with(LocalDensity.current) {
+        regularPriceLineHeight.toDp() + currentPriceLineHeight.toDp()
+    }
+
+    Box(
+        modifier = Modifier.heightIn(min = minHeight),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        when (price) {
+            PriceLoadState.Loading -> PricePlaceholder()
+            is PriceLoadState.Loaded -> DealPrice(deal = price.deal)
+            PriceLoadState.NoPrice -> Text(
+                text = stringResource(R.string.wishlist_no_price),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            PriceLoadState.Failed -> PriceFailed()
+        }
     }
 }
 
 /**
- * 打折时折扣 + 主色现价 + 划线原价；不打折只显示一个价格，用正文色（主色只留给打折）。
- * On sale: the discount, the price in primary and the struck-through regular price; otherwise a single price in the
- * body color (primary is kept for sales).
+ * 打折时左边是折扣，右边划线原价在上、主色现价在下；不打折只显示一个价格，用正文色（主色只留给打折）。
+ * On sale: the discount on the left, with the struck-through regular price above the price in primary on the right;
+ * otherwise a single price in the body color (primary is kept for sales).
  *
- * 折扣不压在封面上，免得挡图。
- * The discount stays off the artwork so it doesn't cover the art.
+ * 折扣不压在封面上，免得挡图。两个价格不放在一行：窄屏、大字号或数字长的货币会放不下，原价被切掉一截。
+ * The discount stays off the artwork so it doesn't cover the art. The two prices don't share a line: on narrow
+ * screens, at large font sizes or in currencies with long amounts, the regular price would be cut off.
  */
 @Composable
 private fun DealPrice(deal: ItadPriceDeal) {
@@ -193,24 +211,24 @@ private fun DealPrice(deal: ItadPriceDeal) {
     val priceColor = if (isOnSale) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
     val cut = deal.cut
 
-    // 字号不同的几样按竖直中线对齐。
-    // Items of different sizes line up on their vertical centers.
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (cut > 0) {
             DiscountBadge(cut = cut, style = MaterialTheme.typography.labelSmall)
         }
-        DealCurrentPrice(price = deal.price, style = MaterialTheme.typography.titleSmall, color = priceColor)
-        DealRegularPrice(regular = deal.regular, price = deal.price, style = MaterialTheme.typography.bodySmall)
+        Column {
+            DealRegularPrice(regular = deal.regular, price = deal.price, style = MaterialTheme.typography.bodySmall)
+            DealCurrentPrice(price = deal.price, style = MaterialTheme.typography.titleSmall, color = priceColor)
+        }
     }
 }
 
 /**
- * 价格还没到时的占位：和价格同样高的色块轻轻呼吸，价格回来时行高不跳（同首页的骨架）。
- * The placeholder before the price arrives: a block as tall as the price, gently pulsing, so the row height doesn't
- * jump when the price lands (as the home page's skeleton).
+ * 价格还没到时的占位：和一行现价同样高的色块轻轻呼吸（同首页的骨架）。
+ * The placeholder before the price arrives: a block as tall as one line of the current price, gently pulsing (as the
+ * home page's skeleton).
  */
 @Composable
 private fun PricePlaceholder() {
@@ -222,8 +240,8 @@ private fun PricePlaceholder() {
         label = "wishlistPricePlaceholderPulse",
     )
 
-    // 透明文字只用来占出和价格一样的高度。
-    // The transparent text only takes up the price's height.
+    // 透明文字只用来占出和现价一样的高度。
+    // The transparent text only takes up the current price's height.
     Text(
         text = PLACEHOLDER_PRICE_TEXT,
         style = MaterialTheme.typography.titleSmall,
@@ -294,7 +312,7 @@ private fun isOnSale(price: PriceLoadState): Boolean {
  * 每种价格状态一行：样例愿望单和 [previewWishlistPrices] 按顺序配对。
  * One row per price state: the sample wishlist paired in order with [previewWishlistPrices].
  */
-@Preview(heightDp = 560)
+@Preview(heightDp = 600)
 @Composable
 private fun WishlistRowPreview() {
     val rows = previewWishlistItems.zip(previewWishlistPrices)
