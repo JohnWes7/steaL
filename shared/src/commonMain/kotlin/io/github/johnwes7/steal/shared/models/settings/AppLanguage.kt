@@ -17,6 +17,7 @@ enum class AppLanguage(
 ) {
     English(languageTag = "en"),
     SimplifiedChinese(languageTag = "zh-Hans"),
+    TraditionalChinese(languageTag = "zh-Hant"),
     ;
 
     companion object {

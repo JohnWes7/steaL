@@ -126,6 +126,7 @@ fun languageLabel(language: AppLanguage?): String {
         null -> R.string.settings_language_system_default
         AppLanguage.English -> R.string.language_name_english
         AppLanguage.SimplifiedChinese -> R.string.language_name_simplified_chinese
+        AppLanguage.TraditionalChinese -> R.string.language_name_traditional_chinese
     }
     return stringResource(resourceId)
 }

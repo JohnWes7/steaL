@@ -1,0 +1,274 @@
+<resources>
+    <!-- 繁体中文，台湾用词，香港、澳门共用。只放要翻译的字符串，名字和 values/strings.xml 一一对应 / Traditional Chinese with Taiwan wording, shared by Hong Kong and Macau. Only translatable strings, with the same names as values/strings.xml -->
+
+    <!-- 底部导航栏 / Bottom navigation bar -->
+    <string name="tab_games">遊戲</string>
+    <string name="tab_search">搜尋</string>
+    <string name="tab_wishlist">願望清單</string>
+    <string name="tab_sales">特賣</string>
+    <string name="tab_settings">設定</string>
+
+    <!-- 首页 Hot Deals / Home: Hot Deals -->
+    <string name="hot_deals_title">熱門折扣</string>
+    <string name="hot_deals_open_label">查看全部熱門折扣</string>
+    <string name="deals_loading">正在載入折扣</string>
+    <string name="deals_empty_title">目前沒有折扣</string>
+    <string name="deals_empty_message">目前沒有打折的遊戲，請稍後再試。</string>
+    <string name="deal_regular_price_description">原價 %1$s</string>
+    <string name="deal_quality_all_time_low">史低</string>
+    <string name="deal_quality_three_month_low">3 個月最低</string>
+    <string name="deal_not_on_steam">Steam 上沒有「%1$s」</string>
+    <string name="deal_steam_lookup_failed">無法在 Steam 上查詢「%1$s」</string>
+
+    <!-- Hot Deals 列表页 / Hot Deals list page -->
+    <string name="hot_deals_filter_label">依類型篩選</string>
+    <string name="hot_deals_all_genres">全部類型</string>
+    <string name="hot_deals_load_more">載入更多</string>
+    <string name="hot_deals_load_more_failed">載入失敗，點此重試</string>
+    <string name="hot_deals_genre_empty_title">目前沒有%1$s遊戲折扣</string>
+    <string name="hot_deals_genre_empty_message">目前沒有打折的%1$s遊戲。</string>
+    <string name="hot_deals_show_all_genres">顯示全部類型</string>
+
+    <!-- 游戏类型，Hot Deals 页筛选用；用词同 Steam 繁体中文 / Game genres for the Hot Deals filter, worded as in Steam's Traditional Chinese -->
+    <string name="genre_action">動作</string>
+    <string name="genre_adventure">冒險</string>
+    <string name="genre_rpg">角色扮演</string>
+    <string name="genre_strategy">策略</string>
+    <string name="genre_simulation">模擬</string>
+    <string name="genre_racing">競速</string>
+    <string name="genre_sports">運動</string>
+    <string name="genre_horror">恐怖</string>
+    <string name="genre_indie">獨立製作</string>
+    <string name="genre_casual">休閒</string>
+
+    <!-- 首页 Giveaways / Home: Giveaways -->
+    <string name="giveaways_title">免費領取</string>
+    <string name="giveaways_empty">目前沒有免費領取，晚點再來看看。</string>
+    <string name="giveaway_free_badge">免費</string>
+    <string name="giveaway_redeem_code">兌換碼</string>
+    <string name="giveaway_ends_today">今天截止</string>
+    <string name="giveaway_days_left">剩 %1$d 天</string>
+
+    <!-- Search 页 / Search page -->
+    <string name="search_placeholder">搜尋 Steam 遊戲</string>
+    <string name="search_idle_title">搜尋 Steam 商店</string>
+    <string name="search_idle_message">依名稱尋找遊戲、DLC 和原聲音樂。</string>
+    <string name="search_no_results_title">找不到「%1$s」</string>
+    <string name="search_no_results_message">請檢查拼字，或換個關鍵字再搜尋。</string>
+
+    <!-- Wishlist 页 / Wishlist page -->
+    <string name="wishlist_empty_title">還沒有收藏</string>
+    <string name="wishlist_empty_message">點任一遊戲上的愛心，就會收藏到這裡。</string>
+    <string name="wishlist_no_price">暫無價格</string>
+    <string name="wishlist_price_failed">價格載入失敗</string>
+    <string name="wishlist_filter_all">全部</string>
+    <string name="wishlist_filter_on_sale">打折</string>
+    <string name="wishlist_filter_all_time_low">史低</string>
+    <string name="wishlist_filter_upcoming">未發售</string>
+    <string name="wishlist_on_sale_empty_title">沒有打折的遊戲</string>
+    <string name="wishlist_on_sale_empty_message">收藏的遊戲目前都沒有打折。</string>
+    <string name="wishlist_all_time_low_empty_title">沒有史低的遊戲</string>
+    <string name="wishlist_all_time_low_empty_message">收藏的遊戲目前都不是史低價。</string>
+    <string name="wishlist_upcoming_empty_title">沒有未發售的遊戲</string>
+    <string name="wishlist_upcoming_empty_message">收藏的遊戲都已經發售了。</string>
+
+    <!-- Sales 页 / Sales page -->
+    <string name="sale_events_happening_now">正在進行</string>
+    <string name="sale_event_ends">%1$s結束</string>
+    <plurals name="sale_event_duration_days">
+        <item quantity="other">%d 天</item>
+    </plurals>
+    <string name="sale_events_empty_title">目前沒有特賣活動</string>
+    <string name="sale_events_empty_message">商店公布特賣和 Fest 後會顯示在這裡。</string>
+    <string name="sale_events_disclaimer">特賣日期由 AI 從各商店的官方公告整理，可能有誤。點活動可查看原始頁面。</string>
+
+    <!-- 游戏详情页 / Game detail page -->
+    <string name="game_detail_not_found_title">無法查看這款遊戲</string>
+    <string name="game_detail_not_found_message">這款遊戲在你所在地區的 Steam 商店沒有上架，或已經下架。</string>
+    <string name="game_detail_released">已發售 · %1$s</string>
+    <string name="game_detail_coming_soon">即將推出 · %1$s</string>
+    <string name="game_detail_section_about">遊戲詳情</string>
+    <string name="game_detail_play_trailer">播放預告片</string>
+    <string name="game_detail_more">更多</string>
+    <string name="game_detail_show_less">收合</string>
+    <string name="game_detail_developer">開發人員</string>
+    <string name="game_detail_publisher">發行商</string>
+    <string name="game_detail_categories">分類</string>
+    <string name="game_detail_platforms">平台</string>
+    <string name="game_detail_section_demo">試玩版</string>
+    <string name="game_detail_demo_fallback_name">%1$s 試玩版</string>
+    <string name="game_detail_demo_subtitle">開啟 Steam 商店頁面</string>
+    <string name="game_detail_section_full_game">完整遊戲</string>
+    <string name="game_detail_full_game_subtitle">在 App 內開啟</string>
+    <string name="game_detail_section_prices">價格</string>
+    <string name="game_detail_section_current_offers">目前報價</string>
+    <string name="game_detail_offers_steam">Steam（%1$d）</string>
+    <string name="game_detail_offers_all">全部（%1$d）</string>
+    <string name="game_detail_offers_empty">暫無報價</string>
+    <string name="game_detail_offer_best">最低</string>
+    <string name="game_detail_offer_save">省 %1$d%%</string>
+    <string name="game_detail_offer_current_price">目前價格</string>
+    <string name="game_detail_offer_drm_unavailable">DRM 未知</string>
+    <string name="game_detail_prices_not_found">找不到這款遊戲的價格。</string>
+    <string name="game_detail_prices_failed">價格載入失敗。</string>
+    <string name="game_detail_section_price_history">歷史價格</string>
+    <string name="game_detail_history_all_time">史低</string>
+    <string name="game_detail_history_one_year">一年最低</string>
+    <string name="game_detail_history_three_months">三個月最低</string>
+    <string name="game_detail_history_empty">暫無歷史價格</string>
+    <string name="game_detail_history_steam_only">只統計 Steam 的美元價格</string>
+    <string name="game_detail_itad_not_found">IsThereAnyDeal 沒有這款遊戲的資訊。</string>
+    <string name="game_detail_itad_failed">資訊載入失敗。</string>
+    <plurals name="game_detail_review_count">
+        <item quantity="other">%1$s 篇評論</item>
+    </plurals>
+    <string name="game_detail_review_count_unavailable">評論數未知</string>
+    <string name="game_detail_players_online">線上玩家</string>
+    <string name="game_detail_itad_rank">ITAD 排名</string>
+
+    <!-- 价格 / Prices -->
+    <string name="price_free">免費</string>
+
+    <!-- 愿望单提醒的通知渠道 / Notification channels for wishlist alerts -->
+    <string name="notification_channel_price_drop">降價提醒</string>
+    <string name="notification_channel_price_drop_description">願望清單裡的遊戲打折或降得更多時提醒</string>
+    <string name="notification_channel_release">發售提醒</string>
+    <string name="notification_channel_release_description">願望清單裡未發售的遊戲發售時提醒</string>
+    <!-- 愿望单提醒的通知 / Wishlist alert notifications -->
+    <string name="notification_price_drop_title">降價了</string>
+    <string name="notification_price_drop_text">%1$s 現價 %2$s（-%3$d%%）</string>
+    <string name="notification_release_title">已發售</string>
+    <string name="notification_release_text">%1$s 現已發售</string>
+
+    <!-- 通用操作 / Common actions -->
+    <string name="action_back">返回</string>
+    <string name="action_close">關閉</string>
+    <string name="action_refresh">重新整理</string>
+    <string name="action_retry">重試</string>
+    <string name="action_add_to_wishlist">加入願望清單</string>
+    <string name="action_remove_from_wishlist">從願望清單移除</string>
+
+    <!-- 欢迎页 / Welcome screen -->
+    <string name="onboarding_title">歡迎使用 steaL</string>
+    <string name="onboarding_deals_title">發現折扣</string>
+    <string name="onboarding_deals_message">在「遊戲」頁瀏覽今天最划算的 Steam 折扣和免費領取。</string>
+    <string name="onboarding_prices_title">比較價格</string>
+    <string name="onboarding_prices_message">開啟任一遊戲，查看它在各個商店的價格和史低。</string>
+    <string name="onboarding_wishlist_title">建立願望清單</string>
+    <string name="onboarding_wishlist_message">點愛心收藏遊戲，隨時留意它的價格。</string>
+    <string name="onboarding_continue">繼續</string>
+
+    <!-- 设置 / Settings -->
+    <string name="settings_section_preferences">偏好設定</string>
+    <string name="settings_section_about">關於</string>
+    <string name="settings_section_notifications">通知</string>
+    <string name="settings_allow_notifications">允許通知</string>
+    <string name="settings_notifications_on">已開啟</string>
+    <string name="settings_notifications_off">已關閉</string>
+    <string name="settings_notifications_off_reason">請先允許通知</string>
+    <string name="settings_background_run">背景執行</string>
+    <string name="settings_background_run_unrestricted">不受限制</string>
+    <string name="settings_background_run_optimized">可能受限，部分手機會延遲或停止提醒，建議設為不受限制</string>
+    <string name="settings_background_run_restricted">已受限，無法在背景檢查提醒</string>
+    <string name="settings_onboarding_summary">看看 steaL 能做什麼</string>
+    <string name="settings_theme_and_color">主題與色彩</string>
+    <string name="settings_theme_and_color_summary">外觀、調色盤、毛玻璃</string>
+    <string name="settings_requires_android_12">需要 Android 12 以上版本</string>
+
+    <!-- 主题与色彩：外观 / Theme & color: appearance -->
+    <string name="settings_section_appearance">外觀</string>
+    <string name="settings_theme">主題</string>
+    <string name="settings_theme_system">跟隨系統</string>
+    <string name="settings_theme_light">淺色</string>
+    <string name="settings_theme_dark">深色</string>
+    <string name="settings_dynamic_color">動態配色</string>
+    <string name="settings_dynamic_color_summary">使用桌布中的顏色</string>
+
+    <!-- 主题与色彩：调色板 / Theme & color: palette -->
+    <string name="settings_section_palette">調色盤</string>
+    <string name="settings_palette_unavailable">開啟動態配色時無法使用</string>
+    <string name="settings_palette_ios_gray">iOS 灰</string>
+
+    <!-- 主题与色彩：毛玻璃 / Theme & color: frosted glass -->
+    <string name="settings_section_frosted_glass">毛玻璃</string>
+    <string name="settings_frosted_bars">毛玻璃列</string>
+    <string name="settings_frosted_bars_summary">模糊頂端列和導覽列後面的內容</string>
+    <string name="settings_frosted_bars_off_hint">開啟毛玻璃列後才能調整</string>
+    <string name="settings_blur_radius">模糊半徑</string>
+    <string name="settings_tint_opacity">疊色不透明度</string>
+    <string name="settings_noise">雜訊</string>
+    <string name="settings_reset_to_defaults">恢復預設值</string>
+
+    <!-- 地区 / Region -->
+    <string name="settings_region">地區與貨幣</string>
+    <string name="region_name_australia">澳洲</string>
+    <string name="region_name_china">中國</string>
+    <string name="region_name_united_states">美國</string>
+    <string name="region_name_united_kingdom">英國</string>
+    <string name="region_name_japan">日本</string>
+    <string name="region_name_korea">韓國</string>
+    <string name="region_name_europe">歐洲</string>
+    <string name="region_name_canada">加拿大</string>
+    <string name="region_name_brazil">巴西</string>
+    <string name="region_name_india">印度</string>
+    <string name="region_name_indonesia">印尼</string>
+    <string name="region_name_new_zealand">紐西蘭</string>
+    <string name="region_name_philippines">菲律賓</string>
+    <string name="region_name_poland">波蘭</string>
+    <string name="region_name_taiwan">台灣</string>
+    <string name="region_name_argentina">阿根廷（美元）</string>
+    <string name="region_name_turkey">土耳其（美元）</string>
+
+    <!-- 语言 / Language -->
+    <string name="settings_language">語言</string>
+    <string name="settings_language_system_default">系統預設</string>
+    <!-- 不是界面文字：Steam 接口 l= 参数的语言代码 / Not UI text: the language code for Steam's l= parameter -->
+    <string name="steam_api_language">tchinese</string>
+    <!-- 不是界面文字：更新说明显示哪种语言那一块；更新说明只写中英两份，繁体也看中文那块 / Not UI text: which language block of the release notes to show; they are only written in English and Chinese, so Traditional Chinese shows the Chinese block too -->
+    <string name="release_notes_language">zh</string>
+
+    <!-- 关于页 / About page -->
+    <string name="about_title">關於 steaL</string>
+    <string name="about_summary">資料來源、致謝、開發者</string>
+    <string name="about_tagline">買 Steam 遊戲之前，先找到最低價。</string>
+    <string name="about_section_data_sources">資料來源</string>
+    <string name="about_itad_summary">價格、歷史價格、折扣和免費領取</string>
+    <string name="about_steam_summary">遊戲詳情、螢幕截圖、預告片和搜尋</string>
+    <string name="about_store_sales">商店特賣</string>
+    <string name="about_store_sales_summary">由 AI 從 Steam、Epic Games Store、itch.io 和 GOG 的官方公告整理，日期可能有誤。在「特賣」頁點開活動可查看出處。</string>
+    <string name="about_data_sources_footer">價格資料由 IsThereAnyDeal API 提供。steaL 是獨立專案，與 IsThereAnyDeal、Valve、Epic Games、itch.io 和 GOG 均無關聯，也未獲得它們的認可。價格依來源顯示，隨時可能變動。</string>
+    <string name="about_section_privacy">隱私</string>
+    <string name="about_no_tracking">無廣告、無追蹤</string>
+    <string name="about_no_tracking_summary">也沒有使用分析。steaL 不會上傳你的設定和願望清單。</string>
+    <string name="about_section_acknowledgements">致謝</string>
+    <string name="about_acknowledgements_footer">steaL 裡用到的其他專案的字型、圖示和程式碼。</string>
+    <string name="about_section_developer">開發者</string>
+    <string name="about_developer">開發者</string>
+    <string name="about_course">課程</string>
+    <string name="about_contact">聯絡</string>
+    <string name="about_developer_footer">Steam 和 Steam 標誌是 Valve Corporation 的商標。其他商店名稱、遊戲名稱、圖片和預告片歸各自的擁有者所有。</string>
+
+    <!-- 检查更新 / Update check -->
+    <string name="update_available_title">發現新版本</string>
+    <string name="update_version">版本 %1$s</string>
+    <string name="update_download">下載</string>
+    <string name="update_later">稍後</string>
+    <string name="update_skip_version">略過此版本</string>
+    <string name="update_notes_added">新增</string>
+    <string name="update_notes_changed">改進</string>
+    <string name="update_notes_fixed">修正</string>
+    <string name="update_notes_removed">移除</string>
+    <string name="settings_check_for_updates">檢查更新</string>
+    <string name="update_up_to_date">已是最新版本</string>
+    <string name="update_check_failed">檢查更新失敗</string>
+
+    <!-- 加载失败 / Load failures -->
+    <string name="load_error_offline_title">網路未連線</string>
+    <string name="load_error_offline_message">請檢查網路連線後重試。</string>
+    <string name="load_error_server_title">服務暫時無法使用</string>
+    <string name="load_error_server_message">服務出了點問題，請稍後再試。</string>
+    <string name="load_error_decoding_title">資料有誤</string>
+    <string name="load_error_decoding_message">收到了無法讀取的資料，請稍後再試。</string>
+    <string name="load_error_unknown_title">出了點問題</string>
+    <string name="load_error_unknown_message">暫時無法載入，請重試。</string>
+</resources>
