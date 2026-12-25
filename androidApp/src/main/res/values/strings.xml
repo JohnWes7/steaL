@@ -263,6 +263,7 @@
     <string name="language_name_traditional_chinese" translatable="false">繁體中文</string>
     <string name="language_name_spanish" translatable="false">Español</string>
     <string name="language_name_brazilian_portuguese" translatable="false">Português (Brasil)</string>
+    <string name="language_name_japanese" translatable="false">日本語</string>
     <!-- 不是界面文字：Steam 接口 l= 参数的语言代码。每份翻译写自己对应的代码，按界面实际显示的翻译请求 Steam / Not UI text: the language code for Steam's l= parameter. Each translation sets its own code, so Steam is asked in the language the UI actually shows -->
     <string name="steam_api_language">english</string>
     <!-- 不是界面文字：更新说明显示哪种语言那一块（en / zh）。每份翻译写自己的，按界面实际显示的翻译选 / Not UI text: which language block of the release notes to show (en / zh). Each translation sets its own, so the notes match the language the UI actually shows -->

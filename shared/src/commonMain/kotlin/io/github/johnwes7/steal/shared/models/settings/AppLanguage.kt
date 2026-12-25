@@ -20,4 +20,5 @@ enum class AppLanguage(
     TraditionalChinese(languageTag = "zh-Hant"),
     Spanish(languageTag = "es"),
     BrazilianPortuguese(languageTag = "pt-BR"),
+    Japanese(languageTag = "ja"),
 }

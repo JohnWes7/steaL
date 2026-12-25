@@ -1,0 +1,3 @@
+<resources>
+    <bool name="uses_bundled_han_font">true</bool>
+</resources>

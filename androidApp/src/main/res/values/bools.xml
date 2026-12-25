@@ -1,0 +1,4 @@
+<resources>
+    <!-- 品牌头部的汉字用不用打包的中文字体。只有简体、繁体的翻译打开；其他语言（如日语）的汉字字形不同，用系统字体 / Whether Han characters in the brand header use the bundled Chinese font. Only the Simplified and Traditional Chinese translations turn it on; other languages such as Japanese shape these characters differently and use the system font -->
+    <bool name="uses_bundled_han_font">false</bool>
+</resources>

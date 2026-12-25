@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -40,11 +41,11 @@ fun PageHeaderView(title: String, modifier: Modifier = Modifier) {
  * The brand header layout: the green [tagline] above the large [title]; shared by the home page and the tab root
  * screens so they match in size.
  *
- * 字体和字号都固定：字体是打包的 Roboto Bold，含汉字的文字用打包的 Noto Sans SC Bold（见 [brandFontFamilyFor]），
+ * 字体和字号都固定：字体是打包的 Roboto Bold，中文界面里含汉字的文字用打包的 Noto Sans SC Bold（见 [brandFontFamilyFor]），
  * 不跟手机的系统字体变；字号不随系统字体放大，常驻顶栏放大会挤掉内容。
  * Both the font and the sizes are fixed: the bundled Roboto Bold, or the bundled Noto Sans SC Bold for text with
- * Chinese characters (see [brandFontFamilyFor]), unaffected by the phone's system font; the sizes don't follow the
- * system font size, since an enlarged persistent bar crowds out the content.
+ * Chinese characters in the Chinese translations (see [brandFontFamilyFor]), unaffected by the phone's system font;
+ * the sizes don't follow the system font size, since an enlarged persistent bar crowds out the content.
  */
 @Composable
 fun BrandHeader(
@@ -55,17 +56,18 @@ fun BrandHeader(
     // 1. 固定字体、字号和行高：字号按 dp 换算成 sp，抵消系统字体缩放
     // 1. Fixed font, sizes and line heights: sizes converted from dp to sp, cancelling the system font scale
     val density = LocalDensity.current
+    val usesBundledHanFont = booleanResource(R.bool.uses_bundled_han_font)
     // 行高要写明：不写会继承顶栏标题的 28sp 行高，40 的大字超出行框，贴着顶栏底边。
     // Line heights must be explicit: otherwise they inherit the top bar title's 28sp, and the 40 title overflows its
     // line box and sits on the bar's bottom edge.
     val taglineStyle = TextStyle(
-        fontFamily = brandFontFamilyFor(text = tagline),
+        fontFamily = brandFontFamilyFor(text = tagline, usesBundledHanFont = usesBundledHanFont),
         fontSize = with(density) { 13.dp.toSp() },
         lineHeight = with(density) { 16.dp.toSp() },
         fontWeight = FontWeight.Bold,
     )
     val titleStyle = TextStyle(
-        fontFamily = brandFontFamilyFor(text = title.text),
+        fontFamily = brandFontFamilyFor(text = title.text, usesBundledHanFont = usesBundledHanFont),
         fontSize = with(density) { 40.dp.toSp() },
         lineHeight = with(density) { 46.dp.toSp() },
         fontWeight = FontWeight.Bold,

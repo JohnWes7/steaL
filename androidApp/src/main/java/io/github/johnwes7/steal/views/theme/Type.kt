@@ -37,19 +37,23 @@ internal val BrandFontFamily = FontFamily(Font(R.font.roboto_bold, FontWeight.Bo
 internal val BrandHanFontFamily = FontFamily(Font(R.font.noto_sans_sc_bold, FontWeight.Bold))
 
 /**
- * 品牌头部里 [text] 该用的字体：含汉字用 [BrandHanFontFamily]，否则用 [BrandFontFamily]。
- * The brand header font for [text]: [BrandHanFontFamily] when it contains Chinese characters, [BrandFontFamily]
- * otherwise.
+ * 品牌头部里 [text] 该用的字体：[usesBundledHanFont] 且含汉字用 [BrandHanFontFamily]，否则用 [BrandFontFamily]。
+ * The brand header font for [text]: [BrandHanFontFamily] when [usesBundledHanFont] and it contains Chinese characters,
+ * [BrandFontFamily] otherwise.
+ *
+ * [usesBundledHanFont] 传 `R.bool.uses_bundled_han_font`：只有中文界面是 `true`，日语的汉字落到系统字体，才是日语的字形。
+ * Pass `R.bool.uses_bundled_han_font` as [usesBundledHanFont]: it is `true` only in the Chinese translations, so
+ * Japanese kanji fall to the system font and keep their Japanese shapes.
  *
  * Compose 的 `FontFamily` 按粗细挑字体、不会按「有没有这个字」换字体，Roboto 没有的汉字会落到系统字体，所以按文字选。
  * A Compose `FontFamily` picks fonts by weight, not by whether they have a glyph, so Chinese characters missing from
  * Roboto would fall to the system font; hence the choice by text.
  */
-internal fun brandFontFamilyFor(text: String): FontFamily {
+internal fun brandFontFamilyFor(text: String, usesBundledHanFont: Boolean): FontFamily {
     val containsHan = text.codePoints().anyMatch { codePoint ->
         Character.UnicodeScript.of(codePoint) == Character.UnicodeScript.HAN
     }
-    if (containsHan) {
+    if (usesBundledHanFont && containsHan) {
         return BrandHanFontFamily
     }
     return BrandFontFamily
