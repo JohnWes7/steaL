@@ -12,6 +12,8 @@ Each version lists its changes in English first, then in Chinese.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-25
+
 ### Added
 
 - 8 more store regions and currencies: Canada, Brazil, India, Indonesia, New Zealand, the Philippines, Poland and Taiwan.
