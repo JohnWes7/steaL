@@ -2,13 +2,13 @@
 
 给 Android 品牌头部（`BrandHeader`：tab 根页面顶栏的大标题和标语）生成中文字体文件。
 
-为什么要它：品牌头部的英文用打包的 Roboto Bold，不跟手机的系统字体变；但 Roboto 没有中文字，中文会退回系统字体（Pixel 上是 Noto Sans CJK，小米上是 MiSans，粗细也不一样）。所以中文也打包一个固定字体：**Noto Sans SC Bold**（思源黑体，和 Pixel 的系统中文字体同一套）。完整字体约 8.5 MB，这个脚本只截取用得到的字，生成的文件不到 100 KB。
+为什么要它：品牌头部的英文用打包的 Roboto Bold，不跟手机的系统字体变；但 Roboto 没有中文字，中文会退回系统字体（Pixel 上是 Noto Sans CJK，小米上是 MiSans，粗细也不一样）。所以中文也打包一个固定字体：**Noto Sans SC Bold**（思源黑体，和 Pixel 的系统中文字体同一套）。完整字体约 8.5 MB，这个脚本只截取用得到的字，生成的文件约 200 KB。简体、繁体共用这一个字体，少数繁体字的笔画会和台湾的写法略有不同。
 
 ## 截取范围
 
-`androidApp/src/main/res/values-b+zh+Hans/strings.xml` 里所有 `<string>` 用到的字，加上可打印的 ASCII（中文标题里夹的英文字母、数字也用这个字体画）。
+`androidApp/src/main/res/` 下 `values-b+zh+Hans/strings.xml`（简体）和 `values-b+zh+Hant/strings.xml`（繁体）里所有 `<string>` 用到的字，加上可打印的 ASCII（中文标题里夹的英文字母、数字也用这个字体画）。
 
-**中文翻译改了就重新跑一次。** 忘了跑也不会崩：缺的字由系统字体显示，只是那几个字的字形和别的字不一样。
+**简体或繁体翻译改了就重新跑一次。** 忘了跑也不会崩：缺的字由系统字体显示，只是那几个字的字形和别的字不一样。
 
 ## 用法
 
@@ -29,7 +29,7 @@
    uv run tools/brand-font/subset_brand_font.py --source /tmp/NotoSansSC-Bold.otf
    ```
 
-   输出 `androidApp/src/main/res/font/noto_sans_sc_bold.otf`，并打印截了多少字、文件多大；源字体里没有的字会列在 stderr。`--strings` / `--output` 可以换输入输出路径。
+   输出 `androidApp/src/main/res/font/noto_sans_sc_bold.otf`，并打印截了多少字、文件多大；源字体里没有的字会列在 stderr。`--strings`（可以给几份）/ `--output` 可以换输入输出路径。
 
 ## 许可证
 

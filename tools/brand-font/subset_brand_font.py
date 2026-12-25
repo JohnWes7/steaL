@@ -10,9 +10,9 @@ Android app.
 
     uv run tools/brand-font/subset_brand_font.py --source /path/to/NotoSansSC-Bold.otf
 
-截取范围是中文翻译文件里出现过的所有字，加上可打印的 ASCII；翻译改了就重新跑一次。
-The cut covers every character in the Chinese translation file plus printable ASCII; rerun it whenever the
-translation changes.
+截取范围是简体、繁体两份翻译文件里出现过的所有字，加上可打印的 ASCII；其中一份改了就重新跑一次。
+The cut covers every character in the Simplified and Traditional Chinese translation files plus printable ASCII;
+rerun it whenever either translation changes.
 
 下载地址和许可证见同目录 README.md。
 See README.md in this folder for the download link and the license.
@@ -26,7 +26,10 @@ from pathlib import Path
 from fontTools import subset
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_STRINGS = REPO_ROOT / "androidApp/src/main/res/values-b+zh+Hans/strings.xml"
+DEFAULT_STRINGS = [
+    REPO_ROOT / "androidApp/src/main/res/values-b+zh+Hans/strings.xml",
+    REPO_ROOT / "androidApp/src/main/res/values-b+zh+Hant/strings.xml",
+]
 DEFAULT_OUTPUT = REPO_ROOT / "androidApp/src/main/res/font/noto_sans_sc_bold.otf"
 
 # 中文标题里夹着的英文字母、数字也用这个字体画，所以把可打印的 ASCII 一起截进去。
@@ -34,13 +37,14 @@ DEFAULT_OUTPUT = REPO_ROOT / "androidApp/src/main/res/font/noto_sans_sc_bold.otf
 PRINTABLE_ASCII = "".join(chr(code) for code in range(0x20, 0x7F))
 
 
-def collect_characters(strings_path: Path) -> set[str]:
-    """返回翻译文件里所有 <string> 用到的字，加上可打印的 ASCII。
-    Returns every character used by the <string> entries of the translation file, plus printable ASCII."""
-    tree = ElementTree.parse(strings_path)
-    texts = [element.text or "" for element in tree.getroot().iter("string")]
-    characters = set("".join(texts))
-    characters.update(PRINTABLE_ASCII)
+def collect_characters(strings_paths: list[Path]) -> set[str]:
+    """返回几份翻译文件里所有 <string> 用到的字，加上可打印的 ASCII。
+    Returns every character used by the <string> entries of the translation files, plus printable ASCII."""
+    characters = set(PRINTABLE_ASCII)
+    for strings_path in strings_paths:
+        tree = ElementTree.parse(strings_path)
+        texts = [element.text or "" for element in tree.getroot().iter("string")]
+        characters.update("".join(texts))
     return characters
 
 
@@ -73,7 +77,9 @@ def subset_font(source: Path, output: Path, characters: set[str]) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Subset Noto Sans SC Bold for the brand header.")
     parser.add_argument("--source", type=Path, required=True, help="NotoSansSC-Bold.otf downloaded from noto-cjk")
-    parser.add_argument("--strings", type=Path, default=DEFAULT_STRINGS, help="Chinese strings.xml to read")
+    parser.add_argument(
+        "--strings", type=Path, nargs="+", default=DEFAULT_STRINGS, help="Chinese strings.xml files to read"
+    )
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="font file to write")
     arguments = parser.parse_args()
 
