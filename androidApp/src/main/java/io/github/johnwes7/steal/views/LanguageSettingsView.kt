@@ -127,6 +127,8 @@ fun languageLabel(language: AppLanguage?): String {
         AppLanguage.English -> R.string.language_name_english
         AppLanguage.SimplifiedChinese -> R.string.language_name_simplified_chinese
         AppLanguage.TraditionalChinese -> R.string.language_name_traditional_chinese
+        AppLanguage.Spanish -> R.string.language_name_spanish
+        AppLanguage.BrazilianPortuguese -> R.string.language_name_brazilian_portuguese
     }
     return stringResource(resourceId)
 }

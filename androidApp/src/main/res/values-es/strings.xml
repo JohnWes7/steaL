@@ -1,0 +1,278 @@
+<resources>
+    <!-- 西班牙语，西班牙和拉丁美洲共用，用两边都懂的说法。只放要翻译的字符串，名字和 values/strings.xml 一一对应 / Spanish shared by Spain and Latin America, worded to be understood in both. Only translatable strings, with the same names as values/strings.xml -->
+
+    <!-- 底部导航栏，五个标签平分一行，要用短词 / Bottom navigation bar; five labels share one row, so keep them short -->
+    <string name="tab_games">Juegos</string>
+    <string name="tab_search">Buscar</string>
+    <string name="tab_wishlist">Deseados</string>
+    <string name="tab_sales">Rebajas</string>
+    <string name="tab_settings">Ajustes</string>
+
+    <!-- 首页 Hot Deals / Home: Hot Deals -->
+    <string name="hot_deals_title">Ofertas destacadas</string>
+    <string name="hot_deals_open_label">Ver todas las ofertas destacadas</string>
+    <string name="deals_loading">Cargando ofertas</string>
+    <string name="deals_empty_title">No hay ofertas</string>
+    <string name="deals_empty_message">Ahora mismo no hay juegos con descuento. Vuelve a intentarlo más tarde.</string>
+    <string name="deal_regular_price_description">Antes %1$s</string>
+    <string name="deal_quality_all_time_low">Mínimo histórico</string>
+    <string name="deal_quality_three_month_low">Mínimo en 3 meses</string>
+    <string name="deal_not_on_steam">“%1$s” no está disponible en Steam</string>
+    <string name="deal_steam_lookup_failed">No se pudo comprobar “%1$s” en Steam</string>
+
+    <!-- Hot Deals 列表页 / Hot Deals list page -->
+    <string name="hot_deals_filter_label">Filtrar por género</string>
+    <string name="hot_deals_all_genres">Todos los géneros</string>
+    <string name="hot_deals_load_more">Cargar más</string>
+    <string name="hot_deals_load_more_failed">No se pudo cargar. Reintentar</string>
+    <string name="hot_deals_genre_empty_title">No hay ofertas de %1$s</string>
+    <string name="hot_deals_genre_empty_message">Ahora mismo no hay juegos con descuento en el género %1$s.</string>
+    <string name="hot_deals_show_all_genres">Mostrar todos los géneros</string>
+
+    <!-- 游戏类型，Hot Deals 页筛选用；用词同 Steam 西班牙语 / Game genres for the Hot Deals filter, worded as in Steam's Spanish -->
+    <string name="genre_action">Acción</string>
+    <string name="genre_adventure">Aventura</string>
+    <string name="genre_rpg">Rol</string>
+    <string name="genre_strategy">Estrategia</string>
+    <string name="genre_simulation">Simuladores</string>
+    <string name="genre_racing">Carreras</string>
+    <string name="genre_sports">Deportes</string>
+    <string name="genre_horror">Terror</string>
+    <string name="genre_indie">Indie</string>
+    <string name="genre_casual">Casual</string>
+
+    <!-- 首页 Giveaways / Home: Giveaways -->
+    <string name="giveaways_title">Juegos gratis</string>
+    <string name="giveaways_empty">Ahora mismo no hay juegos gratis. Vuelve más tarde.</string>
+    <string name="giveaway_free_badge">GRATIS</string>
+    <string name="giveaway_redeem_code">Canjear código</string>
+    <string name="giveaway_ends_today">Hoy</string>
+    <string name="giveaway_days_left">Termina en %1$d d</string>
+
+    <!-- Search 页 / Search page -->
+    <string name="search_placeholder">Buscar juegos de Steam</string>
+    <string name="search_idle_title">Busca en la tienda de Steam</string>
+    <string name="search_idle_message">Encuentra juegos, DLC y bandas sonoras por su nombre.</string>
+    <string name="search_no_results_title">No hay resultados para “%1$s”</string>
+    <string name="search_no_results_message">Revisa la ortografía o prueba con otra búsqueda.</string>
+
+    <!-- Wishlist 页；四个筛选按钮等宽、只有一行，要用短词 / Wishlist page; the four filter buttons share one row equally, so keep them short -->
+    <string name="wishlist_empty_title">Aún no hay juegos</string>
+    <string name="wishlist_empty_message">Toca el corazón de cualquier juego para guardarlo aquí.</string>
+    <string name="wishlist_no_price">Sin precio</string>
+    <string name="wishlist_price_failed">No se pudo cargar el precio</string>
+    <string name="wishlist_filter_all">Todos</string>
+    <string name="wishlist_filter_on_sale">Ofertas</string>
+    <string name="wishlist_filter_all_time_low">Mínimo</string>
+    <string name="wishlist_filter_upcoming">Próximos</string>
+    <string name="wishlist_on_sale_empty_title">No hay juegos en oferta</string>
+    <string name="wishlist_on_sale_empty_message">Ninguno de tus juegos guardados tiene descuento ahora mismo.</string>
+    <string name="wishlist_all_time_low_empty_title">No hay mínimos históricos</string>
+    <string name="wishlist_all_time_low_empty_message">Ninguno de tus juegos guardados está en su precio más bajo.</string>
+    <string name="wishlist_upcoming_empty_title">No hay próximos lanzamientos</string>
+    <string name="wishlist_upcoming_empty_message">Todos tus juegos guardados ya han salido.</string>
+
+    <!-- Sales 页 / Sales page -->
+    <string name="sale_events_happening_now">En curso</string>
+    <string name="sale_event_ends">Termina %1$s</string>
+    <plurals name="sale_event_duration_days">
+        <item quantity="one">%d día</item>
+        <item quantity="many">%d de días</item>
+        <item quantity="other">%d días</item>
+    </plurals>
+    <string name="sale_events_empty_title">No hay rebajas próximas</string>
+    <string name="sale_events_empty_message">Las rebajas y los festivales de las tiendas aparecerán aquí cuando se anuncien.</string>
+    <string name="sale_events_disclaimer">La IA recopila las fechas de las rebajas a partir de los anuncios oficiales de cada tienda y pueden contener errores. Toca un evento para ver la página original.</string>
+
+    <!-- 游戏详情页 / Game detail page -->
+    <string name="game_detail_not_found_title">Juego no disponible</string>
+    <string name="game_detail_not_found_message">Este juego no está en la tienda de Steam de tu región o se ha retirado.</string>
+    <string name="game_detail_released">Lanzado · %1$s</string>
+    <string name="game_detail_coming_soon">Próximamente · %1$s</string>
+    <string name="game_detail_section_about">Detalles del juego</string>
+    <string name="game_detail_play_trailer">Reproducir tráiler</string>
+    <string name="game_detail_more">Más</string>
+    <string name="game_detail_show_less">Mostrar menos</string>
+    <string name="game_detail_developer">Desarrollador</string>
+    <string name="game_detail_publisher">Editor</string>
+    <string name="game_detail_categories">Categorías</string>
+    <string name="game_detail_platforms">Plataformas</string>
+    <string name="game_detail_section_demo">Demo</string>
+    <string name="game_detail_demo_fallback_name">Demo de %1$s</string>
+    <string name="game_detail_demo_subtitle">Abre la página de la tienda de Steam</string>
+    <string name="game_detail_section_full_game">Juego completo</string>
+    <string name="game_detail_full_game_subtitle">Se abre en esta aplicación</string>
+    <string name="game_detail_section_prices">Precios</string>
+    <string name="game_detail_section_current_offers">Ofertas actuales</string>
+    <string name="game_detail_offers_steam">Steam (%1$d)</string>
+    <string name="game_detail_offers_all">Todas (%1$d)</string>
+    <string name="game_detail_offers_empty">No hay ofertas actuales</string>
+    <string name="game_detail_offer_best">Mejor</string>
+    <string name="game_detail_offer_save">Ahorra un %1$d%%</string>
+    <string name="game_detail_offer_current_price">Precio actual</string>
+    <string name="game_detail_offer_drm_unavailable">DRM desconocido</string>
+    <string name="game_detail_prices_not_found">No se encontraron precios para este juego.</string>
+    <string name="game_detail_prices_failed">No se pudieron cargar los precios.</string>
+    <string name="game_detail_section_price_history">Historial de precios</string>
+    <string name="game_detail_history_all_time">Mínimo histórico</string>
+    <string name="game_detail_history_one_year">Mínimo en 1 año</string>
+    <string name="game_detail_history_three_months">Mínimo en 3 meses</string>
+    <string name="game_detail_history_empty">No hay historial de precios</string>
+    <string name="game_detail_history_steam_only">Solo cuenta los precios de Steam en dólares estadounidenses</string>
+    <string name="game_detail_itad_not_found">IsThereAnyDeal no tiene información de este juego.</string>
+    <string name="game_detail_itad_failed">No se pudo cargar la información.</string>
+    <plurals name="game_detail_review_count">
+        <item quantity="one">%1$s reseña</item>
+        <item quantity="many">%1$s de reseñas</item>
+        <item quantity="other">%1$s reseñas</item>
+    </plurals>
+    <string name="game_detail_review_count_unavailable">Número de reseñas no disponible</string>
+    <string name="game_detail_players_online">Jugadores en línea</string>
+    <string name="game_detail_itad_rank">Puesto en ITAD</string>
+
+    <!-- 价格 / Prices -->
+    <string name="price_free">Gratis</string>
+
+    <!-- 愿望单提醒的通知渠道 / Notification channels for wishlist alerts -->
+    <string name="notification_channel_price_drop">Bajadas de precio</string>
+    <string name="notification_channel_price_drop_description">Cuando un juego de tu lista de deseados se rebaja o baja aún más</string>
+    <string name="notification_channel_release">Lanzamientos</string>
+    <string name="notification_channel_release_description">Cuando sale un juego de tu lista de deseados que aún no estaba a la venta</string>
+    <!-- 愿望单提醒的通知 / Wishlist alert notifications -->
+    <string name="notification_price_drop_title">Bajada de precio</string>
+    <string name="notification_price_drop_text">%1$s ahora cuesta %2$s (-%3$d%%)</string>
+    <string name="notification_release_title">Ya disponible</string>
+    <string name="notification_release_text">%1$s ya está a la venta</string>
+
+    <!-- 通用操作 / Common actions -->
+    <string name="action_back">Atrás</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_refresh">Actualizar</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="action_add_to_wishlist">Añadir a la lista de deseados</string>
+    <string name="action_remove_from_wishlist">Quitar de la lista de deseados</string>
+
+    <!-- 欢迎页 / Welcome screen -->
+    <string name="onboarding_title">Te damos la bienvenida a steaL</string>
+    <string name="onboarding_deals_title">Encuentra ofertas</string>
+    <string name="onboarding_deals_message">Explora las mejores ofertas de Steam de hoy y los juegos gratis en la pestaña Juegos.</string>
+    <string name="onboarding_prices_title">Compara precios</string>
+    <string name="onboarding_prices_message">Abre cualquier juego para ver su precio en cada tienda y su mínimo histórico.</string>
+    <string name="onboarding_wishlist_title">Crea tu lista de deseados</string>
+    <string name="onboarding_wishlist_message">Toca el corazón para guardar un juego y seguir su precio.</string>
+    <string name="onboarding_continue">Continuar</string>
+
+    <!-- 设置 / Settings -->
+    <string name="settings_section_preferences">Preferencias</string>
+    <string name="settings_section_about">Acerca de</string>
+    <string name="settings_section_notifications">Notificaciones</string>
+    <string name="settings_allow_notifications">Permitir notificaciones</string>
+    <string name="settings_notifications_on">Activadas</string>
+    <string name="settings_notifications_off">Desactivadas</string>
+    <string name="settings_notifications_off_reason">Primero permite las notificaciones</string>
+    <string name="settings_background_run">Ejecución en segundo plano</string>
+    <string name="settings_background_run_unrestricted">Sin restricciones</string>
+    <string name="settings_background_run_optimized">Puede estar limitada. Algunos teléfonos retrasan o detienen los avisos; elige la opción sin restricciones</string>
+    <string name="settings_background_run_restricted">Restringida. No se pueden comprobar los avisos en segundo plano</string>
+    <string name="settings_onboarding_summary">Descubre lo que steaL puede hacer</string>
+    <string name="settings_theme_and_color">Tema y color</string>
+    <string name="settings_theme_and_color_summary">Apariencia, paleta, vidrio esmerilado</string>
+    <string name="settings_requires_android_12">Requiere Android 12 o posterior</string>
+
+    <!-- 主题与色彩：外观 / Theme & color: appearance -->
+    <string name="settings_section_appearance">Apariencia</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_dynamic_color">Color dinámico</string>
+    <string name="settings_dynamic_color_summary">Usa los colores de tu fondo de pantalla</string>
+
+    <!-- 主题与色彩：调色板 / Theme & color: palette -->
+    <string name="settings_section_palette">Paleta de colores</string>
+    <string name="settings_palette_unavailable">No disponible con el color dinámico activado</string>
+    <string name="settings_palette_ios_gray">Gris iOS</string>
+
+    <!-- 主题与色彩：毛玻璃 / Theme & color: frosted glass -->
+    <string name="settings_section_frosted_glass">Vidrio esmerilado</string>
+    <string name="settings_frosted_bars">Barras esmeriladas</string>
+    <string name="settings_frosted_bars_summary">Desenfoca el contenido detrás de la barra superior y la de navegación</string>
+    <string name="settings_frosted_bars_off_hint">Activa las barras esmeriladas para ajustar estas opciones</string>
+    <string name="settings_blur_radius">Radio de desenfoque</string>
+    <string name="settings_tint_opacity">Opacidad del tinte</string>
+    <string name="settings_noise">Ruido</string>
+    <string name="settings_reset_to_defaults">Restablecer valores predeterminados</string>
+
+    <!-- 地区 / Region -->
+    <string name="settings_region">Región y moneda</string>
+    <string name="region_name_australia">Australia</string>
+    <string name="region_name_china">China</string>
+    <string name="region_name_united_states">Estados Unidos</string>
+    <string name="region_name_united_kingdom">Reino Unido</string>
+    <string name="region_name_japan">Japón</string>
+    <string name="region_name_korea">Corea</string>
+    <string name="region_name_europe">Europa</string>
+    <string name="region_name_canada">Canadá</string>
+    <string name="region_name_brazil">Brasil</string>
+    <string name="region_name_india">India</string>
+    <string name="region_name_indonesia">Indonesia</string>
+    <string name="region_name_new_zealand">Nueva Zelanda</string>
+    <string name="region_name_philippines">Filipinas</string>
+    <string name="region_name_poland">Polonia</string>
+    <string name="region_name_taiwan">Taiwán</string>
+    <string name="region_name_argentina">Argentina (USD)</string>
+    <string name="region_name_turkey">Turquía (USD)</string>
+
+    <!-- 语言 / Language -->
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_system_default">Predeterminado del sistema</string>
+    <!-- 不是界面文字：Steam 接口 l= 参数的语言代码；用 spanish 不用 latam，前者翻译更全 / Not UI text: the language code for Steam's l= parameter; spanish rather than latam, as more games are translated into it -->
+    <string name="steam_api_language">spanish</string>
+    <!-- 不是界面文字：更新说明显示哪种语言那一块；更新说明只写中英两份，这里看英文那块 / Not UI text: which language block of the release notes to show; they are only written in English and Chinese, so this shows the English block -->
+    <string name="release_notes_language">en</string>
+
+    <!-- 关于页 / About page -->
+    <string name="about_title">Acerca de steaL</string>
+    <string name="about_summary">Fuentes de datos, agradecimientos, desarrollador</string>
+    <string name="about_tagline">Encuentra el mejor precio antes de comprar un juego de Steam.</string>
+    <string name="about_section_data_sources">Fuentes de datos</string>
+    <string name="about_itad_summary">Precios, historial de precios, ofertas y juegos gratis</string>
+    <string name="about_steam_summary">Detalles de los juegos, capturas, tráileres y búsqueda</string>
+    <string name="about_store_sales">Rebajas de las tiendas</string>
+    <string name="about_store_sales_summary">Recopiladas por IA a partir de los anuncios oficiales de Steam, Epic Games Store, itch.io y GOG, así que las fechas pueden contener errores. Toca un evento en Rebajas para consultar su fuente.</string>
+    <string name="about_data_sources_footer">Los datos de precios provienen de la API de IsThereAnyDeal. steaL es un proyecto independiente y no está afiliado a IsThereAnyDeal, Valve, Epic Games, itch.io ni GOG, ni cuenta con su respaldo. Los precios se muestran tal como se reciben y pueden cambiar en cualquier momento.</string>
+    <string name="about_section_privacy">Privacidad</string>
+    <string name="about_no_tracking">Sin anuncios ni rastreo</string>
+    <string name="about_no_tracking_summary">Tampoco hay análisis de uso. steaL nunca sube tus ajustes ni tu lista de deseados.</string>
+    <string name="about_section_acknowledgements">Agradecimientos</string>
+    <string name="about_acknowledgements_footer">Tipografías, iconos y código de otros proyectos incluidos en steaL.</string>
+    <string name="about_section_developer">Desarrollador</string>
+    <string name="about_developer">Desarrollador</string>
+    <string name="about_course">Curso</string>
+    <string name="about_contact">Contacto</string>
+    <string name="about_developer_footer">Steam y el logotipo de Steam son marcas comerciales de Valve Corporation. Los demás nombres de tiendas y juegos, así como las imágenes y los tráileres, pertenecen a sus respectivos propietarios.</string>
+
+    <!-- 检查更新 / Update check -->
+    <string name="update_available_title">Actualización disponible</string>
+    <string name="update_version">Versión %1$s</string>
+    <string name="update_download">Descargar</string>
+    <string name="update_later">Más tarde</string>
+    <string name="update_skip_version">Omitir</string>
+    <string name="update_notes_added">Novedades</string>
+    <string name="update_notes_changed">Cambios</string>
+    <string name="update_notes_fixed">Correcciones</string>
+    <string name="update_notes_removed">Eliminado</string>
+    <string name="settings_check_for_updates">Buscar actualizaciones</string>
+    <string name="update_up_to_date">Ya tienes la última versión</string>
+    <string name="update_check_failed">No se pudieron buscar actualizaciones</string>
+
+    <!-- 加载失败 / Load failures -->
+    <string name="load_error_offline_title">Sin conexión</string>
+    <string name="load_error_offline_message">Comprueba tu conexión a internet y vuelve a intentarlo.</string>
+    <string name="load_error_server_title">Servidor no disponible</string>
+    <string name="load_error_server_message">El servicio tiene problemas en este momento. Vuelve a intentarlo en unos instantes.</string>
+    <string name="load_error_decoding_title">Respuesta inesperada</string>
+    <string name="load_error_decoding_message">Recibimos datos que no pudimos leer. Vuelve a intentarlo más tarde.</string>
+    <string name="load_error_unknown_title">Algo salió mal</string>
+    <string name="load_error_unknown_message">No pudimos cargar esto ahora mismo. Vuelve a intentarlo.</string>
+</resources>
