@@ -96,9 +96,9 @@ This repository holds everything:
 - **Account (iOS).** Email sign-in, password reset and in-app account deletion. Browsing never requires an
   account.
 - **Personalisation.**
-  - Android: app language (English, Simplified Chinese, Traditional Chinese, Spanish or Brazilian Portuguese,
-    also used for Steam content), light / dark / system theme, three color palettes or dynamic color from your
-    wallpaper (Android 12+), and frosted-glass top and navigation bars with adjustable blur.
+  - Android: app language (English, Simplified Chinese, Traditional Chinese, Spanish, Brazilian Portuguese or
+    Japanese, also used for Steam content), light / dark / system theme, three color palettes or dynamic color
+    from your wallpaper (Android 12+), and frosted-glass top and navigation bars with adjustable blur.
   - iOS: Steam content in English or Simplified Chinese, and light / dark / system theme.
 - **Onboarding and About** on both platforms. The About page lists data sources and acknowledgements.
 - **Accessibility (iOS).** Dynamic Type layouts that adapt at accessibility sizes, VoiceOver labels and
